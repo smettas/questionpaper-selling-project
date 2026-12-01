@@ -19,7 +19,7 @@ def matches(pattern, q):
     return q.question_kind == 'mcq' and not q.question_visual
 
 
-def validate_selections(a, entries, submit=False):
+def validate_selections(a, entries, submit=False, allow_unchecked=False):
     if not isinstance(entries,list) or len(entries)>a.count or len(a.pattern)!=a.count: raise ValueError('Invalid selection count or pattern.')
     if submit and len(entries)!=a.count: raise ValueError('Complete all question slots before submission.')
     slots=set(); seen=set(); result=[]
@@ -32,7 +32,7 @@ def validate_selections(a, entries, submit=False):
         if q is None: raise ValueError('Question unavailable or wrong subject: '+str(pk))
         pattern=a.pattern[i]; fallback=not matches(pattern,q)
         if fallback and (q.question_kind!='mcq' or q.question_visual or e.get('fallback') is not True): raise ValueError('Unconfirmed question-type substitution.')
-        if pattern=='application' and e.get('application_checked') is not True: raise ValueError('Confirm application-oriented question.')
+        if not allow_unchecked and pattern=='application' and e.get('application_checked') is not True: raise ValueError('Confirm application-oriented question.')
         if q.correct_option not in (1,2,3,4): raise ValueError('Invalid answer.')
         if q.structured:
             from paper_builder.views import inline_preview
@@ -44,7 +44,7 @@ def validate_selections(a, entries, submit=False):
         else:
             if not q.artwork: raise ValueError('Question image missing.')
             visual=True
-        if visual and e.get('visual_checked') is not True: raise ValueError('Confirm visual accuracy before saving.')
+        if not allow_unchecked and visual and e.get('visual_checked') is not True: raise ValueError('Confirm visual accuracy before saving.')
         result.append({'slot':i,'id':pk,'topic':q.subtopic.name,'chapter':q.subtopic.chapter.name,'difficulty':q.difficulty,'kind':q.question_kind,'visual':q.question_visual,'answer':q.correct_option,'structured':q.structured,'artwork':str(q.artwork or ''),'hint':str(q.hint or ''),'fallback':fallback,'visual_checked':e.get('visual_checked') is True,'application_checked':e.get('application_checked') is True})
     return sorted(result,key=lambda x:x['slot'])
 
@@ -68,6 +68,11 @@ def save(request,pk):
             if data['revision']!=(d.revision if d else 0): return JsonResponse({'error':'Draft changed elsewhere. Reload before saving.'},status=409)
             submit=data['action']=='submit'
             entries=validate_selections(a,data.get('selections'),submit)
+            if submit and data.get('require_reviewed_snapshot') is True:
+                # Review must refer to the exact saved content, not a silently edited bank row.
+                comparable=lambda rows:[{k:v for k,v in e.items() if k not in ('visual_checked','application_checked')} for e in rows]
+                if d is None or comparable(entries)!=comparable(d.selections):
+                    raise ValueError('Saved question content changed. Refresh and replace the affected questions before submitting.')
             if submit:
                 other=SectionDraft.objects.filter(assignment__paper_id=a.paper_id,status__in=('submitted','approved')).exclude(assignment=a)
                 used={e['id'] for o in other for e in o.selections}

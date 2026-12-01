@@ -72,6 +72,19 @@ def recent_used():
     return result
 
 
+def reviewed_question(a,e,used):
+    q=snapshot(a,e)
+    q['recently_used']=e['id'] in used
+    q['fallback']=bool(e.get('fallback'))
+    return q
+
+
+def review_page(a,draft,offset):
+    entries=sorted(draft.selections,key=lambda e:e['slot']) if draft else []
+    used=recent_used()
+    return {'questions':[{'slot':e['slot'],'question':reviewed_question(a,e,used)} for e in entries[offset:offset+6]],'next':offset+6 if offset+6<len(entries) else None,'revision':draft.revision if draft else 0}
+
+
 def data_body(request):
     if len(request.body)>500000: raise ValueError('Request too large.')
     d=json.loads(request.body)
@@ -90,7 +103,7 @@ def faculty_options(subject):
 
 
 GET={'home','workspace','questions','selected','review','setup','final','completed','download','notifications'}
-POST={'save','decision','create','reassign','generate'}
+POST={'save','decision','create','reassign','generate','auto_fill','replace'}
 @csrf_exempt
 @never_cache
 def endpoint(request, action):
@@ -147,6 +160,10 @@ def endpoint(request, action):
             return JsonResponse({'title':str(paper),'ready':context['ready'],'reason':context['reason'],'font_ready':context['font']['exact'],'versions':[{'id':v.pk,'title':v.metadata.get('title'),'date':v.metadata.get('date')} for v in context['versions'][:50]],'files':final_papers.FILES})
         a=assignment_for(request,positive(d.get('id')))
         draft=SectionDraft.objects.filter(assignment=a).first()
+        if action in ('auto_fill','replace'):
+            from .auto_prepare import prepare
+            try: return JsonResponse(prepare(request,a,d,replace=action=='replace'))
+            except ValueError as exc: return error(str(exc))
         if action=='workspace':
             return JsonResponse({'assignment':assignment_data(a),**catalog(a),'selections':[{k:e.get(k) for k in ('slot','id','fallback','visual_checked','application_checked','chapter','topic')} for e in draft.selections] if draft else [],'faculty':faculty_options(a.subject) if request.user.is_superuser else []})
         if action=='questions':
@@ -169,14 +186,13 @@ def endpoint(request, action):
         if action=='review':
             offset=d.get('offset','0')
             if not offset.isascii() or not offset.isdecimal() or len(offset)>4:raise ValueError('Invalid offset.')
-            offset=int(offset);entries=sorted(draft.selections,key=lambda e:e['slot']) if draft else []
-            return JsonResponse({'questions':[{'slot':e['slot'],'question':snapshot(a,e)} for e in entries[offset:offset+6]],'next':offset+6 if offset+6<len(entries) else None})
+            return JsonResponse(review_page(a,draft,int(offset)))
         if action=='selected':
             slot=d.get('slot','')
             if not slot.isdecimal() or not draft:raise Http404
             e=next((e for e in draft.selections if e['slot']==int(slot)),None)
             if e is None:raise Http404
-            return JsonResponse({'question':snapshot(a,e)})
+            return JsonResponse({'question':reviewed_question(a,e,recent_used()),'revision':draft.revision})
         if action=='save':return workflow.save(request,a.pk)
         if action=='decision':
             admin(request);request.POST=QueryDict('',mutable=True);request.POST.update({k:str(d.get(k,'')) for k in ('action','revision','comment')})

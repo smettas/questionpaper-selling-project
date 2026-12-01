@@ -4,6 +4,7 @@ from .models import PaperRequest
 from .patterns import sections
 
 class RequestForm(forms.ModelForm):
+    batch = forms.ChoiceField(choices=[('','Select batch'),('Long Term','Long Term'),('PUC 1','PUC 1')])
     test_number = forms.IntegerField(min_value=1,max_value=1000000)
     class Meta:
         model=PaperRequest

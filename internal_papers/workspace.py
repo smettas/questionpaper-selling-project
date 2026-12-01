@@ -74,3 +74,27 @@ def questions(request, pk):
         elif not row.artwork: issue='Question image missing; choose another question.'
         output.append({'id':row.pk,'chapter':row.subtopic.chapter.name,'topic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'answer':row.correct_option,'preview':preview,'issue':issue,'image':reverse('question-asset',args=[row.pk,'question']) if row.artwork and not row.structured else None,'hint':reverse('question-asset',args=[row.pk,'hint']) if row.hint and not row.structured else None})
     return JsonResponse({'questions':output,'next':rows[11].pk if len(rows)>12 else None})
+
+
+@login_required
+@never_cache
+def auto_action(request,pk,action):
+    """Session/CSRF-protected browser adapter for the same native draft service."""
+    import json
+    from .native_studio import review_page
+    from .auto_prepare import prepare
+    a=assignment_for(request,pk)
+    if action=='review' and request.method=='GET':
+        offset=request.GET.get('offset','0')
+        if not offset.isascii() or not offset.isdecimal() or len(offset)>4:
+            return JsonResponse({'error':'Invalid offset.'},status=400)
+        return JsonResponse(review_page(a,SectionDraft.objects.filter(assignment=a).first(),int(offset)))
+    if action not in ('auto_fill','replace') or request.method!='POST':
+        return JsonResponse({'error':'Invalid action or request method.'},status=405)
+    try:
+        if len(request.body)>500000: raise ValueError('Request too large.')
+        data=json.loads(request.body)
+        if not isinstance(data,dict): raise ValueError('Invalid request.')
+        return JsonResponse(prepare(request,a,data,replace=action=='replace'))
+    except (ValueError,TypeError,UnicodeDecodeError) as exc:
+        return JsonResponse({'error':str(exc)},status=400)

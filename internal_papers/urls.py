@@ -13,3 +13,5 @@ urlpatterns += [path('paper/<int:pk>/final/',final_papers.final_page,name='final
 
 from . import reassignment
 urlpatterns += [path('assignment/<int:pk>/reassign/',reassignment.reassign,name='reassign')]
+
+urlpatterns += [path('assignment/<int:pk>/auto/<str:action>/',workspace.auto_action,name='auto_prepare')]

@@ -28,7 +28,9 @@ def home(request):
 @require_http_methods(['GET','POST'])
 def create(request):
     if not request.user.is_active or not request.user.is_superuser: raise PermissionDenied
-    code=request.POST.get('template') if request.method=='POST' else request.GET.get('template','odt_pcb')
+    code=request.POST.get('template') if request.method=='POST' else request.GET.get('template','')
+    if not code and request.method=='GET':
+        return render(request,'internal_papers/create.html',{'templates':[(k,v[0]) for k,v in TEMPLATES.items()]})
     if code not in TEMPLATES: raise PermissionDenied
     specs=sections(code)
     form=RequestForm(request.POST if request.method=='POST' else None,initial={'template':code})
