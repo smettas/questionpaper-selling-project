@@ -27,6 +27,7 @@ if ON_RAILWAY:
         raise ImproperlyConfigured("Missing Railway variables: " + ", ".join(missing))
 ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
+    "internal_papers",
     'faculty_studio',
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",

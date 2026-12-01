@@ -43,7 +43,7 @@ def split_question_label(value):
 def render_equation(expression, format, dpi=None):
     output = BytesIO()
     with rc_context({"svg.fonttype": "path", "savefig.transparent": True,
-                     "mathtext.fontset": "dejavuserif"}):
+                     "mathtext.fontset": "dejavuserif", "font.size": 11}):
         math = f"${expression}$"
         width, height, depth, _, _ = MATH_PATH_PARSER.parse(math, dpi=72)
         # MathText's nominal box can end before the ink of a radical bar.
@@ -83,11 +83,9 @@ def validate_content(content):
 
 @lru_cache(maxsize=1)
 def body_style():
-    font = Path(get_data_path()) / "fonts" / "ttf" / "DejaVuSerif.ttf"
-    pdfmetrics.registerFont(TTFont("PaperSerif", str(font)))
-    pdfmetrics.registerFont(TTFont("PaperSerif-Bold", str(font.with_name("DejaVuSerif-Bold.ttf"))))
-    pdfmetrics.registerFontFamily("PaperSerif", normal="PaperSerif", bold="PaperSerif-Bold")
-    return ParagraphStyle("StructuredBody", fontName="PaperSerif", fontSize=10, leading=15,
+    from .typography import font_status
+    font_status()
+    return ParagraphStyle("StructuredBody", fontName="PaperSerif", fontSize=11, leading=15,
                           spaceAfter=4, autoLeading="max")
 
 

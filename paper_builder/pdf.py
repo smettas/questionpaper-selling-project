@@ -43,6 +43,7 @@ class QuestionNumber(Flowable):
 
 
 def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
+    body_style()
     output = BytesIO()
     two = details.get("page_columns") == "two"
     watermark = details.get("watermark") if not (preview or answer_key or mode == "answer") else ""
@@ -51,9 +52,9 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         title=details["title"] or ("Answer Key" if answer_key else "Question Paper"),
     )
     navy = colors.black
-    title = ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=15, leading=19, alignment=TA_CENTER)
-    subtitle = ParagraphStyle("Subtitle", parent=title, fontSize=12, leading=15)
-    label = ParagraphStyle("Label", fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=navy)
+    title = ParagraphStyle("Title", fontName="PaperSerif-Bold", fontSize=11, leading=15, alignment=TA_CENTER)
+    subtitle = ParagraphStyle("Subtitle", parent=title, fontSize=11, leading=15)
+    label = ParagraphStyle("Label", fontName="PaperSerif-Bold", fontSize=11, leading=14, textColor=navy)
     right_label = ParagraphStyle("RightLabel", parent=label, alignment=TA_RIGHT)
     subject_label = ParagraphStyle("Subject", parent=label, alignment=TA_CENTER)
     gutter = 32
@@ -89,11 +90,11 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     header_width = width
     standalone_answer = answer_key or mode == "answer"
     if standalone_answer:
-        flow.append(Paragraph("Answer Key", subtitle))
+        flow.append(Paragraph(escape(details.get("answer_title", "Answer Key")), subtitle))
     if flow:
         flow.extend([double_rule(), Spacer(1, 12)])
     # OJAS_COVERED_CHAPTERS_PDF
-    from test_patterns.exporting import pdf_coverage
+    from .typography import pdf_coverage
     flow.extend(pdf_coverage(details, width))
     header_height = 0
     if two and flow:
@@ -107,7 +108,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     if mode == "combined":
         if subtitle_parts:
             answer_header.append(Paragraph("  ".join(subtitle_parts), subtitle))
-        answer_header.extend([Paragraph("Answer Key", subtitle), double_rule(), Spacer(1, 12)])
+        answer_header.extend([Paragraph(escape(details.get("answer_title", "Answer Key")), subtitle), double_rule(), Spacer(1, 12)])
         answer_header_height = sum(item.wrap(header_width, document.height)[1] for item in answer_header) + 24
 
     for is_answer in ([False, True] if mode == "combined" else [standalone_answer]):
@@ -144,6 +145,8 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                 rows[-1] += [""] * (5 - len(rows[-1]))
                 table = Table(rows, colWidths=[width / 5] * 5, hAlign="LEFT")
                 table.setStyle(TableStyle([
+                    ("FONTNAME", (0, 0), (-1, -1), "PaperSerif"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 11),
                     ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.HexColor("#f0f4fa"), colors.white]),
                     ("TOPPADDING", (0, 0), (-1, -1), 8),
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
@@ -171,7 +174,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
 
     def footer(canvas, doc):
         canvas.setFillColor(navy)
-        canvas.setFont("Helvetica", 9)
+        canvas.setFont("PaperSerif", 11)
         canvas.drawRightString(A4[0] - 40, 23, f"Page {doc.page}")
 
     mark = None

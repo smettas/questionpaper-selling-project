@@ -11,6 +11,7 @@ import {api,register} from './api';
 import * as ImagePicker from 'expo-image-picker';
 import {Button,Field,Choice,Fold,Segments,styles,colors} from './ui';
 import {SyllabusPicker} from './StudioParts';
+import {InternalStudioCard} from './InternalStudioCard';
 import {HomeTestCards} from './HomeTestCards';
 import {Question} from './Question';
 import {InlinePaper} from './InlinePaper';
@@ -78,6 +79,7 @@ export function FacultyHub({name,accountId,onBuilder,onLogout}){
  {tab==='home'&&<>
  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20}}><View><Text style={styles.muted}>Hello, {name.split(' ')[0]}</Text><Text style={{fontSize:25,fontWeight:'700',color:colors.ink,marginTop:4}}>Your paper studio</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Open wallet" onPress={()=>go('wallet')} style={{padding:12,borderRadius:12,backgroundColor:'#e7f2ed'}}><Text style={{fontSize:14,color:colors.teal,fontWeight:'700'}}>{dash?.wallets[0]?.balance??'—'}</Text><Text style={{fontSize:10,color:colors.teal,marginTop:3}}>credits</Text></Pressable></View>
  <Text style={{fontSize:13,color:colors.muted,marginBottom:14}}>Choose your test type</Text>
+ <InternalStudioCard key={accountId}/>
  <HomeTestCards onChoose={onBuilder} patternCount={patterns.length} disabled={busy} onPatterns={()=>{setEditing(false);go('pattern');}}/>
  {draft&&<View style={{marginTop:16}}><ActionRow title="Continue your draft" subtitle={draft.name+' · '+draft.question_ids.length+' questions'} onPress={()=>go('review')}/></View>}
  </>}

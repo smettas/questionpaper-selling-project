@@ -118,6 +118,8 @@ def add_watermark(section, text):
 
 def build_word(details, sections, mode):
     doc = Document()
+    from .typography import word_fonts
+    word_fonts(doc)
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Pt(595.28), Pt(841.89)
     sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Pt(40)
@@ -125,7 +127,7 @@ def build_word(details, sections, mode):
     if watermark:
         add_watermark(sec, watermark)
     style = doc.styles["Normal"]
-    style.font.name, style.font.size = "DejaVu Serif", Pt(10)
+    style.font.name, style.font.size = "Bookman Old Style", Pt(11)
     style.paragraph_format.space_after = Pt(4)
     width = (515 - 18) / 2 if details.get("page_columns") == "two" else 515
     if details["logo"]:
@@ -147,7 +149,7 @@ def build_word(details, sections, mode):
             paragraph.add_run(value).bold = True
             paragraphs.append(paragraph)
         if answer:
-            heading = doc.add_heading("Answer Key", level=1)
+            heading = doc.add_heading(details.get("answer_title", "Answer Key"), level=1)
             heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
             paragraphs.append(heading)
         if paragraphs:
@@ -168,7 +170,7 @@ def build_word(details, sections, mode):
 
     header(details["institution"], title_and_date, metadata, answer=mode == "answer")
     # OJAS_COVERED_CHAPTERS_WORD
-    from test_patterns.exporting import word_coverage
+    from .typography import word_coverage
     word_coverage(doc, details)
     if two:
         column_section(WD_SECTION_START.CONTINUOUS, 2)

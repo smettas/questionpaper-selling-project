@@ -1,0 +1,5 @@
+{% extends 'internal_papers/base.html' %}{% block content %}
+<article><h1>Internal Paper Studio sign in</h1><p>Use your assigned OJAS faculty or superuser account. This browser session is separate from your app session.</p>{% if user.is_authenticated %}<p>Browser currently signed in as {{ user.get_username }}. Sign in below to continue with the intended account.</p>{% endif %}
+{% if error %}<p role="alert" class="errorlist">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}<p><label for="username">Username</label><input id="username" name="username" maxlength="150" autocomplete="username" required></p><p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p><button type="submit">Sign in to Internal Studio</button></form></article>
+{% endblock %}

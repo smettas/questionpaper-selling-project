@@ -20,6 +20,7 @@ def health(request):
 
 
 urlpatterns = [
+    path("internal-papers/", include("internal_papers.urls")),
     path('studio/', include('faculty_studio.urls')),
     # OJAS_NATIVE_API_V1
     path('api/mobile/v1/', include('native_api.urls')),
