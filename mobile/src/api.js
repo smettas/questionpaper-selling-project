@@ -13,7 +13,7 @@ export async function api(action,{data,query,form,timeout=45000,signal}={}){
   const qs=query?Object.entries(query).flatMap(([k,v])=>(Array.isArray(v)?v:[v]).map(x=>encodeURIComponent(k)+'='+encodeURIComponent(x??''))).join('&'):'';
   const response=await fetch(BASE+action+'/'+(qs?'?'+qs:''),{method:data||form?'POST':'GET',headers:{...(requestToken?{Authorization:'Bearer '+requestToken}:{}),...(data?{'Content-Type':'application/json'}:{})},body:form|| (data?JSON.stringify(data):undefined),signal:controller.signal});
   const text=await response.text();if(token!==requestToken)throw Error('Account changed during this request. Please retry.');const payload=parseResponse(text,response.status);
-  if(!response.ok){if(response.status===401&&!['login','studio-login','studio-register'].includes(action))onUnauthorized();throw Error(payload.error||'Request failed ('+response.status+').');}
+  if(!response.ok){const e=Error(payload.error||'Request failed ('+response.status+').');e.status=response.status;if(response.status===401&&requestToken&&!['login','studio-login','studio-register'].includes(action))onUnauthorized();throw e;}
   return payload;
  }catch(e){if(e.name==='AbortError')throw Error('Request interrupted or timed out. Check your connection and retry.');throw e;}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
 }

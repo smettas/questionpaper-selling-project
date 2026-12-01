@@ -21,7 +21,10 @@ def home(request):
         qs=qs.filter(faculty=request.user)
         grant=FacultyAccess.objects.get(user=request.user)
         qs=qs.filter(subject__in=[s for s in ('physics','chemistry','biology','mathematics') if getattr(grant,s)])
-    return render(request,'internal_papers/home.html',{'assignments':qs.order_by('-paper__exam_date','paper_id','start_number')[:200]})
+    qs=qs.order_by('-paper__exam_date','paper_id','start_number')
+    history=qs.filter(draft__status__in=('submitted','approved')) if not request.user.is_superuser else qs.none()
+    live=qs.exclude(draft__status__in=('submitted','approved')) if not request.user.is_superuser else qs
+    return render(request,'internal_papers/home.html',{'assignments':live[:200],'history':history[:200]})
 
 @login_required
 @never_cache

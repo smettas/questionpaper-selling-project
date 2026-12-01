@@ -115,8 +115,12 @@ def endpoint(request, action):
     try:
         d=data_body(request) if action in POST else request.GET
         if action=='home':
-            rows=visible(request.user).order_by('-paper__exam_date','paper_id','start_number')[:200]
-            return JsonResponse({'role':'admin' if request.user.is_superuser else 'faculty','assignments':[assignment_data(a) for a in rows]})
+            rows=visible(request.user).order_by('-paper__exam_date','paper_id','start_number')
+            if request.user.is_superuser:
+                return JsonResponse({'role':'admin','assignments':[assignment_data(a) for a in rows[:200]],'history':[]})
+            history=rows.filter(draft__status__in=('submitted','approved'))
+            live=rows.exclude(draft__status__in=('submitted','approved'))
+            return JsonResponse({'role':'faculty','assignments':[assignment_data(a) for a in live[:200]],'history':[assignment_data(a) for a in history[:200]]})
         if action=='notifications':
             qs=visible(request.user); notes=[]
             for a in qs.order_by('-paper__created_at','pk')[:50]:
