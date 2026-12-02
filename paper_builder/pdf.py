@@ -43,6 +43,9 @@ class QuestionNumber(Flowable):
 
 
 def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
+    from .typography import require_export_fonts
+    if not preview:
+        require_export_fonts()
     body_style()
     output = BytesIO()
     two = details.get("page_columns") == "two"

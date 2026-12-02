@@ -42,8 +42,9 @@ def split_question_label(value):
 
 def render_equation(expression, format, dpi=None):
     output = BytesIO()
+    from .typography import math_font_config, FONT_SIZE
     with rc_context({"svg.fonttype": "path", "savefig.transparent": True,
-                     "mathtext.fontset": "dejavuserif", "font.size": 11}):
+                     **math_font_config(), "font.size": FONT_SIZE}):
         math = f"${expression}$"
         width, height, depth, _, _ = MATH_PATH_PARSER.parse(math, dpi=72)
         # MathText's nominal box can end before the ink of a radical bar.

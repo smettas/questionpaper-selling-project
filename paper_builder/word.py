@@ -117,8 +117,9 @@ def add_watermark(section, text):
 
 
 def build_word(details, sections, mode):
+    from .typography import word_fonts, finalize_word_fonts, require_export_fonts
+    require_export_fonts()
     doc = Document()
-    from .typography import word_fonts
     word_fonts(doc)
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Pt(595.28), Pt(841.89)
@@ -277,5 +278,6 @@ def build_word(details, sections, mode):
                     content(question, True, number)
                 number += 1
     output = BytesIO()
+    finalize_word_fonts(doc)
     doc.save(output)
     return output.getvalue()

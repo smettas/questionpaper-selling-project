@@ -9,7 +9,7 @@ from django.core.files.storage import default_storage
 from django.conf import settings
 from paper_builder.pdf import build_pdf
 from paper_builder.word import build_word
-from paper_builder.typography import font_status
+from paper_builder.typography import font_status, require_export_fonts
 
 MAX_ASSET=12_000_000
 MAX_ARCHIVE=80_000_000
@@ -72,7 +72,7 @@ def key_documents(details,sections):
     from docx import Document
     from docx.shared import Pt
     from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from paper_builder.typography import word_fonts
+    from paper_builder.typography import word_fonts, finalize_word_fonts
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Table,TableStyle,Spacer
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib import colors
@@ -80,6 +80,7 @@ def key_documents(details,sections):
     from reportlab.lib.enums import TA_CENTER
     from xml.sax.saxutils import escape
     from paper_builder.word import add_picture
+    require_export_fonts()
     doc=Document();word_fonts(doc);sec=doc.sections[0]
     sec.page_width,sec.page_height=Pt(595.28),Pt(841.89)
     sec.left_margin=sec.right_margin=sec.top_margin=sec.bottom_margin=Pt(40)
@@ -105,13 +106,12 @@ def key_documents(details,sections):
         pdf_table.setStyle(TableStyle([('FONTNAME',(0,0),(-1,-1),'PaperSerif'),('FONTSIZE',(0,0),(-1,-1),11),('GRID',(0,0),(-1,-1),.35,colors.grey),('BOTTOMPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),5)]))
         flow.extend([pdf_table,Spacer(1,12)])
     pdf=BytesIO();SimpleDocTemplate(pdf,pagesize=A4,leftMargin=40,rightMargin=40,topMargin=40,bottomMargin=40).build(flow)
+    finalize_word_fonts(doc)
     word=BytesIO();doc.save(word);return pdf.getvalue(),word.getvalue()
 
 
 def render_archive(paper,section_data):
-    status=font_status()
-    if not status['exact'] and not getattr(settings,'INTERNAL_ALLOW_FONT_FALLBACK',False):
-        raise ValueError('Bookman Old Style is not installed. Run python manage.py internal_paper_fonts and configure the licensed regular and bold TTF fonts before generating.')
+    status=require_export_fonts()
     sections,missing=snapshot_rows(section_data)
     details={'institution':'OJAS ONE Academy','title':f'{paper.get_template_display()} – {paper.test_number} | {paper.batch}','date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
     # Use approved order for every output. A missing explanation is explicit, never invented.

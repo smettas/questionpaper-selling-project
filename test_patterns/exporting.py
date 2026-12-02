@@ -45,33 +45,8 @@ def prepare_pattern_export(request, details, ids, rows):
     return details, sections
 
 
-def pdf_coverage(details, width):
-    if not details.get('covered_chapters'):
-        return []
-    from reportlab.platypus import Paragraph, Spacer
-    from reportlab.lib.styles import ParagraphStyle
-    style = ParagraphStyle('CoveredChapters',fontName='Helvetica',fontSize=8,leading=11,spaceAfter=3)
-    result = []
-    if details.get('test_summary'):
-        result.append(Paragraph(str(escape(details['test_summary'])),style))
-    result.append(Paragraph('<b>Chapters covered in this test</b>',style))
-    result.extend(Paragraph(str(escape(line)),style) for line in details['covered_chapters'])
-    result.append(Spacer(1,8))
-    return result
-
-
-def word_coverage(doc, details):
-    if not details.get('covered_chapters'):
-        return
-    from docx.shared import Pt
-    if details.get('test_summary'):
-        doc.add_paragraph(details['test_summary'])
-    p=doc.add_paragraph();p.add_run('Chapters covered in this test').bold=True
-    p.paragraph_format.space_after=Pt(3)
-    for line in details['covered_chapters']:
-        p=doc.add_paragraph(line);p.paragraph_format.space_after=Pt(3)
-        for run in p.runs:
-            run.font.size=Pt(8)
+# Keep legacy imports pointed at the single shared typography implementation.
+from paper_builder.typography import pdf_coverage, word_coverage
 
 
 def prepare_export(request, details, ids, rows, existing_sections):
