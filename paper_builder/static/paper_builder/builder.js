@@ -409,19 +409,32 @@ form.addEventListener('submit', async event => {
     return node;
   }
   function splitRow(tokens) {
-    const result=[[]];
-    for(const token of tokens) {
-      if(token[0]!=='text'){result[result.length-1].push(token);continue;}
-      const parts=String(token[1]).split('|');
-      parts.forEach((part,index)=>{if(index)result.push([]);if(part)result[result.length-1].push(['text',part.trim()]);});
+    const rowText=tokens.map(t=>t[0]==='math'?'':String(t[1]||'')).join('');
+    const head=/^\s*List\s*[-–—]?\s*(?:I|1)\s*[:.]?\s*\|\s*List\s*[-–—]?\s*(?:II|2)\s*[:.]?\s*$/i.test(rowText);
+    if(!head&&!/^\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)/.test(rowText))return null;
+    const result=[[]];let divided=false;
+    for(const token of tokens){
+      if(token[0]!=='text'||divided){result.at(-1).push(token);continue;}
+      const value=String(token[1]);const match=head?/\|/.exec(value):/\|(?=\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)\S)/.exec(value);
+      if(!match){result[0].push(token);continue;}
+      if(value.slice(0,match.index).trim())result[0].push(['text',value.slice(0,match.index).trim()]);
+      result.push([]);if(value.slice(match.index+1).trim())result[1].push(['text',value.slice(match.index+1).trim()]);divided=true;
     }
-    return result.length===2?result:null;
+    return divided?result:null;
   }
-  function richText(tokens) {
+  function richText(tokens, blocks) {
+    if(Array.isArray(blocks)) {
+      const out=document.createElement('div');
+      for(const block of blocks){
+        if(block.type!=='table'){out.append(renderLine(block.tokens));continue;}
+        const table=document.createElement('table');table.className='ojas-preview-matching';
+        for(const [i,row] of block.rows.entries()){const tr=document.createElement('tr');for(const cell of row){const td=document.createElement(i===0?'th':'td');if(i===0)td.scope='col';td.append(renderLine(cell));tr.append(td);}table.append(tr);}out.append(table);
+      }return out;
+    }
     const out=document.createElement('div'), rows=lines(tokens);let table=null;
     for(const row of rows) {
       const cells=splitRow(row);
-      if(cells && (/\b(?:List|Match)\s*[-–—]?\s*(?:I|1)\b/i.test(textOf(row)) || table)) {
+      if(cells && (/^\s*List\s*[-–—]?\s*(?:I|1)\s*[:.]?\s*\|\s*List\s*[-–—]?\s*(?:II|2)\s*[:.]?\s*$/i.test(textOf(row)) || table)) {
         if(!table){table=document.createElement('table');table.className='ojas-preview-matching';out.append(table);}
         const tr=document.createElement('tr'), header=/^\s*(?:List|Match)\s*[-–—]?\s*(?:I|1)\b/i.test(textOf(row));
         for(const cell of cells){const td=document.createElement(header?'th':'td');if(header)td.scope='col';td.append(renderLine(cell));tr.append(td);}table.append(tr);
@@ -440,11 +453,11 @@ form.addEventListener('submit', async event => {
     const metadata=[row.subject,row.level?`Class ${row.level}`:'',row.chapter,row.subtopic,row.difficulty].filter(Boolean);
     subtitle.textContent=metadata.join(' · ')||'Selected for your paper';
     const preview=row.preview;
-    if(preview){body.append(richText(preview.stem));diagrams(body,preview,'question');const options=document.createElement('ol');options.className='ojas-preview-options';
+    if(preview){body.append(richText(preview.stem,preview.stem_rows));diagrams(body,preview,'question');const options=document.createElement('ol');options.className='ojas-preview-options';
       for(const [index,tokens]of(preview.options||[]).entries()){const option=document.createElement('li'),number=document.createElement('span');number.textContent=`(${index+1})`;option.append(number,richText(tokens));options.append(option);}body.append(options);
     }else if(row.image)body.append(image(row.image,`Question ${row.id}`));
     const answer=document.createElement('section');answer.className='ojas-preview-answer';const heading=document.createElement('h3');heading.textContent=`Correct option (${row.answer})`;answer.append(heading);
-    if(preview){answer.append(richText(preview.hint));diagrams(answer,preview,'hint');}else if(row.hint)answer.append(image(row.hint,'Worked solution'));else answer.append('No worked solution was uploaded.');
+    if(preview){answer.append(richText(preview.hint,preview.hint_rows));diagrams(answer,preview,'hint');}else if(row.hint)answer.append(image(row.hint,'Worked solution'));else answer.append('No worked solution was uploaded.');
     body.append(answer);body.scrollTop=0;
   }
   function showDialog() {

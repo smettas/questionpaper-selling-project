@@ -1,10 +1,12 @@
 import hashlib,json
+from itertools import islice
 from datetime import timedelta
 from random import SystemRandom
 from django.db import transaction
 from django.db.models import Sum,Q
 from django.utils import timezone
 from question_bank.models import Question,Chapter,Subtopic
+from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, match_slots
 from .models import Policy,Wallet,Grant,Ledger,Profile,Pattern,Draft,Practice,RewardedQuestion
 
 TYPES={'any':'Any format','mcq':'Standard MCQ','assertion-reason':'Assertion–reason','statement':'Statement','matching':'Matching','diagram':'Diagram','graph':'Graph'}
@@ -61,28 +63,30 @@ def allocate(spec,exclude=()):
     for s in spec['sections']:
         for i,k in enumerate(s['slots']):jobs.append((offset+i,s,k,s.get('_preferences',[None]*len(s['slots']))[i]))
         offset+=len(s['slots'])
-    pools={};ordered=[]
+    pools={};ordered=[];blocked=excluded_families(exclude)
+    current_section=None;candidate_cache={}
+    def preferred_row(row, kind):
+        if kind in ('diagram','graph'):return row[5]==kind
+        if kind=='any':return True
+        return row[4]==kind and (kind!='mcq' or row[5] not in ('diagram','graph'))
     for pos,s,k,preferred in jobs:
+        if current_section is not s:
+            candidate_cache={};current_section=s
         key=json.dumps([s,k,preferred],sort_keys=True)
         if key not in pools:
-            pool=list(scoped(s,k).exclude(pk__in=exclude).values_list('pk',flat=True));rng.shuffle(pool)
+            if k not in candidate_cache:
+                candidate_cache[k]=list(balanced((row,family) for row,family in candidate_rows(scoped(s,k).exclude(pk__in=exclude)) if family not in blocked))
+            candidates=candidate_cache[k]
             if preferred:
-                favourites=set(scoped(s,preferred).values_list('pk',flat=True))
-                pool=[pk for pk in pool if pk in favourites]+[pk for pk in pool if pk not in favourites]
-            pools[key]=pool
+                # Stable preference partition preserves chapter/topic rotation.
+                candidates=sorted(candidates,key=lambda item:not preferred_row(item[0],preferred))
+            pools[key]=list(islice(unique_candidates(candidates),spec["total"]))
         ordered.append((pos,s,k,key))
-    # Bipartite matching prevents overlapping scopes or any-format slots causing false shortages.
-    owner={};assigned={}
-    def place(job,visited):
-        for pk in pools[job[3]]:
-            if pk in visited:continue
-            visited.add(pk)
-            if pk not in owner or place(owner[pk],visited):
-                owner[pk]=job;assigned[job[0]]=pk;return True
-        return False
-    for job in sorted(ordered,key=lambda j:len(pools[j[3]])):
-        if not place(job,set()):raise ValueError(f"Not enough distinct {TYPES[job[2]]} questions for {job[1]['label']}. Change its scope or slot types.")
-    return [assigned[i] for i in range(spec['total'])]
+    assigned,failed=match_slots([job[3] for job in ordered],pools)
+    if assigned is None:
+        job=ordered[failed]
+        raise ValueError(f"Not enough distinct {TYPES[job[2]]} question templates for {job[1]['label']}. Change its scope or slot types.")
+    return [assigned[i][0] for i in range(spec['total'])]
 
 
 def generate_questions(spec):

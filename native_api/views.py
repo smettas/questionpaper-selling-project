@@ -77,21 +77,16 @@ def tokens(text):
     return output
 
 def blocks(text):
-    # Existing matching convention is one row per line, separated by '|'.
-    result=[];table=[]
-    def flush():
-        if table:result.append({'type':'table','rows':table.copy()});table.clear()
-    for line in str(text or '').splitlines():
-        protected=[m.span() for m in MATH.finditer(line)]
-        divider=next((i for i,ch in enumerate(line) if ch=='|' and not any(start<=i<end for start,end in protected)),None)
-        if divider is not None:
-            cells=[line[:divider],line[divider+1:]];table.append([tokens(c.strip()) for c in cells])
+    from paper_builder.table_rows import content_rows
+    result = []
+    for part in content_rows(text):
+        if isinstance(part, list):
+            result.append({'type': 'table', 'rows': [[tokens(cell) for cell in row] for row in part]})
         else:
-            flush()
-            if line.strip():
-                label,remainder=split_question_label(line)
-                result.append({'type':'paragraph','tokens':([{'type':'strong','value':label}] if label else [])+tokens(remainder if label else line)})
-    flush();return result
+            label, remainder = split_question_label(part)
+            result.append({'type': 'paragraph', 'tokens': ([{'type':'strong','value':label}] if label else []) + tokens(remainder if label else part)})
+    return result
+
 
 def serialize(row):
     c=row.structured if isinstance(row.structured,dict) else {}
@@ -147,17 +142,17 @@ def endpoint(request,action):
         if action=='catalog':return delegate(request,patterns.catalog)
         if action=='counts':return delegate(request,syllabus.counts)
         if action=='browse':
-            from django.core.paginator import Paginator
+            from question_bank.browse import diverse_page
             data={key:request.GET.get(key,'') for key in ('subject','difficulty','question_type')}
             data['chapters']=request.GET.getlist('chapters');data['topics']=request.GET.getlist('topics')
-            query=syllabus.query_for(data).select_related('subtopic__chapter').order_by('pk')
+            query=syllabus.query_for(data)
             size=request.GET.get('page_size','12')
             if size not in ('6','12','24'):raise ValueError('Choose a page size of 6, 12 or 24.')
-            page=Paginator(query,int(size)).get_page(request.GET.get('page',1))
+            page, raw_count = diverse_page(query, request, int(size))
             questions=[]
             for row in page:
                 questions.append({'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'level':row.subtopic.chapter.level})
-            return JsonResponse({'questions':questions,'page':page.number,'pages':page.paginator.num_pages,'count':page.paginator.count,'page_size':int(size)})
+            return JsonResponse({'questions':questions,'page':page.number,'pages':page.paginator.num_pages,'count':page.paginator.count,'raw_count':raw_count,'page_size':int(size)})
         if action=='sample':return delegate(request,syllabus.sample)
         if action=='details':
             wanted=syllabus.ids(body(request).get('ids',[]),'question',12)

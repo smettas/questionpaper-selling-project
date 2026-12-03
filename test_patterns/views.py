@@ -28,7 +28,7 @@ def generate(request):
         spec = validate_spec(data)
         rows = []
         for section in spec["targets"]:
-            rows.extend(metadata(choose_section(spec, section), section))
+            rows.extend(metadata(choose_section(spec, section, [row["id"] for row in rows]), section))
         plan = TestPlan.objects.create(profile=spec["profile"], specification=spec)
         return JsonResponse({"plan_id": str(plan.pk), "questions": rows, "total": spec["total"],
                              "marks": spec["marks"], "targets": spec["targets"]})

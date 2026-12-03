@@ -161,10 +161,8 @@ def api(request,action):
                 for s in d.spec['sections']:
                     if i<len(s['slots']):break
                     i-=len(s['slots'])
-                available=list(scoped(s,s['slots'][i]).exclude(pk__in=d.question_ids).values_list('pk',flat=True))
-                if not available:raise ValueError('No unused question matches this exact position. The existing question is unchanged.')
-                from random import SystemRandom
-                ids=d.question_ids.copy();ids[pos]=SystemRandom().choice(available);d.question_ids=ids;d.save(update_fields=['question_ids'])
+                from question_bank.diversity import replacement_id
+                ids=d.question_ids.copy();ids[pos]=replacement_id(scoped(s,s['slots'][i]),d.question_ids);d.question_ids=ids;d.save(update_fields=['question_ids'])
             return JsonResponse(draft_json(d))
         if action=='preview-batch':
             from native_api.views import serialize

@@ -177,8 +177,21 @@
   function tokenLines(tokens){const rows=[[]];for(const t of tokens||[]){if(t[0]!=='text'){rows.at(-1).push(t);continue;}String(t[1]).split('\n').forEach((text,i)=>{if(i)rows.push([]);if(text)rows.at(-1).push(['text',text]);});}return rows;}
   function line(tokens){const out=el('div',undefined,'sy-text');let first=true;
     for(const[k,value,alt]of tokens||[]){if(k==='math'){const img=el('img');img.src=`data:image/svg+xml;base64,${value}`;img.alt=alt||'Equation';img.className='sy-math';out.append(img);}else if(k==='sub'||k==='sup')out.append(el(k,value));else{const s=String(value||''),match=first&&s.match(/^\s*((?:(?:Assertion|Reason)(?:\s*\([AR]\))?|Statement\s*(?:[IVX]+|\d+))\s*[:.)–—-])/i);if(match)out.append(el('strong',match[0]),s.slice(match[0].length));else out.append(s);}if(String(value||'').trim())first=false;}return out;}
-  function cells(tokens){const result=[[]];for(const t of tokens){if(t[0]!=='text'){result.at(-1).push(t);continue;}String(t[1]).split('|').forEach((text,i)=>{if(i)result.push([]);if(text)result.at(-1).push(['text',text.trim()]);});}return result.length===2?result:null;}
-  function rich(tokens){const out=el('div');let table=null;for(const row of tokenLines(tokens)){const text=row.map(t=>t[0]==='math'?(t[2]||''):(t[1]||'')).join(''), parts=cells(row),head=/^\s*(?:List|Match)\s*[-–—]?\s*(?:I|1)\b/i.test(text);if(parts&&(head||table)){if(!table){table=el('table',undefined,'sy-matching');out.append(table);}const tr=el('tr');for(const part of parts){const td=el(head?'th':'td');if(head)td.scope='col';td.append(line(part));tr.append(td);}table.append(tr);}else{table=null;out.append(line(row));}}return out;}
+  function cells(tokens) {
+    const rowText=tokens.map(t=>t[0]==='math'?'':String(t[1]||'')).join('');
+    const head=/^\s*List\s*[-–—]?\s*(?:I|1)\s*[:.]?\s*\|\s*List\s*[-–—]?\s*(?:II|2)\s*[:.]?\s*$/i.test(rowText);
+    if(!head&&!/^\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)/.test(rowText))return null;
+    const result=[[]];let divided=false;
+    for(const token of tokens){
+      if(token[0]!=='text'||divided){result.at(-1).push(token);continue;}
+      const value=String(token[1]);const match=head?/\|/.exec(value):/\|(?=\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)\S)/.exec(value);
+      if(!match){result[0].push(token);continue;}
+      if(value.slice(0,match.index).trim())result[0].push(['text',value.slice(0,match.index).trim()]);
+      result.push([]);if(value.slice(match.index+1).trim())result[1].push(['text',value.slice(match.index+1).trim()]);divided=true;
+    }
+    return divided?result:null;
+  }
+  function rich(tokens,blocks){if(Array.isArray(blocks)){const out=el('div');for(const block of blocks){if(block.type!=='table'){out.append(line(block.tokens));continue;}const table=el('table',undefined,'sy-matching');for(const [i,row] of block.rows.entries()){const tr=el('tr');for(const part of row){const td=el(i===0?'th':'td');if(i===0)td.scope='col';td.append(line(part));tr.append(td);}table.append(tr);}out.append(table);}return out;}const out=el('div');let table=null;for(const row of tokenLines(tokens)){const text=row.map(t=>t[0]==='math'?(t[2]||''):(t[1]||'')).join(''), parts=cells(row),head=/^\s*List\s*[-–—]?\s*(?:I|1)\s*[:.]?\s*\|\s*List\s*[-–—]?\s*(?:II|2)\s*[:.]?\s*$/i.test(text);if(parts&&(head||table)){if(!table){table=el('table',undefined,'sy-matching');out.append(table);}const tr=el('tr');for(const part of parts){const td=el(head?'th':'td');if(head)td.scope='col';td.append(line(part));tr.append(td);}table.append(tr);}else{table=null;out.append(line(row));}}return out;}
   function image(url,alt){const img=el('img');img.src=url;img.alt=alt;img.className='sy-diagram';img.loading='lazy';return img;}
   function figures(node,preview,placement){for(const d of preview.diagrams||[])if(d.placement===placement)node.append(image(`data:image/png;base64,${d.png}`,'Question diagram'));}
   function reportButton(id){return button('Report correction',event=>openReport(id,event.currentTarget),'sy-report-link');}
@@ -188,10 +201,10 @@
     const actions=el('div',undefined,'sy-q-actions'),keepButton=button('Keep for paper',()=>keep(q));keepButton.dataset.keep='';const replace=button('Replace',()=>replaceOne(q.id));replace.dataset.replace='';
     const remove=button('Remove candidate',()=>{if(selected.has(q.id))toggle(q);const at=candidates.findIndex(x=>x.id===q.id);if(at>=0)candidates.splice(at,1);cache.delete(q.id);renderPage();queueSave();});remove.dataset.remove='';actions.append(keepButton,replace,remove,reportButton(q.id));box.append(actions);
     if(failed){box.append(el('p',failed,'sy-error'),button('Retry preview',()=>{cache.delete(q.id);renderPage();}));keepButton.disabled=true;return box;}
-    if(q.preview){box.append(rich(q.preview.stem));figures(box,q.preview,'question');const opts=el('ol',undefined,'sy-options');for(const[i,tokens]of(q.preview.options||[]).entries()){const li=el('li');li.append(el('span',`(${i+1})`),rich(tokens));opts.append(li);}box.append(opts);}
+    if(q.preview){box.append(rich(q.preview.stem,q.preview.stem_rows));figures(box,q.preview,'question');const opts=el('ol',undefined,'sy-options');for(const[i,tokens]of(q.preview.options||[]).entries()){const li=el('li');li.append(el('span',`(${i+1})`),rich(tokens));opts.append(li);}box.append(opts);}
     else if(q.image)box.append(image(q.image,`Question ${q.id}`));
     const solution=el('details',undefined,'sy-solution');solution.append(el('summary',`Show answer and explanation${q.answer?` · option (${q.answer})`:''}`));
-    if(q.preview){solution.append(rich(q.preview.hint));figures(solution,q.preview,'hint');}else if(q.hint)solution.append(image(q.hint,'Worked solution'));box.append(solution);return box;
+    if(q.preview){solution.append(rich(q.preview.hint,q.preview.hint_rows));figures(solution,q.preview,'hint');}else if(q.hint)solution.append(image(q.hint,'Worked solution'));box.append(solution);return box;
   }
   async function renderPage(){
     const ticket=++pageVersion;const pages=Math.max(1,Math.ceil(candidates.length/12));currentPage=Math.min(currentPage,pages-1);

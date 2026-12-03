@@ -1,5 +1,6 @@
 """Syllabus-scoped sampling. Existing bank questions and exports stay untouched."""
 import json
+from itertools import islice
 from collections import defaultdict
 from datetime import timedelta
 from random import SystemRandom
@@ -15,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from question_bank.models import Chapter, Question, Subtopic
 from question_bank.question_types import QUESTION_TYPES
+from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, match_slots
 from .models import CorrectionReport
 
 TYPES = dict(QUESTION_TYPES)
@@ -188,37 +190,27 @@ def sample(request):
             quotas = {key: number(quotas.get(key, 0), "Type count", 0) for key in TYPES}
             if sum(quotas.values()) != count:
                 raise ValueError("The question-type counts must add up to the candidate count.")
-        # Reservoirs keep only small ID/metadata tuples; no diagram blobs or equations
-        # are loaded while sampling even for a large multi-chapter bank.
-        pools = defaultdict(lambda: defaultdict(list))
-        seen = defaultdict(int)
-        availability = defaultdict(int)
-        fields = ("id", "subtopic__chapter_id", "subtopic_id", "difficulty", "question_kind", "question_visual")
-        for row in query.order_by().values_list(*fields).iterator(chunk_size=2000):
-            pk, chapter, topic, difficulty, kind, visual = row
-            group = bucket(kind, visual) if quotas is not None else "all"
-            limit = quotas[group] if quotas is not None else count
-            availability[group] += 1
-            if not limit:
-                continue
-            key = (group, chapter, topic)
-            seen[key] += 1
-            reservoir = pools[group][(chapter, topic)]
-            if len(reservoir) < limit:
-                reservoir.append(row)
-            else:
-                at = _rng.randrange(seen[key])
-                if at < limit:
-                    reservoir[at] = row
+        # Keep only metadata/signatures; never load image blobs. Allocate by
+        # family across all quotas, not merely by ID or a truncated reservoir.
+        blocked = excluded_families(excluded)
+        grouped = defaultdict(list)
+        for row, family in candidate_rows(query):
+            group = bucket(row[4], row[5]) if quotas is not None else "all"
+            if family not in blocked and (quotas is None or quotas[group]):
+                grouped[group].append((row, family))
         needed = quotas if quotas is not None else {"all": count}
-        shortages = {key: {"requested": n, "available": availability[key]}
-                     for key, n in needed.items() if availability[key] < n}
+        pools = {group: list(islice(unique_candidates(balanced(grouped[group])), count))
+                 for group, n in needed.items() if n}
+        shortages = {group: {"requested": n, "available": len(pools[group])}
+                     for group, n in needed.items() if n and len(pools[group]) < n}
         if shortages:
-            return error("Not enough unused questions match this selection. Reduce the count or widen the syllabus.",
+            return error("Not enough unused, different question templates match this selection. Reduce the count or widen the syllabus.",
                          status=409, shortages=shortages)
-        picked = []
-        for group, n in needed.items():
-            picked.extend(draw(pools[group], n))
+        jobs = [group for group, n in needed.items() for _ in range(n)]
+        chosen, failed = match_slots(jobs, pools)
+        if chosen is None:
+            return error("Not enough distinct question templates across the requested formats. Widen the syllabus or adjust the quotas.", status=409)
+        picked = [chosen[i] for i in range(len(jobs))]
         _rng.shuffle(picked)
         chapter_ids = {row[1] for row in picked}
         topic_ids = {row[2] for row in picked}

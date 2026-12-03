@@ -3,6 +3,7 @@ from random import SystemRandom
 from django.db import transaction
 from django.db.models import Q
 from question_bank.models import Question
+from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, family_key
 from .models import PaperRequest, SectionDraft
 from .workspace import assignment_for
 from .workflow import validate_selections, event
@@ -63,39 +64,41 @@ def prepare(request, assignment, data, replace=False):
         for other in SectionDraft.objects.filter(assignment__paper_id=a.paper_id).exclude(assignment=a).values_list('selections',flat=True):
             excluded.update(e['id'] for e in other)
         used=recent_used(); rng=SystemRandom(); missing=[]; changed=0
-        # Bounded random candidate pools avoid consistently favoring the first
-        # imported chapter and limit expensive asset rendering.
+        blocked=excluded_families(excluded)
+        blocked.update(family_key(e["id"], a.subject, (e.get("structured") or {}).get("stem"), e.get("visual", "")) for e in existing.values())
+        # Metadata-only pools cover all eligible templates; preview rendering
+        # remains bounded. Prefer different concepts and retain exact slot types.
         pools={}
         def pool(pattern):
             if pattern not in pools:
                 available=qs.filter(pattern_filter(pattern)).exclude(pk__in=excluded)
-                preferred=[]
+                candidates=list(balanced((row,key) for row,key in candidate_rows(available) if key not in blocked))
                 if replace and slots[0] in existing:
                     old=existing[slots[0]]
-                    preferred=list(available.filter(subtopic__name=old['topic'],subtopic__chapter__name=old['chapter']).order_by('?').values_list('pk',flat=True)[:40])
-                candidates=list(available.exclude(pk__in=preferred).order_by('?').values_list('pk',flat=True)[:1200])
-                rng.shuffle(candidates)
-                preferred.sort(key=lambda pk:pk in used)
-                candidates.sort(key=lambda pk:pk in used)
-                candidates=preferred+candidates
-                pools[pattern]=candidates
+                    preferred=set(available.filter(subtopic__name=old['topic'],subtopic__chapter__name=old['chapter']).values_list('pk',flat=True))
+                else:
+                    preferred=set()
+                candidates.sort(key=lambda item:(bool(preferred) and item[0][0] not in preferred, item[0][0] in used))
+                # Retain multiple variants until preview succeeds; a bad image
+                # in one variant must not hide an otherwise usable family.
+                pools[pattern]=iter(candidates)
             return pools[pattern]
         def pick(slot, pool_type, fallback=False):
-            candidates=pool(pool_type)
-            # The application classification is not encoded in the bank. Faculty
-            # must confirm suitability during review; no automated claim of verification.
-            for _ in range(min(80,len(candidates))):
-                pk=candidates.pop(0)
-                if pk in excluded: continue
+            failures=0
+            for row, key in pool(pool_type):
+                pk=row[0]
+                if pk in excluded or key in blocked: continue
                 q=qs.filter(pk=pk).select_related('subtopic__chapter').first()
                 if q is None: continue
                 try:
                     p=preview(q)
-                    if p.get('issue'): continue
-                    # Validate the candidate with the real slot pattern; checks
-                    # remain pending until a human reviews and submits the draft.
+                    if p.get('issue'): raise ValueError('Preview unavailable')
                     entries=validate_selections(a,[{'slot':slot,'id':pk,'fallback':fallback}],allow_unchecked=True)
-                except (ValueError,TypeError,KeyError,RuntimeError,OSError,AttributeError): continue
+                except (ValueError,TypeError,KeyError,RuntimeError,OSError,AttributeError):
+                    failures+=1
+                    if failures>=80: break
+                    continue
+                blocked.add(key)
                 return entries[0]
             return None
         fallback_slots=[]

@@ -4,7 +4,8 @@ from random import SystemRandom
 from django.db.models import Count, Q
 from question_bank.models import Chapter, Question, Subtopic
 from question_bank.chapter_order import CHAPTERS, RANKS, _key, order_chapters
-from syllabus_builder.views import ids, bucket, draw
+from syllabus_builder.views import ids, bucket
+from question_bank.diversity import candidate_rows, excluded_families, balanced
 
 SECTIONS = ("physics", "chemistry", "botany", "zoology")
 PCMB_SECTIONS = ("physics", "chemistry", "mathematics", "biology")
@@ -150,40 +151,35 @@ def query_for_section(spec, section):
 
 
 def choose_section(spec, section, exclude=(), count=None):
-    """Sample metadata only, seed available formats and cover eligible chapters."""
+    """Randomized, chapter/topic-balanced candidates with unique numeric templates."""
     target = count if count is not None else spec["targets"][section]
     query = query_for_section(spec, section).exclude(pk__in=exclude)
-    pools = defaultdict(list)
-    for row in query.order_by().values_list("id", "subtopic__chapter_id", "subtopic_id", "difficulty", "question_kind", "question_visual").iterator(chunk_size=2000):
-        pools[(row[1], row[2])].append(row)
-    available = sum(map(len, pools.values()))
+    used = excluded_families(exclude)
+    candidates = list(balanced((row, family) for row, family in candidate_rows(query) if family not in used))
+    available = len({family for _, family in candidates})
     if available < target:
-        raise ValueError(f"{LABELS[section]} needs {target} questions, but only {available} unused questions match. No other subject will be substituted.")
-    for rows in pools.values():
-        rng.shuffle(rows)
-    picked, used = [], set()
+        raise ValueError(f"{LABELS[section]} needs {target} different question templates, but only {available} unused templates match. Widen the syllabus or reduce the count.")
+    picked = []
     def take(predicate):
-        eligible = [key for key, rows in pools.items() if any(predicate(row) for row in rows)]
-        rng.shuffle(eligible)
-        for key in eligible:
-            rows = pools[key]
-            for i in range(len(rows)-1, -1, -1):
-                if predicate(rows[i]):
-                    item = rows.pop(i);picked.append(item);used.add(item[0]);return item
+        for row, family in candidates:
+            if family not in used and predicate(row):
+                used.add(family); picked.append(row); return row
         return None
-    # Use available formats without claiming a fixed official NEET type ratio.
     if target >= 6:
         for kind in ("assertion-reason", "statement", "matching", "diagram", "graph", "mcq"):
             if len(picked) < target:
                 take(lambda row, kind=kind: bucket(row[4], row[5]) == kind)
-    covered = {row[1] for row in picked}
-    chapters = list({row[1] for rows in pools.values() for row in rows} - covered)
+    chapters = list({row[1] for row, _ in candidates} - {row[1] for row in picked})
     rng.shuffle(chapters)
     for chapter in chapters:
-        if len(picked) >= target:
-            break
+        if len(picked) >= target: break
         take(lambda row, chapter=chapter: row[1] == chapter)
-    picked.extend(draw(pools, target - len(picked)))
+    for row, family in candidates:
+        if len(picked) >= target: break
+        if family not in used:
+            used.add(family); picked.append(row)
+    if len(picked) != target:
+        raise ValueError(f"{LABELS[section]} could not supply enough different question templates.")
     rng.shuffle(picked)
     return picked
 

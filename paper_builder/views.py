@@ -3,9 +3,7 @@ from base64 import b64encode
 from io import BytesIO
 
 from django import forms
-from django.core.paginator import Paginator
-from django.db.models import CharField, Exists, OuterRef, Value
-from django.db.models.functions import Cast, Concat, MD5
+from django.db.models import Exists, OuterRef
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -74,12 +72,22 @@ def preview_tokens(value):
 def inline_preview(content):
     if not content:
         return None
-    return {
+    from .table_rows import content_rows
+    result = {
         "stem": preview_tokens(content["stem"]),
         "options": [preview_tokens(option) for option in content["options"]],
         "hint": preview_tokens(content["hint"]),
         "diagrams": content["diagrams"],
     }
+    for field in ("stem", "hint"):
+        parts = list(content_rows(content[field]))
+        if any(isinstance(part, list) for part in parts):
+            result[field + "_rows"] = [
+                {"type": "table", "rows": [[preview_tokens(cell) for cell in row] for row in part]}
+                if isinstance(part, list) else {"type": "paragraph", "tokens": preview_tokens(part)}
+                for part in parts
+            ]
+    return result
 
 
 @require_GET
@@ -107,17 +115,14 @@ def browse_questions(request):
         query = query.filter(question_kind=question_type)
         if question_type == "mcq":
             query = query.filter(question_visual="")
-    shuffle = request.GET.get("shuffle", "")
-    if shuffle:
-        if len(shuffle) > 32 or any(char not in "0123456789abcdef" for char in shuffle):
-            return JsonResponse({"error": "Invalid shuffle value."}, status=400)
-        query = query.order_by(MD5(Concat(Value(shuffle), Cast("pk", CharField()))), "pk")
-    else:
-        query = query.order_by("pk")
-    paginator = Paginator(query, 12)
-    page = paginator.get_page(request.GET.get("page", 1))
+    from question_bank.browse import diverse_page
+    try:
+        page, raw_count = diverse_page(query, request, 12)
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    paginator = page.paginator
     return JsonResponse({
-        "count": paginator.count, "page": page.number, "pages": paginator.num_pages,
+        "count": paginator.count, "raw_count": raw_count, "page": page.number, "pages": paginator.num_pages,
         "questions": [{
             "id": row.pk, "subject": subjects[subject], "answer": row.correct_option,
             "preview": inline_preview(row.structured),
