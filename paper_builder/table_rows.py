@@ -5,11 +5,11 @@ import re
 from itertools import zip_longest
 
 MATH = re.compile(r'(\\\(.*?\\\)|\\\[.*?\\\])', re.S)
-LIST_ONE = re.compile(r'List\s*[-–—]?\s*(?:I|1)\s*[:.]?', re.I)
-LIST_TWO = re.compile(r'List\s*[-–—]?\s*(?:II|2)\s*[:.]?', re.I)
-LIST_ITEM = re.compile(r'\s*\(?([A-Z]+|\d+)[.):]\s*\S')
+LIST_ONE = re.compile(r'(?:List|Column)\s*[-–—]?\s*(?:I|1)\s*[:.]?', re.I)
+LIST_TWO = re.compile(r'(?:List|Column)\s*[-–—]?\s*(?:II|2)\s*[:.]?', re.I)
+LIST_ITEM = re.compile(r'\s*\(?([A-Z]+|\d+)[.):]\s*\S', re.I)
 ROMAN_LABELS = ('I','II','III','IV','V','VI','VII','VIII','IX','X')
-ITEM = re.compile(r'^\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)\S')
+ITEM = re.compile(r'^\s*(?:\((?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})\)\s*|(?:[A-Za-z]|[IVXLCDM]{1,5}|\d{1,3})[.):]\s+)\S', re.I)
 
 
 def pipes(line):
@@ -27,7 +27,7 @@ def pipes(line):
 def header(line):
     for i in pipes(line):
         if LIST_ONE.fullmatch(line[:i].strip()) and LIST_TWO.fullmatch(line[i+1:].strip()):
-            return ['List I', 'List II']
+            return [line[:i].strip(), line[i+1:].strip()]
     return None
 
 
@@ -43,6 +43,7 @@ def stacked_matching_table(lines, start):
     if not LIST_ONE.fullmatch(lines[start].strip()):
         return None
     end = start + 1
+    headings = [lines[start].strip()]
     columns = []
     for column in range(2):
         while end < len(lines) and not lines[end].strip(): end += 1
@@ -56,14 +57,15 @@ def stacked_matching_table(lines, start):
             while end < len(lines) and not lines[end].strip(): end += 1
             if end == len(lines): break
             match = LIST_ITEM.match(lines[end])
-            if not match or match[1] != label: break
+            if not match or match[1].upper() != label: break
             items.append(lines[end].strip()); end += 1
         columns.append(items)
         if len(columns) == 1:
             if end == len(lines) or not LIST_TWO.fullmatch(lines[end].strip()): return None
+            headings.append(lines[end].strip())
             end += 1
     if min(map(len, columns)) < 2: return None
-    return [['List I', 'List II'], *[list(x) for x in zip_longest(*columns, fillvalue='')]], end
+    return [headings, *[list(x) for x in zip_longest(*columns, fillvalue='')]], end
 
 
 
@@ -112,6 +114,9 @@ def content_rows(value):
         if head:
             rows = [head]; end = index + 1
             while end < len(lines):
+                if not lines[end].strip():
+                    end += 1
+                    continue
                 row = matching_row(lines[end])
                 if not row: break
                 rows.append(row); end += 1
