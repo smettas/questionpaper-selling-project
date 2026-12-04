@@ -162,7 +162,11 @@ def api(request,action):
                     if i<len(s['slots']):break
                     i-=len(s['slots'])
                 from question_bank.diversity import replacement_id
-                ids=d.question_ids.copy();ids[pos]=replacement_id(scoped(s,s['slots'][i]),d.question_ids);d.question_ids=ids;d.save(update_fields=['question_ids'])
+                ids=d.question_ids.copy();query=scoped(s,s['slots'][i]);
+                if s.get('difficulty')=='mixed':
+                    from question_bank.models import Question
+                    query=query.filter(difficulty=Question.objects.get(pk=ids[pos]).difficulty)
+                ids[pos]=replacement_id(query,d.question_ids);d.question_ids=ids;d.save(update_fields=['question_ids'])
             return JsonResponse(draft_json(d))
         if action=='preview-batch':
             from native_api.views import serialize

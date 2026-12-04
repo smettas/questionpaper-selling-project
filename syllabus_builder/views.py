@@ -18,6 +18,7 @@ from question_bank.models import Chapter, Question, Subtopic
 from question_bank.question_types import QUESTION_TYPES
 from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, match_slots
 from .models import CorrectionReport
+from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 
 TYPES = dict(QUESTION_TYPES)
 DIFFICULTIES = ("easy", "moderate", "hard")
@@ -65,7 +66,7 @@ def query_for(data):
     subject = data.get("subject")
     difficulty = data.get("difficulty", "")
     kind = data.get("question_type", "")
-    if subject not in Chapter.Subject.values or difficulty not in ("", *DIFFICULTIES) or kind not in ("", *TYPES):
+    if subject not in Chapter.Subject.values or difficulty not in ("", "mixed", *DIFFICULTIES) or kind not in ("", *TYPES):
         raise ValueError("Choose a valid subject, difficulty and question type.")
     chapters = ids(data.get("chapters", []), "chapter", 150)
     topics = ids(data.get("topics", []), "topic", 2000)
@@ -79,7 +80,7 @@ def query_for(data):
     query = Question.objects.filter(active=True, subtopic_id__in=topics,
                                     subtopic__chapter_id__in=chapters,
                                     subtopic__chapter__subject=subject)
-    if difficulty:
+    if difficulty and difficulty != "mixed":
         query = query.filter(difficulty=difficulty)
     if kind in ("graph", "diagram"):
         query = query.filter(question_visual=kind)
@@ -179,6 +180,7 @@ def sample(request):
     try:
         data = json_body(request)
         count = number(data.get("count"), "Candidate count")
+        mix = difficulty_counts(data, count)
         query = query_for(data)
         excluded = ids(data.get("exclude", []), "excluded question", MAX_IDS)
         if excluded:
@@ -199,18 +201,22 @@ def sample(request):
             if family not in blocked and (quotas is None or quotas[group]):
                 grouped[group].append((row, family))
         needed = quotas if quotas is not None else {"all": count}
-        pools = {group: list(islice(unique_candidates(balanced(grouped[group])), count))
-                 for group, n in needed.items() if n}
-        shortages = {group: {"requested": n, "available": len(pools[group])}
-                     for group, n in needed.items() if n and len(pools[group]) < n}
-        if shortages:
-            return error("Not enough unused, different question templates match this selection. Reduce the count or widen the syllabus.",
-                         status=409, shortages=shortages)
-        jobs = [group for group, n in needed.items() for _ in range(n)]
-        chosen, failed = match_slots(jobs, pools)
-        if chosen is None:
-            return error("Not enough distinct question templates across the requested formats. Widen the syllabus or adjust the quotas.", status=409)
-        picked = [chosen[i] for i in range(len(jobs))]
+        if data.get("difficulty") == "mixed":
+            jobs = [group for group, n in needed.items() for _ in range(n)]
+            picked = allocate_mixed(jobs, mix, {g:list(balanced(grouped[g])) for g in set(jobs)})
+        else:
+            pools = {group: list(islice(unique_candidates(balanced(grouped[group])), count))
+                     for group, n in needed.items() if n}
+            shortages = {group: {"requested": n, "available": len(pools[group])}
+                         for group, n in needed.items() if n and len(pools[group]) < n}
+            if shortages:
+                return error("Not enough unused, different question templates match this selection. Reduce the count or widen the syllabus.",
+                             status=409, shortages=shortages)
+            jobs = [group for group, n in needed.items() for _ in range(n)]
+            chosen, failed = match_slots(jobs, pools)
+            if chosen is None:
+                return error("Not enough distinct question templates across the requested formats. Widen the syllabus or adjust the quotas.", status=409)
+            picked = [chosen[i] for i in range(len(jobs))]
         _rng.shuffle(picked)
         chapter_ids = {row[1] for row in picked}
         topic_ids = {row[2] for row in picked}

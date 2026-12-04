@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Q
 from question_bank.models import Question
 from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, family_key
+from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 from .models import PaperRequest, SectionDraft
 from .workspace import assignment_for
 from .workflow import validate_selections, event
@@ -26,9 +27,9 @@ def scope(data, assignment):
         return vals
     chapters=identifiers('chapter'); topics=identifiers('topic')
     difficulty=data.get('difficulty','')
-    if difficulty not in ('','easy','moderate','hard'): raise ValueError('Invalid difficulty.')
+    if difficulty not in ('','easy','moderate','hard','mixed'): raise ValueError('Invalid difficulty.')
     qs=Question.objects.filter(active=True,subtopic__chapter__subject=assignment.subject,subtopic__chapter_id__in=chapters,subtopic_id__in=topics,correct_option__in=[1,2,3,4])
-    if difficulty: qs=qs.filter(difficulty=difficulty)
+    if difficulty and difficulty!='mixed': qs=qs.filter(difficulty=difficulty)
     return qs
 
 
@@ -49,7 +50,7 @@ def prepare(request, assignment, data, replace=False):
             slots=[slot]
             # With All difficulties selected, keep the old question's difficulty.
             # An explicit difficulty choice overrides this default.
-            if slot in existing and not data.get('difficulty'):
+            if slot in existing and data.get('difficulty') in (None,'','mixed'):
                 qs=qs.filter(difficulty=existing[slot]['difficulty'])
         else:
             slots=[i for i in range(a.count) if i not in existing]
@@ -66,6 +67,25 @@ def prepare(request, assignment, data, replace=False):
         used=recent_used(); rng=SystemRandom(); missing=[]; changed=0
         blocked=excluded_families(excluded)
         blocked.update(family_key(e["id"], a.subject, (e.get("structured") or {}).get("stem"), e.get("visual", "")) for e in existing.values())
+        if data.get('difficulty')=='mixed' and not replace:
+            from collections import Counter
+            quotas=difficulty_counts(data,a.count)
+            actual=Counter(e['difficulty'] for e in existing.values())
+            remaining={k:n-actual[k] for k,n in quotas.items()}
+            if any(n<0 for n in remaining.values()):
+                raise ValueError('Existing prepared questions exceed a difficulty count. Adjust the distribution.')
+            groups=[a.pattern[i] for i in slots]
+            if not groups: return {'count':len(existing),'revision':d.revision,'status':d.status,'missing':[],'changed':0,'fallback_slots':[e['slot'] for e in existing.values() if e.get('fallback')],'selections':[{k:v for k,v in e.items() if k not in ('structured','artwork','hint')} for e in sorted(existing.values(),key=lambda x:x['slot'])]}
+            candidates={k:list(balanced((r,f) for r,f in candidate_rows(qs.filter(pattern_filter(k)).exclude(pk__in=excluded)) if f not in blocked)) for k in set(groups)}
+            for slot,row in zip(slots,allocate_mixed(groups,remaining,candidates)):
+                q=qs.select_related('subtopic__chapter').get(pk=row[0])
+                if preview(q).get('issue'): raise ValueError('A selected question has an unavailable preview. Retry generation.')
+                found=validate_selections(a,[{'slot':slot,'id':q.pk,'fallback':False}],allow_unchecked=True)[0]
+                existing[slot]=found;changed+=1
+            if d is None: d=SectionDraft(assignment=a)
+            d.selections=sorted(existing.values(),key=lambda x:x['slot']);d.updated_by=request.user;d.revision+=1;d.save()
+            event(a,d,request.user,'auto_fill')
+            return {'count':len(existing),'revision':d.revision,'status':d.status,'missing':[],'changed':changed,'fallback_slots':[e['slot'] for e in existing.values() if e.get('fallback')],'selections':[{k:v for k,v in e.items() if k not in ('structured','artwork','hint')} for e in sorted(existing.values(),key=lambda x:x['slot'])]}
         # Metadata-only pools cover all eligible templates; preview rendering
         # remains bounded. Prefer different concepts and retain exact slot types.
         pools={}

@@ -6,6 +6,7 @@ from question_bank.models import Chapter, Question, Subtopic
 from question_bank.chapter_order import CHAPTERS, RANKS, _key, order_chapters
 from syllabus_builder.views import ids, bucket
 from question_bank.diversity import candidate_rows, excluded_families, balanced
+from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 
 SECTIONS = ("physics", "chemistry", "botany", "zoology")
 PCMB_SECTIONS = ("physics", "chemistry", "mathematics", "biology")
@@ -142,7 +143,10 @@ def validate_spec(data):
             all_bio = {c["id"] for c in chapters if c["subject"] == "biology" and c["available"]}
             if bot | zoo != all_bio:
                 raise ValueError("The Grand Test must include every Biology chapter in either Botany or Zoology.")
-    return {"profile": profile, "total": total, "marks": total * 4, "targets": targets, "sections": selected}
+    spec = {"profile": profile, "total": total, "marks": total * 4, "targets": targets, "sections": selected}
+    mix = difficulty_counts(data,total)
+    if mix is not None: spec.update(difficulty=data['difficulty'],difficulty_counts=mix)
+    return spec
 
 
 def query_for_section(spec, section):
@@ -150,10 +154,11 @@ def query_for_section(spec, section):
     return Question.objects.filter(active=True, subtopic_id__in=scope["topics"], subtopic__chapter_id__in=scope["chapters"], subtopic__chapter__subject=subject_for(section))
 
 
-def choose_section(spec, section, exclude=(), count=None):
+def choose_section(spec, section, exclude=(), count=None, difficulty=None):
     """Randomized, chapter/topic-balanced candidates with unique numeric templates."""
     target = count if count is not None else spec["targets"][section]
     query = query_for_section(spec, section).exclude(pk__in=exclude)
+    if difficulty: query=query.filter(difficulty=difficulty)
     used = excluded_families(exclude)
     candidates = list(balanced((row, family) for row, family in candidate_rows(query) if family not in used))
     available = len({family for _, family in candidates})
@@ -191,3 +196,10 @@ def metadata(rows, section):
              "chapter": chapters[ch].name, "chapter_id": ch, "level": chapters[ch].level,
              "subtopic": topics[topic], "topic_id": topic, "difficulty": diff, "kind": kind, "visual": visual}
             for pk, ch, topic, diff, kind, visual in rows]
+
+
+def choose_mixed_sections(spec):
+    groups=[section for section,n in spec['targets'].items() for _ in range(n)]
+    pools={section:list(balanced(candidate_rows(query_for_section(spec,section)))) for section in spec['targets']}
+    rows=allocate_mixed(groups,spec['difficulty_counts'],pools)
+    return {section:[row for group,row in zip(groups,rows) if group==section] for section in spec['targets']}

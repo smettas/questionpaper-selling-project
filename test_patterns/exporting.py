@@ -28,6 +28,11 @@ def prepare_pattern_export(request, details, ids, rows):
     for section, target in spec['targets'].items():
         if len(grouped[section]) != target:
             raise ValueError(f"{LABELS[section]} requires {target} questions; {len(grouped[section])} are selected.")
+    if 'difficulty_counts' in spec:
+        from collections import Counter
+        actual=Counter(rows[pk].difficulty for pk in ids)
+        if any(actual[d]!=n for d,n in spec['difficulty_counts'].items()):
+            raise ValueError('Selected questions do not match the requested difficulty counts. Restore or regenerate the paper.')
     if spec['profile'] in ('grand', 'cumulative') and details.get('start_number') != 1:
         raise ValueError("Grand and Cumulative tests start at question 1.")
     ordered = [section for section in JEE_SECTIONS if section in grouped] if is_jee else list(spec["targets"])

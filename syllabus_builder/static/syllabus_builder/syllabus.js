@@ -80,6 +80,24 @@
     const total=selectedChapters().reduce((n,c)=>n+chapterTopics(c.id).length,0);
     $('sy-topic-summary').textContent=`Topics · ${topics.size} of ${total} included${topics.size===total&&total?' · all topics':''}`;
   }
+
+function mixedControls(select,total,host,changed){
+  const keys=['easy','moderate','hard'],box=document.createElement('fieldset'),inputs={};
+  box.innerHTML='<legend>Custom difficulty counts</legend>';host.after(box);
+  for(const key of keys){const label=document.createElement('label'),input=document.createElement('input');label.textContent=key[0].toUpperCase()+key.slice(1)+' ';input.type='number';input.min='0';input.step='1';input.value='0';input.inputMode='numeric';input.style.maxWidth='7em';label.append(input);box.append(label);inputs[key]=input;}
+  const status=document.createElement('p');status.setAttribute('role','status');box.append(status);
+  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset difficulty counts';box.append(reset);
+  let touched=new Set();
+  function values(){return Object.fromEntries(keys.map(k=>[k,Number(inputs[k].value||0)]));}
+  function valid(){const v=Object.values(values());return select.value!=='mixed'||(Number.isInteger(total())&&total()>0&&v.every(n=>Number.isInteger(n)&&n>=0)&&v.reduce((a,b)=>a+b,0)===total());}
+  function update(){box.hidden=select.value!=='mixed';const n=total(),v=values();status.textContent='Remaining: '+(n-Object.values(v).reduce((a,b)=>a+b,0))+' / '+n;for(const k of keys)inputs[k].max=String(Math.max(0,n-keys.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)));}
+  for(const k of keys)inputs[k].addEventListener('input',()=>{const x=inputs[k],n=Number(x.value||0);if(!Number.isInteger(n)||n<0)x.value='0';const other=keys.filter(a=>a!==k).reduce((a,b)=>a+Number(inputs[b].value||0),0);x.value=String(Math.max(0,Math.min(Number(x.value||0),total()-other)));touched.add(k);if(touched.size===2){const last=keys.find(a=>!touched.has(a));inputs[last].value=String(Math.max(0,total()-keys.filter(a=>a!==last).reduce((a,b)=>a+Number(inputs[b].value||0),0)));}update();changed();});
+  function clear(){for(const k of keys)inputs[k].value='0';touched.clear();update();}
+  reset.onclick=()=>{clear();changed();};select.addEventListener('change',()=>{update();changed();});update();
+  return {update,valid,clear,payload:()=>select.value==='mixed'?{difficulty_counts:values()}: {}};
+}
+  $('sy-difficulty').append(new Option('Mixed (Custom)','mixed'));
+  const mixed=mixedControls($('sy-difficulty'),()=>Number($('sy-count').value),$('sy-difficulty').closest('label'),()=>{if(currentCounts)controls();});
   function scope(){return{subject:$('sy-subject').value,chapters:[...chosen],topics:[...topics],difficulty:$('sy-difficulty').value,question_type:$('sy-type').value};}
   function changed(){scopeVersion++;countVersion++;countsController?.abort();currentCounts=null;updateSummaries();$('sy-stale').hidden=!batchScope;say('sy-count-status','Updating available counts…');$('sy-load').disabled=true;clearTimeout(countTimer);countTimer=setTimeout(loadCounts,180);queueSave();}
   function quotaSummary(){
@@ -97,7 +115,7 @@
       currentCounts=data;for(const [key,cell]of Object.entries(countCells))cell.textContent=data.buckets[key]||0;
       for(const option of $('sy-type').options)option.textContent=option.value?`${labels[option.value]} (${data.type_counts?.[option.value]||0})`:`All types (${data.scope_total??data.total})`;
       const diff=['easy','moderate','hard'].map(k=>`${k}: ${data.difficulty[k]||0}`).join(' · ');
-      say('sy-count-status',`${data.total.toLocaleString()} unique questions available · ${diff}`);$('sy-load').disabled=busy||!data.total;
+      say('sy-count-status',`${data.total.toLocaleString()} unique questions available · ${diff}`);$('sy-load').disabled=busy||!data.total||!mixed.valid();
     }catch(error){if(error.name!=='AbortError'&&ticket===countVersion){say('sy-count-status',error.message,true);$('sy-load').disabled=true;}}
   }
   function integer(id,min,max){const value=Number($(id).value);if(!Number.isInteger(value)||value<min||value>max)throw new Error(`Enter a whole number from ${min} to ${max} for ${$(id).closest('label')?.firstChild?.textContent||id}.`);return value;}
@@ -105,11 +123,13 @@
   function excludes(){return[...new Set([...seen,...selected.keys(),...candidates.map(q=>q.id)])].slice(-10000);}
   function remember(rows){for(const q of rows)seen.add(q.id);while(seen.size>9000)seen.delete(seen.values().next().value);}
   async function operation(fn){if(busy)return;busy=true;controls();try{await fn();}catch(error){say('sy-review-status',error.message,true);$('sy-review').hidden=false;}finally{busy=false;controls();queueSave();}}
-  function controls(){for(const id of ['sy-load','sy-more','sy-reshuffle','sy-keep-all'])$(id).disabled=busy||(id==='sy-load'&&!currentCounts?.total);for(const card of output.querySelectorAll('[data-sy-id]'))for(const control of card.querySelectorAll('[data-replace],[data-remove]'))control.disabled=busy;}
+  function controls(){for(const id of ['sy-load','sy-more','sy-reshuffle','sy-keep-all'])$(id).disabled=busy||(id==='sy-load'&&(!currentCounts?.total||!mixed.valid()))||(['sy-more','sy-reshuffle'].includes(id)&&batchScope?.difficulty==='mixed');for(const card of output.querySelectorAll('[data-sy-id]'))for(const control of card.querySelectorAll('[data-replace],[data-remove]'))control.disabled=busy;}
   async function loadBatch(){await operation(async()=>{
     const target=integer('sy-target',1,300);const count=integer('sy-count',1,300), sc=scope(), version=scopeVersion, allocation=allocated(count);
+    if(!mixed.valid())throw Error('Difficulty counts must equal the candidate count.');
+    if(sc.difficulty==='mixed'&&target!==count)throw Error('For Mixed difficulty, candidate and paper target counts must match.');
     say('sy-review-status','Choosing random candidates…');$('sy-review').hidden=false;
-    const data=await api(root.dataset.sampleUrl,{...sc,count,exclude:excludes(),quotas:allocation});
+    const data=await api(root.dataset.sampleUrl,{...sc,count,exclude:excludes(),quotas:allocation,...mixed.payload()});
     // A slow response must never replace a batch for a newly changed syllabus.
     if(version!==scopeVersion){say('sy-review-status','The syllabus changed while loading. Load a new batch to apply it.');return;}
     batchScope=sc;targets[sc.subject]=target;batchVersion++;candidates.splice(0,candidates.length,...data.questions);remember(data.questions);cache.clear();currentPage=0;$('sy-stale').hidden=true;
@@ -125,7 +145,7 @@
     queueSave();
   }
   function keep(q){if(!selected.has(q.id)&&selected.size>=300){say('sy-review-status','A paper can contain up to 300 questions. Remove one before adding more.',true);return;}toggle(cache.get(q.id)||q);selectedChanged();}
-  async function refreshUnkept(mode,id){if(!batchScope)return;
+  async function refreshUnkept(mode,id){if(!batchScope||batchScope.difficulty==='mixed')return;
     await operation(async()=>{
       let slots=[];let count;
       if(mode==='more'){count=integer('sy-more-count',1,100);if(candidates.length+count>300)throw new Error('A review batch can contain up to 300 candidates. Remove some candidates first.');}
@@ -249,7 +269,7 @@
   $('sy-all-chapters').onclick=()=>{for(const c of subjectChapters()){chosen.add(c.id);for(const t of chapterTopics(c.id))topics.add(t.id);}renderChapters();renderTopics();changed();};
   $('sy-clear-chapters').onclick=()=>{chosen.clear();topics.clear();renderChapters();renderTopics();changed();};
   $('sy-difficulty').onchange=$('sy-type').onchange=changed;
-  $('sy-use-quotas').onchange=()=>{quotaSummary();queueSave();};$('sy-count').oninput=()=>{quotaSummary();queueSave();};$('sy-target').oninput=()=>{const n=Number($('sy-target').value),key=$('sy-subject').value;if(Object.hasOwn(targets,key)&&Number.isInteger(n)&&n>0&&n<=300)targets[key]=n;reviewCount();queueSave();};$('sy-shuffle-final').onchange=queueSave;
+  $('sy-use-quotas').onchange=()=>{quotaSummary();queueSave();};$('sy-count').oninput=()=>{mixed.clear();controls();quotaSummary();queueSave();};$('sy-target').oninput=()=>{const n=Number($('sy-target').value),key=$('sy-subject').value;if(Object.hasOwn(targets,key)&&Number.isInteger(n)&&n>0&&n<=300)targets[key]=n;reviewCount();queueSave();};$('sy-shuffle-final').onchange=queueSave;
   $('sy-load').onclick=loadBatch;$('sy-more').onclick=()=>refreshUnkept('more');$('sy-reshuffle').onclick=()=>refreshUnkept('reshuffle');
   $('sy-keep-all').onclick=()=>{if(selected.size+candidates.filter(q=>!selected.has(q.id)).length>300){say('sy-review-status','This would exceed the 300-question paper limit.',true);return;}for(const q of candidates)if(!selected.has(q.id))selected.set(q.id,cache.get(q.id)||q);clearDownloads();refreshSelection();selectedChanged();};
   $('sy-prev').onclick=()=>{currentPage--;renderPage();};$('sy-next').onclick=()=>{currentPage++;renderPage();};

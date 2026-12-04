@@ -7,6 +7,7 @@ from django.db.models import Sum,Q
 from django.utils import timezone
 from question_bank.models import Question,Chapter,Subtopic
 from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, match_slots
+from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 from .models import Policy,Wallet,Grant,Ledger,Profile,Pattern,Draft,Practice,RewardedQuestion
 
 TYPES={'any':'Any format','mcq':'Standard MCQ','assertion-reason':'Assertion–reason','statement':'Statement','matching':'Matching','diagram':'Diagram','graph':'Graph'}
@@ -33,7 +34,7 @@ def validate(spec,require_scope=True):
         if Chapter.objects.filter(pk__in=chapters,subject=subject).count()!=len(chapters):raise ValueError('A chapter belongs to another subject.')
         if topics and Subtopic.objects.filter(pk__in=topics,chapter_id__in=chapters).count()!=len(set(topics)):raise ValueError('A topic belongs to another chapter.')
         difficulty=s.get('difficulty','')
-        if difficulty not in ('','easy','moderate','hard'):raise ValueError('Invalid difficulty.')
+        mix=difficulty_counts(s,len(slots))
         mode=s.get('format_mode','manual')
         if mode not in ('manual','automatic'):raise ValueError('Choose manual types or automatic mix.')
         raw_start=s.get('start_number');numbering=s.get('numbering','auto' if raw_start in (None,'') else 'explicit')
@@ -44,13 +45,14 @@ def validate(spec,require_scope=True):
         if end>9999:raise ValueError('The last question number must be 9999 or lower.')
         previous_end=end;total+=len(slots)
         clean.append({'label':label,'subject':subject,'chapters':chapters,'topics':list(dict.fromkeys(topics)),'difficulty':difficulty,'slots':slots,'format_mode':mode,'start_number':start,'numbering':numbering})
+        if difficulty=='mixed':clean[-1]['difficulty_counts']=mix
     if total>300:raise ValueError('A paper can contain at most 300 questions.')
     return {'sections':clean,'total':total}
 
 def scoped(section,kind='any'):
     q=Question.objects.filter(active=True,subtopic__chapter_id__in=section['chapters'],subtopic__chapter__subject=section['subject'])
     if section['topics']:q=q.filter(subtopic_id__in=section['topics'])
-    if section['difficulty']:q=q.filter(difficulty=section['difficulty'])
+    if section['difficulty'] and section['difficulty']!='mixed':q=q.filter(difficulty=section['difficulty'])
     if kind in ('diagram','graph'):q=q.filter(question_visual=kind)
     elif kind!='any':
         q=q.filter(question_kind=kind)
@@ -58,6 +60,17 @@ def scoped(section,kind='any'):
     return q
 
 def allocate(spec,exclude=()):
+    if any(s.get('difficulty')=='mixed' for s in spec['sections']):
+        chosen=list(exclude); result=[]
+        for s in spec['sections']:
+            if s.get('difficulty')!='mixed':
+                ids=allocate({'sections':[s],'total':len(s['slots'])},chosen)
+            else:
+                blocked=excluded_families(chosen)
+                groups=s['slots']; pools={k:list(balanced((r,f) for r,f in candidate_rows(scoped(s,k).exclude(pk__in=chosen)) if f not in blocked)) for k in set(groups)}
+                ids=[r[0] for r in allocate_mixed(groups,s['difficulty_counts'],pools)]
+            chosen.extend(ids);result.extend(ids)
+        return result
     # Constrained slots first: 'any' can never consume a question needed by a rare format.
     jobs=[];offset=0
     for s in spec['sections']:
