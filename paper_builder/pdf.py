@@ -118,13 +118,22 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
 
     def append_entry(heading, index, entry, gap):
         if compact:
-            if index == 0:
-                heading.keepWithNext = True
-                flow.append(heading)
-            # Allow paragraphs, option rows and diagrams to flow individually.
-            # Indenter state is carried between ReportLab frames.
-            flow.extend(entry)
-            flow.append(Spacer(1, 4))
+            # Keep complete ordinary questions together, including all options,
+            # and attach a new subject heading to its first complete question.
+            # Oversized questions are allowed to flow rather than overflow.
+            group = ([heading] if index == 0 else []) + entry + [Spacer(1, 3)]
+            available = width - (0 if preview else gutter)
+            # Indenter and QuestionNumber have zero height; measure content at
+            # its actual indented width, not the full column width.
+            from reportlab.platypus.flowables import _listWrapOn
+            measured = [x for x in group if not isinstance(x, (Indenter, QuestionNumber))]
+            _, height = _listWrapOn(measured, available, None)
+            if height <= document.height - 16:
+                flow.append(KeepTogether(group))
+            else:
+                if index == 0:
+                    heading.keepWithNext = True
+                flow.extend(group)
         else:
             flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [Spacer(1, gap)]))
 
@@ -146,7 +155,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                     number += 1
                     entry = [Paragraph(f"({question.correct_option})", label)]
                     if question.structured:
-                        entry.extend(question_blocks(question.structured, width if preview else width - gutter, answer_key=True))
+                        entry.extend(question_blocks(question.structured, width if preview else width - gutter, answer_key=True, compact=compact))
                     elif question.hint:
                         entry.append(artwork_image(question.hint, width if preview else width - gutter))
                     if not preview:
@@ -176,13 +185,13 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                 content_width = width if preview else width - gutter
                 if question.structured:
                     entry = question_blocks(question.structured, content_width,
-                                            option_layout=details.get("option_layout") or "one")
+                                            option_layout=details.get("option_layout") or "one", compact=compact)
                 else:
                     entry = [artwork_image(question.artwork, content_width)]
                 if mode == "paired":
                     entry.append(Paragraph(f"Answer: ({question.correct_option})", label))
                     if question.structured:
-                        entry.extend(question_blocks(question.structured, content_width, answer_key=True))
+                        entry.extend(question_blocks(question.structured, content_width, answer_key=True, compact=compact))
                     elif question.hint:
                         entry.append(artwork_image(question.hint, content_width))
                 if not preview:

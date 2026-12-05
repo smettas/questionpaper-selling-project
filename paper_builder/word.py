@@ -132,7 +132,7 @@ def build_word(details, sections, mode):
         add_watermark(sec, watermark)
     style = doc.styles["Normal"]
     style.font.name, style.font.size = "Bookman Old Style", Pt(11)
-    style.paragraph_format.space_after = Pt(3 if compact else 4)
+    style.paragraph_format.space_after = Pt(2 if compact else 4)
     full_width = 595.28 - 2 * (32 if compact else 40)
     width = (full_width - 18) / 2 if details.get("page_columns") == "two" else full_width
     if details["logo"]:
@@ -228,6 +228,7 @@ def build_word(details, sections, mode):
                     add_picture(body_paragraph(), asset.read(), width - 10)
             return
         start = len(doc.paragraphs)
+        body_start = len(doc._element.body) - 1
         for index, part in enumerate(content_rows(data["hint" if answer else "stem"])):
             if isinstance(part, str):
                 paragraph = body_paragraph(number if index == 0 else None)
@@ -260,7 +261,18 @@ def build_word(details, sections, mode):
                 for cell, value in zip((cell for row in table.rows for cell in row.cells), options):
                     write_text(cell.paragraphs[0], value)
                 doc.add_paragraph()
-        if not compact:
+        if compact:
+            # Include paragraphs inside matching/option tables in the keep chain.
+            # The final paragraph ends the chain so adjacent questions can flow.
+            from docx.text.paragraph import Paragraph as WordParagraph
+            elements = list(doc._element.body)[body_start:-1]
+            paragraphs = [WordParagraph(el, doc) for block in elements for el in block.iter(qn("w:p"))]
+            for paragraph in paragraphs:
+                paragraph.paragraph_format.keep_together = True
+                paragraph.paragraph_format.keep_with_next = True
+            if paragraphs:
+                paragraphs[-1].paragraph_format.keep_with_next = False
+        else:
             for paragraph in doc.paragraphs[start:-1]:
                 paragraph.paragraph_format.keep_with_next = True
         if len(doc.paragraphs) > start:
@@ -283,6 +295,7 @@ def build_word(details, sections, mode):
                 number = details["section_starts"][section_index] - 0
             heading = doc.add_heading(subject.upper(), level=2)
             heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            heading.paragraph_format.keep_with_next = True
             for question in questions:
                 content(question, answer, number)
                 if mode == "paired":

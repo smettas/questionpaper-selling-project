@@ -57,6 +57,18 @@ class CompactTests(unittest.TestCase):
         from paper_builder.structured import normalize_math
         self.assertEqual(normalize_math('m s⁻¹; H₂SO₄; μ₀'), 'm s<sup>−1</sup>; H<sub>2</sub>SO<sub>4</sub>; μ<sub>0</sub>')
         self.assertEqual(normalize_math(r'\(\sqrt{2}\) <sup>2</sup>'), r'\(\sqrt{2}\) <sup>2</sup>')
+    def test_symbol_fallback(self):
+        from unittest.mock import patch
+        from paper_builder.structured import safe_glyph_text, symbol_font, normalize_math
+        from reportlab.pdfbase import pdfmetrics
+        body_style()
+        self.assertEqual(normalize_math('Xₗ + I₁'), 'X<sub>l</sub> + I<sub>1</sub>')
+        cmap = pdfmetrics.getFont('PaperSerif').face.charWidths
+        with patch.dict(cmap, {}, clear=True):
+            self.assertIn('PaperSymbolFallback', safe_glyph_text('−'))
+            self.assertIn('−', safe_glyph_text('−'))
+        with self.assertRaises(ValueError):
+            safe_glyph_text(chr(0x10ffff))
     def test_word_continuous_layout(self):
         try:
             from paper_builder.word import build_word
@@ -71,7 +83,7 @@ class CompactTests(unittest.TestCase):
         text='\n'.join(p.text for p in doc.paragraphs)
         self.assertEqual(Counter(re.findall(r'QMARK\d{3}',text)),Counter(f'QMARK{i:03d}' for i in range(1,181)))
         for p in doc.paragraphs:
-            if 'QMARK' in p.text: self.assertFalse(p.paragraph_format.keep_with_next)
+            if 'QMARK' in p.text: self.assertTrue(p.paragraph_format.keep_with_next)
         self.assertEqual(doc.styles['Normal'].font.size.pt,11)
 if __name__=='__main__':
     unittest.main(verbosity=2)
