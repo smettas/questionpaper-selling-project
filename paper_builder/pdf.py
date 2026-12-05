@@ -48,10 +48,12 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         require_export_fonts()
     body_style()
     output = BytesIO()
+    compact = bool(details.get("continuous_layout"))
     two = details.get("page_columns") == "two"
     watermark = details.get("watermark") if not (preview or answer_key or mode == "answer") else ""
     document = (BaseDocTemplate if two or watermark else SimpleDocTemplate)(
-        output, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=40,
+        output, pagesize=A4, leftMargin=32 if compact else 40, rightMargin=32 if compact else 40,
+        topMargin=30 if compact else 40, bottomMargin=34 if compact else 40,
         title=details["title"] or ("Answer Key" if answer_key else "Question Paper"),
     )
     navy = colors.black
@@ -60,7 +62,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     label = ParagraphStyle("Label", fontName="PaperSerif-Bold", fontSize=11, leading=14, textColor=navy)
     right_label = ParagraphStyle("RightLabel", parent=label, alignment=TA_RIGHT)
     subject_label = ParagraphStyle("Subject", parent=label, alignment=TA_CENTER)
-    gutter = 32
+    gutter = 30 if compact else 32
     flow = []
     width = document.width - 12
     branding = []
@@ -73,7 +75,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         branding.append(Paragraph("  ".join(subtitle_parts), subtitle))
     if details["logo"]:
         logo = PDFImage(BytesIO(details["logo"]))
-        scale = min(44 / logo.imageHeight, 76 / logo.imageWidth)
+        scale = min((64 if compact else 44) / logo.imageHeight, (80 if compact else 76) / logo.imageWidth)
         logo.drawWidth = logo.imageWidth * scale
         logo.drawHeight = logo.imageHeight * scale
         branding = [Table([[logo, branding or "", ""]], colWidths=[85, width - 170, 85],
@@ -95,7 +97,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     if standalone_answer:
         flow.append(Paragraph(escape(details.get("answer_title", "Answer Key")), subtitle))
     if flow:
-        flow.extend([double_rule(), Spacer(1, 12)])
+        flow.extend([double_rule(), Spacer(1, 6 if compact else 12)])
     # OJAS_COVERED_CHAPTERS_PDF
     from .typography import pdf_coverage
     flow.extend(pdf_coverage(details, width))
@@ -113,6 +115,18 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             answer_header.append(Paragraph("  ".join(subtitle_parts), subtitle))
         answer_header.extend([Paragraph(escape(details.get("answer_title", "Answer Key")), subtitle), double_rule(), Spacer(1, 12)])
         answer_header_height = sum(item.wrap(header_width, document.height)[1] for item in answer_header) + 24
+
+    def append_entry(heading, index, entry, gap):
+        if compact:
+            if index == 0:
+                heading.keepWithNext = True
+                flow.append(heading)
+            # Allow paragraphs, option rows and diagrams to flow individually.
+            # Indenter state is carried between ReportLab frames.
+            flow.extend(entry)
+            flow.append(Spacer(1, 4))
+        else:
+            flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [Spacer(1, gap)]))
 
     for is_answer in ([False, True] if mode == "combined" else [standalone_answer]):
         if is_answer and mode == "combined":
@@ -137,7 +151,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                         entry.append(artwork_image(question.hint, width if preview else width - gutter))
                     if not preview:
                         entry = [Indenter(left=gutter), QuestionNumber(number, gutter), *entry, Indenter(left=-gutter)]
-                    flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [Spacer(1, 9)]))
+                    append_entry(heading, index, entry, 9)
                 continue
             if answer_key:
                 answers = []
@@ -173,12 +187,12 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                         entry.append(artwork_image(question.hint, content_width))
                 if not preview:
                     entry = [Indenter(left=gutter), QuestionNumber(number, gutter), *entry, Indenter(left=-gutter)]
-                flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [Spacer(1, 8)]))
+                append_entry(heading, index, entry, 8)
 
     def footer(canvas, doc):
         canvas.setFillColor(navy)
         canvas.setFont("PaperSerif", 11)
-        canvas.drawRightString(A4[0] - 40, 23, f"Page {doc.page}")
+        canvas.drawRightString(A4[0] - document.rightMargin, 20 if compact else 23, f"Page {doc.page}")
 
     mark = None
     if watermark:

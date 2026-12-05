@@ -26,7 +26,17 @@ NUMERIC_SQUARE_ROOT = re.compile(r"√\(([0-9.]+)²\s*([+−-])\s*([0-9.]+)²\)"
 def normalize_math(value):
     """Normalize plain-text roots for browser, PDF and editable Word output."""
     from .math_notation import normalize_math_text
-    return normalize_math_text(value)
+    normalized = normalize_math_text(value)
+    # Unicode script digits/signs are absent from some Bookman font faces.
+    # Convert only literal text outside math and existing script tags.
+    supers = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ"
+    subs = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎"
+    def script_text(part):
+        if SCRIPT.fullmatch(part):
+            return part
+        part = re.sub(f"[{supers}]+", lambda m: "<sup>" + m[0].translate(str.maketrans(supers, "0123456789+−=()ni")) + "</sup>", part)
+        return re.sub(f"[{subs}]+", lambda m: "<sub>" + m[0].translate(str.maketrans(subs, "0123456789+−=()")) + "</sub>", part)
+    return "".join(part if MATH.fullmatch(part) else "".join(script_text(chunk) for chunk in SCRIPT.split(part)) for part in MATH.split(normalized))
 QUESTION_LABEL = re.compile(
     r"^\s*(?:(?:Assertion|Reason)(?:\s*\([AR]\))?\s*[:–—-]"
     r"|Statement\s*[-–—]?\s*(?:[IVX]+|\d+|[A-Z])\s*[:.)–—-]"

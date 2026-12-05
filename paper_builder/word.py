@@ -123,16 +123,23 @@ def build_word(details, sections, mode):
     word_fonts(doc)
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Pt(595.28), Pt(841.89)
-    sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Pt(40)
+    compact = bool(details.get("continuous_layout"))
+    sec.left_margin = sec.right_margin = Pt(32 if compact else 40)
+    sec.top_margin = Pt(30 if compact else 40)
+    sec.bottom_margin = Pt(34 if compact else 40)
     watermark = details.get("watermark") if mode != "answer" else ""
     if watermark:
         add_watermark(sec, watermark)
     style = doc.styles["Normal"]
     style.font.name, style.font.size = "Bookman Old Style", Pt(11)
-    style.paragraph_format.space_after = Pt(4)
-    width = (515 - 18) / 2 if details.get("page_columns") == "two" else 515
+    style.paragraph_format.space_after = Pt(3 if compact else 4)
+    full_width = 595.28 - 2 * (32 if compact else 40)
+    width = (full_width - 18) / 2 if details.get("page_columns") == "two" else full_width
     if details["logo"]:
-        add_picture(doc.add_paragraph(), details["logo"], 76)
+        logo_paragraph = doc.add_paragraph()
+        if compact:
+            logo_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        add_picture(logo_paragraph, details["logo"], 90 if compact else 76)
     title_and_date = "  ".join(filter(None, [
         details["title"], f"({details['date']:%d-%m-%Y})" if details["date"] else "",
     ]))
@@ -176,13 +183,16 @@ def build_word(details, sections, mode):
     if two:
         column_section(WD_SECTION_START.CONTINUOUS, 2)
 
-    gutter = 32
+    gutter = 30 if compact else 32
     width -= gutter
 
     def body_paragraph(number=None):
         paragraph = doc.add_paragraph()
         fmt = paragraph.paragraph_format
         fmt.left_indent = Pt(gutter)
+        if compact:
+            fmt.keep_with_next = False
+            fmt.keep_together = False
         if number is not None:
             fmt.first_line_indent = Pt(-gutter)
             fmt.tab_stops.add_tab_stop(Pt(gutter))
@@ -250,10 +260,11 @@ def build_word(details, sections, mode):
                 for cell, value in zip((cell for row in table.rows for cell in row.cells), options):
                     write_text(cell.paragraphs[0], value)
                 doc.add_paragraph()
-        for paragraph in doc.paragraphs[start:-1]:
-            paragraph.paragraph_format.keep_with_next = True
+        if not compact:
+            for paragraph in doc.paragraphs[start:-1]:
+                paragraph.paragraph_format.keep_with_next = True
         if len(doc.paragraphs) > start:
-            doc.paragraphs[-1].paragraph_format.space_after = Pt(9)
+            doc.paragraphs[-1].paragraph_format.space_after = Pt(4 if compact else 9)
 
     for answer in ([False, True] if mode == "combined" else [mode == "answer"]):
         if answer and mode == "combined":

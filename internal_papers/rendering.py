@@ -84,11 +84,11 @@ def key_documents(details,sections):
     doc=Document();word_fonts(doc);sec=doc.sections[0]
     sec.page_width,sec.page_height=Pt(595.28),Pt(841.89)
     sec.left_margin=sec.right_margin=sec.top_margin=sec.bottom_margin=Pt(40)
-    p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;add_picture(p,details['logo'],55)
+    p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;add_picture(p,details['logo'],72)
     font_status();style=ParagraphStyle('Key',fontName='PaperSerif',fontSize=11,leading=15)
     title=ParagraphStyle('KeyTitle',parent=style,fontName='PaperSerif-Bold',alignment=TA_CENTER)
     from reportlab.platypus import Image as PDFImage
-    logo=PDFImage(BytesIO(details['logo']),width=55,height=55);logo.hAlign='CENTER'
+    logo=PDFImage(BytesIO(details['logo']),width=72,height=72);logo.hAlign='CENTER'
     flow=[logo]
     for text in (details['institution'],details['title']+' | '+details['date'].strftime('%d-%m-%Y'),'Answer Key'):
         p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.add_run(text).bold=True
@@ -113,7 +113,7 @@ def key_documents(details,sections):
 def render_archive(paper,section_data):
     status=require_export_fonts()
     sections,missing=snapshot_rows(section_data)
-    details={'institution':'OJAS ONE Academy','title':f'{paper.get_template_display()} – {paper.test_number} | {paper.batch}','date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
+    details={'institution':'OJAS ONE Academy of Excellence','continuous_layout':True,'title':f'{paper.get_template_display()} – {paper.test_number} | {paper.batch}','date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
     # Use approved order for every output. A missing explanation is explicit, never invented.
     solution_sections=[]
     for start,(label,rows) in zip(details['section_starts'],sections):
