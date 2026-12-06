@@ -10,6 +10,7 @@ from matplotlib import get_data_path, rc_context
 from matplotlib.figure import Figure
 from matplotlib.mathtext import MathTextParser
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -144,7 +145,7 @@ def script_markup(chunk):
     return safe_glyph_text(chunk)
 
 
-def text_blocks(text, width, prefix="", *, bold_labels=False, compact=False):
+def text_blocks(text, width, prefix="", *, bold_labels=False, compact=False, justify=True):
     body_style()
     blocks = []
     for line in normalize_math(text).splitlines():
@@ -170,7 +171,7 @@ def text_blocks(text, width, prefix="", *, bold_labels=False, compact=False):
         if buffer.strip():
             style = body_style()
             if compact:
-                style = ParagraphStyle("CompactBody", parent=style, leading=13.5, spaceAfter=2)
+                style = ParagraphStyle("CompactBody", parent=style, leading=13.5, spaceAfter=2, alignment=TA_JUSTIFY if justify else TA_LEFT)
             if images:
                 _, fragments, _ = EquationParagraphParser(images).parse(buffer, style)
                 blocks.append(Paragraph(buffer, style, frags=fragments))
@@ -189,14 +190,16 @@ def question_blocks(content, width, *, answer_key=False, prefix="", option_layou
             blocks.extend(text_blocks(part, width, prefix, bold_labels=not answer_key, compact=compact))
         else:
             cell_width = width / len(part[0])
-            blocks.append(Table([[text_blocks(cell, cell_width - 12, bold_labels=not answer_key, compact=compact)
+            blocks.append(Table([[text_blocks(cell, cell_width - (6 if compact else 12), bold_labels=not answer_key, compact=compact, justify=False)
                                   for cell in row] for row in part],
                                 colWidths=[cell_width] * len(part[0]), repeatRows=1, hAlign="LEFT",
                                 style=[("GRID", (0, 0), (-1, -1), .4, colors.HexColor("#9aa8ba")),
                                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#edf2f8")),
                                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                                       ("TOPPADDING", (0, 0), (-1, -1), 2 if compact else 3),
-                                       ("BOTTOMPADDING", (0, 0), (-1, -1), 2 if compact else 3)]))
+                                       ("LEFTPADDING", (0, 0), (-1, -1), 3 if compact else 6),
+                                       ("RIGHTPADDING", (0, 0), (-1, -1), 3 if compact else 6),
+                                       ("TOPPADDING", (0, 0), (-1, -1), 1 if compact else 3),
+                                       ("BOTTOMPADDING", (0, 0), (-1, -1), 1 if compact else 3)]))
             blocks.append(Spacer(1, 3 if compact else 6))
         prefix = ""
     for diagram in content["diagrams"]:
@@ -211,7 +214,7 @@ def question_blocks(content, width, *, answer_key=False, prefix="", option_layou
     if not answer_key:
         options = content["options"]
         columns = option_columns(options, option_layout, width)
-        cells = [text_blocks(option, width / columns - 12, f"({number}) ", compact=compact)
+        cells = [text_blocks(option, width / columns - 12, f"({number}) ", compact=compact, justify=False)
                  for number, option in enumerate(options, 1)]
         if columns == 1:
             for cell in cells:

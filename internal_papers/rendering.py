@@ -8,12 +8,12 @@ from PIL import Image
 from django.core.files.storage import default_storage
 from django.conf import settings
 from paper_builder.pdf import build_pdf
-from paper_builder.word import build_word
 from paper_builder.typography import font_status, require_export_fonts
 
 MAX_ASSET=12_000_000
 MAX_ARCHIVE=80_000_000
-FILES=('Question_Paper.pdf','Question_Paper.docx','Answer_Key.pdf','Answer_Key.docx','Detailed_Solutions.pdf','Detailed_Solutions.docx')
+LEGACY_FILES=('Question_Paper.pdf','Question_Paper.docx','Answer_Key.pdf','Answer_Key.docx','Detailed_Solutions.pdf','Detailed_Solutions.docx')
+FILES=('Question_Paper.pdf','Detailed_Solutions.pdf')
 
 class SnapshotImage:
     def __init__(self, payload): self.payload=payload
@@ -113,7 +113,7 @@ def key_documents(details,sections):
 def render_archive(paper,section_data):
     status=require_export_fonts()
     sections,missing=snapshot_rows(section_data)
-    details={'institution':'OJAS ONE Academy of Excellence','continuous_layout':True,'title':f'{paper.get_template_display()} – {paper.test_number} | {paper.batch}','date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
+    details={'institution':'OJAS ONE ACADEMY OF EXCELLENCE','continuous_layout':True,'internal_layout':True,'exam_corner':f"{ {'nmt':'NEET MODEL EXAM (NMT)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}",'title':f"{ {'nmt':'NMT (NEET MODEL TEST)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}" + (f' | {paper.batch}' if paper.template not in ('nmt',) else ''),'date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
     # Use approved order for every output. A missing explanation is explicit, never invented.
     solution_sections=[]
     for start,(label,rows) in zip(details['section_starts'],sections):
@@ -123,14 +123,13 @@ def render_archive(paper,section_data):
                 converted.append(SimpleNamespace(structured={'stem':'','options':[],'hint':'Solution unavailable in the question bank.','diagrams':[]},artwork=None,hint=None,correct_option=q.correct_option))
             else: converted.append(q)
         solution_sections.append((label,converted))
-    question_pdf=build_pdf(details,sections,mode='question');question_word=build_word(details,sections,'question')
-    key_pdf,key_word=key_documents(details,sections)
-    solution_pdf=build_pdf(details,solution_sections,mode='answer');solution_word=build_word(details,solution_sections,'answer')
+    question_pdf=build_pdf(details,sections,mode='question')
+    solution_pdf=build_pdf(details,solution_sections,mode='answer')
     out=BytesIO()
     with ZipFile(out,'w',ZIP_DEFLATED) as z:
-        for name,blob in zip(FILES,(question_pdf,question_word,key_pdf,key_word,solution_pdf,solution_word)):
+        for name,blob in zip(FILES,(question_pdf,solution_pdf)):
             if not blob: raise ValueError('Empty generated document.')
             z.writestr(name,blob)
     archive=out.getvalue()
     if len(archive)>MAX_ARCHIVE: raise ValueError('Final archive exceeds 80 MB; reduce oversized artwork before retrying.')
-    return archive,{'missing_solutions':missing,'font':status['pdf_font'],'marks':details['marks']}
+    return archive,{'missing_solutions':missing,'font':status['pdf_font'],'marks':details['marks'],'files':list(FILES)}

@@ -29,7 +29,7 @@ class FinalPaperTests(TestCase):
         buf=BytesIO()
         with ZipFile(buf,'w') as z:
             for name in FILES: z.writestr(name,b'test bytes')
-        return buf.getvalue(),{'font':'test','marks':120,'missing_solutions':[]}
+        return buf.getvalue(),{'font':'test','marks':120,'missing_solutions':[],'files':list(FILES)}
 
     def test_permissions_and_incomplete(self):
         self.client.force_login(self.faculty)
@@ -53,7 +53,7 @@ class FinalPaperTests(TestCase):
             original=GeneratedPaper.objects.get();self.assertEqual(self.client.get(self.final).status_code,200)
             self.drafts[0].revision+=1;self.drafts[0].save();self.assertEqual(self.client.post(self.url).status_code,302);self.assertEqual(GeneratedPaper.objects.count(),2)
         url=reverse('internal_papers:download_generated',args=[original.pk]);self.assertEqual(self.client.get(url).content,bytes(original.archive))
-        item=reverse('internal_papers:download_generated_file',args=[original.pk,'Answer_Key.pdf']);self.assertEqual(self.client.get(item).content,b'test bytes')
+        item=reverse('internal_papers:download_generated_file',args=[original.pk,'Detailed_Solutions.pdf']);self.assertEqual(self.client.get(item).content,b'test bytes')
         self.client.force_login(self.faculty);self.assertEqual(self.client.get(url).status_code,403);self.assertEqual(self.client.get(item).status_code,403)
 
     def test_changed_revision_blocks_render_commit(self):
@@ -64,9 +64,7 @@ class FinalPaperTests(TestCase):
         self.assertFalse(GeneratedPaper.objects.exists())
 
     @override_settings(INTERNAL_ALLOW_FONT_FALLBACK=True)
-    def test_real_six_document_render(self):
-        from docx import Document
-        from docx.oxml.ns import qn
+    def test_real_two_pdf_render(self):
         data,_=collect(self.paper)
         data[0]['selections'][0]['structured']['stem']=r'Find the value of \(\frac{1}{2}\).'
         archive,metadata=render_archive(self.paper,data)
@@ -74,14 +72,11 @@ class FinalPaperTests(TestCase):
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip());self.assertEqual(set(z.namelist()),set(FILES))
             for f in FILES:
-                raw=z.read(f)
-                if f.endswith('.pdf'): self.assertTrue(raw.startswith(b'%PDF'))
-                else:
-                    doc=Document(BytesIO(raw));self.assertEqual(doc.styles['Normal'].font.name,'Bookman Old Style');self.assertEqual(doc.styles['Normal'].font.size.pt,11)
-            doc=Document(BytesIO(z.read('Question_Paper.docx')))
-            self.assertTrue(any(s._sectPr.find(qn('w:cols')).get(qn('w:num'))=='2' for s in doc.sections))
-            self.assertEqual(len(doc.element.xpath('.//m:oMath')),1)
-            self.assertNotIn('Example solution',doc.element.xml)
-            key=Document(BytesIO(z.read('Answer_Key.docx')));text=' '.join(c.text for table in key.tables for row in table.rows for c in row.cells)
-            for s in data:
-                for e in s['selections']:self.assertIn(f"{s['start']+e['slot']}. ({e['answer']})",text)
+                self.assertTrue(z.read(f).startswith(b'%PDF'))
+            self.assertEqual(metadata['files'],list(FILES))
+            from paper_builder.test_internal_rendering_update import pdf_text
+            questions=' '.join(pdf_text(z.read('Question_Paper.pdf')))
+            solutions=' '.join(pdf_text(z.read('Detailed_Solutions.pdf')))
+            self.assertNotIn('Example solution',questions)
+            self.assertIn('Example solution 1.',solutions)
+            self.assertIn('Example solution 30.',solutions)

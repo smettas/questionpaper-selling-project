@@ -27,6 +27,18 @@ def artwork_image(field, max_width):
     return picture
 
 
+class AdaptiveQuestion(KeepTogether):
+    """Avoid discarding substantial column space for unusually long questions."""
+    def split(self, aW, aH):
+        if getattr(self, "_wrapInfo", None) != (aW, aH):
+            self.wrap(aW, aH)
+        # For normal questions retain the established whole-question layout.
+        # Long entries can continue only when there is room for meaningful text.
+        if self._H > aH and self._H >= 300 and aH >= 180:
+            return list(self._content)
+        return super().split(aW, aH)
+
+
 class QuestionNumber(Flowable):
     """Draw the number in the margin on the first text baseline."""
     _ZEROSIZE = True
@@ -49,6 +61,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     body_style()
     output = BytesIO()
     compact = bool(details.get("continuous_layout"))
+    internal = bool(details.get("internal_layout"))
     two = details.get("page_columns") == "two"
     watermark = details.get("watermark") if not (preview or answer_key or mode == "answer") else ""
     document = (BaseDocTemplate if two or watermark else SimpleDocTemplate)(
@@ -62,7 +75,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     label = ParagraphStyle("Label", fontName="PaperSerif-Bold", fontSize=11, leading=14, textColor=navy)
     right_label = ParagraphStyle("RightLabel", parent=label, alignment=TA_RIGHT)
     subject_label = ParagraphStyle("Subject", parent=label, alignment=TA_CENTER)
-    gutter = 30 if compact else 32
+    gutter = 23 if internal else (30 if compact else 32)
     flow = []
     width = document.width - 12
     branding = []
@@ -80,8 +93,26 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         logo.drawHeight = logo.imageHeight * scale
         branding = [Table([[logo, branding or "", ""]], colWidths=[85, width - 170, 85],
                           style=[("VALIGN", (0, 0), (-1, -1), "MIDDLE")])]
-    flow.extend(branding)
-    if details["duration"] or details["marks"]:
+    if internal:
+        # Full-width title, compact logo and independent right-aligned exam number.
+        academy = ParagraphStyle("Academy", parent=title, fontSize=15, leading=18)
+        corner = ParagraphStyle("ExamCorner", parent=right_label, fontSize=10, leading=12)
+        logo_cell = ""
+        if details.get("logo"):
+            logo_cell = PDFImage(BytesIO(details["logo"]))
+            scale = min(32 / logo_cell.imageHeight, 42 / logo_cell.imageWidth)
+            logo_cell.drawWidth = logo_cell.imageWidth * scale
+            logo_cell.drawHeight = logo_cell.imageHeight * scale
+        flow.extend([Table([[logo_cell, Paragraph(escape(details.get("exam_corner", details["title"])), corner)]],
+                           colWidths=[48, width-48], style=[("VALIGN",(0,0),(-1,-1),"MIDDLE"),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]),
+                     Paragraph(escape(details["institution"].upper()), academy),
+                     Paragraph(escape(details["title"]), subtitle)])
+        flow.append(Table([[Paragraph(f"Duration: {details['duration']} min", label), Paragraph(f"Max. Marks: {details['marks']}", right_label)],
+                           ["", Paragraph(f"Date: {details['date']:%d-%m-%Y}", right_label)]], colWidths=[width/2]*2,
+                          style=[("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]))
+    else:
+        flow.extend(branding)
+    if not internal and (details["duration"] or details["marks"]):
         duration = f"Duration: {details['duration']} min" if details["duration"] else ""
         marks = f"Max. Marks: {details['marks']}" if details["marks"] else ""
         flow.append(Table([[Paragraph(duration, label), Paragraph(marks, right_label)]],
@@ -103,7 +134,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     flow.extend(pdf_coverage(details, width))
     header_height = 0
     if two and flow:
-        header_height = sum(item.wrap(width, document.height)[1] for item in flow) + 24
+        header_height = sum(item.wrap(width, document.height)[1] for item in flow) + (5 if internal else 24)
         flow.append(FrameBreak)
     if two:
         width = (document.width - 18) / 2 - 12
@@ -128,8 +159,23 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             from reportlab.platypus.flowables import _listWrapOn
             measured = [x for x in group if not isinstance(x, (Indenter, QuestionNumber))]
             _, height = _listWrapOn(measured, available, None)
+            if internal:
+                if index == 0:
+                    heading.keepWithNext = True
+                # Protect the entire consecutive assertion/reason block, even
+                # when the full question must continue to another column.
+                assertion = None
+                for pos, block in enumerate(group):
+                    if isinstance(block, Paragraph):
+                        text = block.getPlainText().lstrip().lower()
+                        if text.startswith("assertion"):
+                            assertion = pos
+                        elif text.startswith("reason") and assertion is not None:
+                            for previous in group[assertion:pos]:
+                                previous.keepWithNext = True
+                            assertion = None
             if height <= document.height - 16:
-                flow.append(KeepTogether(group))
+                flow.append((AdaptiveQuestion if internal else KeepTogether)(group))
             else:
                 if index == 0:
                     heading.keepWithNext = True
@@ -153,9 +199,10 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             if answer_key and any(question.hint or question.structured for question in questions):
                 for index, question in enumerate(questions):
                     number += 1
-                    entry = [Paragraph(f"({question.correct_option})", label)]
+                    inline_answer = internal and question.structured and bool(str(question.structured.get("hint") or "").strip()) and "|" not in question.structured["hint"] and "\n" not in question.structured["hint"]
+                    entry = [] if inline_answer else [Paragraph(f"({question.correct_option})", label)]
                     if question.structured:
-                        entry.extend(question_blocks(question.structured, width if preview else width - gutter, answer_key=True, compact=compact))
+                        entry.extend(question_blocks(question.structured, width if preview else width - gutter, answer_key=True, compact=compact, prefix=f"({question.correct_option})  " if inline_answer else ""))
                     elif question.hint:
                         entry.append(artwork_image(question.hint, width if preview else width - gutter))
                     if not preview:
@@ -202,6 +249,9 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         canvas.setFillColor(navy)
         canvas.setFont("PaperSerif", 11)
         canvas.drawRightString(A4[0] - document.rightMargin, 20 if compact else 23, f"Page {doc.page}")
+        if internal:
+            canvas.setFont("PaperSerif", 9)
+            canvas.drawString(document.leftMargin, 20, details["institution"].upper())
 
     mark = None
     if watermark:
@@ -209,9 +259,26 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         mark = ImageReader(BytesIO(payload))
 
     def question_mark(canvas, doc):
+        if internal:
+            canvas.saveState()
+            canvas.setFillColor(colors.HexColor("#eeeeee"))
+            canvas.setFont("PaperSerif-Bold", 65)
+            canvas.translate(A4[0]/2, A4[1]/2)
+            canvas.rotate(35)
+            canvas.drawCentredString(0, 0, "OJAS ONE")
+            canvas.restoreState()
         if mark is not None:
             canvas.drawImage(mark, (A4[0] - mark_width) / 2, (A4[1] - mark_height) / 2,
                              width=mark_width, height=mark_height, mask="auto")
+
+    def page_start(canvas, doc):
+        if internal:
+            question_mark(canvas, doc)
+        footer(canvas, doc)
+
+    def page_end(canvas, doc):
+        if not internal:
+            question_mark(canvas, doc)
 
     if two:
         column_width = (document.width - 18) / 2
@@ -228,9 +295,9 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             return frames
 
         templates = [
-            PageTemplate("First", opening_frames(header_height), onPage=footer, onPageEnd=question_mark,
+            PageTemplate("First", opening_frames(header_height), onPage=page_start, onPageEnd=page_end,
                          autoNextPageTemplate="Body"),
-            PageTemplate("Body", columns(document.height), onPage=footer, onPageEnd=question_mark),
+            PageTemplate("Body", columns(document.height), onPage=page_start, onPageEnd=page_end),
         ]
         if answer_header:
             templates.append(PageTemplate("AnswerStart", opening_frames(answer_header_height),
@@ -243,7 +310,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             return Frame(document.leftMargin, document.bottomMargin, document.width, document.height)
 
         document.addPageTemplates([
-            PageTemplate("Questions", page_frame(), onPage=footer, onPageEnd=question_mark),
+            PageTemplate("Questions", page_frame(), onPage=page_start, onPageEnd=page_end),
             PageTemplate("AnswerStart", page_frame(), onPage=footer),
         ])
         document.build(flow)

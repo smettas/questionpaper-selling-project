@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.utils.http import content_disposition_header
 from .models import PaperRequest, Assignment, SectionDraft, GeneratedPaper
 from .patterns import sections, TEMPLATES
-from .rendering import render_archive, FILES
+from .rendering import render_archive, FILES, LEGACY_FILES
 from paper_builder.typography import font_status
 
 
@@ -38,7 +38,7 @@ def collect(paper):
             if type(e.get('id')) is not int or e['id']<=0 or e['id'] in used or type(e.get('answer')) is not int or e['answer'] not in (1,2,3,4): raise ValueError('Duplicate question or invalid approved answer.')
             used.add(e['id'])
         data.append({'assignment':a.pk,'section':a.section,'start':a.start_number,'count':a.count,'revision':d.revision,'selections':sorted(entries,key=lambda e:e['slot'])})
-    payload={'paper':paper.pk,'template':paper.template,'number':paper.test_number,'batch':paper.batch,'date':str(paper.exam_date),'duration':paper.duration,'sections':data,'renderer':6}
+    payload={'paper':paper.pk,'template':paper.template,'number':paper.test_number,'batch':paper.batch,'date':str(paper.exam_date),'duration':paper.duration,'sections':data,'renderer':7}
     digest=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
     return data,digest
 
@@ -46,7 +46,7 @@ def collect(paper):
 def context(paper,error=''):
     try: _,digest=collect(paper);ready=True;reason=''
     except (ValueError,KeyError,TypeError) as exc: ready=False;reason=str(exc);digest=None
-    return {'paper':paper,'assignments':Assignment.objects.filter(paper=paper).select_related('faculty','draft'),'ready':ready,'reason':reason,'error':error,'font':font_status(),'versions':paper.generated_versions.defer('archive'),'current':paper.generated_versions.defer('archive').filter(fingerprint=digest).first() if digest else None,'files':FILES}
+    return {'paper':paper,'assignments':Assignment.objects.filter(paper=paper).select_related('faculty','draft'),'ready':ready,'reason':reason,'error':error,'font':font_status(),'versions':paper.generated_versions.defer('archive'),'current':paper.generated_versions.defer('archive').filter(fingerprint=digest).first() if digest else None,'files':FILES,'legacy_files':LEGACY_FILES}
 
 @login_required
 @never_cache
@@ -95,7 +95,7 @@ def download(request,pk,name=None):
     admin_only(request);obj=get_object_or_404(GeneratedPaper,pk=pk)
     raw=bytes(obj.archive)
     if hashlib.sha256(raw).hexdigest()!=obj.archive_sha256: return HttpResponse('Archive integrity check failed.',status=409)
-    if name is not None and name not in FILES: raise Http404
+    if name is not None and name not in obj.metadata.get("files", LEGACY_FILES): raise Http404
     prefix=f"{obj.metadata.get('title','Paper').replace(' ','_')}_{obj.metadata.get('date','')}_v{obj.pk}"
     if name:
         try:

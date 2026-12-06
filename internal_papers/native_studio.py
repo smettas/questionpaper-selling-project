@@ -151,7 +151,7 @@ def endpoint(request, action):
                 return JsonResponse({'versions':[{'id':v.pk,'title':v.metadata.get('title'),'date':v.metadata.get('date'),'batch':v.metadata.get('batch')} for v in versions],'files':final_papers.FILES})
             if action=='download':
                 name=d.get('name')
-                if name not in final_papers.FILES:raise ValueError('Invalid file.')
+                if name not in final_papers.LEGACY_FILES:raise ValueError('Invalid file.')
                 response=final_papers.download(request,positive(d.get('id')),name)
                 if response.status_code!=200:return error('Archive unavailable or corrupt.',response.status_code)
                 if len(response.content)>40_000_000:return error('File too large for mobile download. Use the web dashboard.',413)

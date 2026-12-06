@@ -34,7 +34,7 @@ def header(line):
 def matching_row(line):
     for i in pipes(line):
         left, right = line[:i].strip(), line[i+1:].strip()
-        if ITEM.match(left) and ITEM.match(right):
+        if (ITEM.match(left) and ITEM.match(right)) or (not left and ITEM.match(right)) or (not right and ITEM.match(left)):
             return [left, right]
     return None
 
