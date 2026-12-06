@@ -24,6 +24,8 @@ class PaperRequest(models.Model):
     class Meta:
         ordering = ['-exam_date','-pk']
         constraints = [models.UniqueConstraint(fields=['template','test_number','batch','exam_date'],name='internal_unique_exam')]
+    def get_template_display(self):
+        return 'OJAS COMPETITIVE TEST (OCT)' if self.template == 'oct' else TEMPLATES.get(self.template, (self.template,))[0]
     def __str__(self): return f'{self.get_template_display()} – {self.test_number}'
 
 class Assignment(models.Model):

@@ -27,6 +27,21 @@ def artwork_image(field, max_width):
     return picture
 
 
+class InternalHeaderLogo(Flowable):
+    """Enlarge artwork without changing the original header row footprint."""
+    def __init__(self, raw):
+        super().__init__()
+        self.image = PDFImage(BytesIO(raw))
+        scale = min(32 / self.image.imageHeight, 42 / self.image.imageWidth)
+        self.width = self.image.imageWidth * scale
+        self.height = self.image.imageHeight * scale
+        self.image.drawWidth = self.width * 1.25
+        self.image.drawHeight = self.height * 1.25
+
+    def draw(self):
+        self.image.drawOn(self.canv, 0, 0)
+
+
 class AdaptiveQuestion(KeepTogether):
     """Avoid discarding substantial column space for unusually long questions."""
     def split(self, aW, aH):
@@ -99,10 +114,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         corner = ParagraphStyle("ExamCorner", parent=right_label, fontSize=10, leading=12)
         logo_cell = ""
         if details.get("logo"):
-            logo_cell = PDFImage(BytesIO(details["logo"]))
-            scale = min(32 / logo_cell.imageHeight, 42 / logo_cell.imageWidth)
-            logo_cell.drawWidth = logo_cell.imageWidth * scale
-            logo_cell.drawHeight = logo_cell.imageHeight * scale
+            logo_cell = InternalHeaderLogo(details["logo"])
         flow.extend([Table([[logo_cell, Paragraph(escape(details.get("exam_corner", details["title"])), corner)]],
                            colWidths=[48, width-48], style=[("VALIGN",(0,0),(-1,-1),"MIDDLE"),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]),
                      Paragraph(escape(details["institution"].upper()), academy),
@@ -247,10 +259,10 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
 
     def footer(canvas, doc):
         canvas.setFillColor(navy)
-        canvas.setFont("PaperSerif", 11)
+        canvas.setFont("PaperSerif-Bold" if internal else "PaperSerif", 11)
         canvas.drawRightString(A4[0] - document.rightMargin, 20 if compact else 23, f"Page {doc.page}")
         if internal:
-            canvas.setFont("PaperSerif", 9)
+            canvas.setFont("PaperSerif-Bold", 9)
             canvas.drawString(document.leftMargin, 20, details["institution"].upper())
 
     mark = None

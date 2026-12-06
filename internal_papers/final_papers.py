@@ -38,7 +38,7 @@ def collect(paper):
             if type(e.get('id')) is not int or e['id']<=0 or e['id'] in used or type(e.get('answer')) is not int or e['answer'] not in (1,2,3,4): raise ValueError('Duplicate question or invalid approved answer.')
             used.add(e['id'])
         data.append({'assignment':a.pk,'section':a.section,'start':a.start_number,'count':a.count,'revision':d.revision,'selections':sorted(entries,key=lambda e:e['slot'])})
-    payload={'paper':paper.pk,'template':paper.template,'number':paper.test_number,'batch':paper.batch,'date':str(paper.exam_date),'duration':paper.duration,'sections':data,'renderer':7}
+    payload={'paper':paper.pk,'template':paper.template,'number':paper.test_number,'batch':paper.batch,'date':str(paper.exam_date),'duration':paper.duration,'sections':data,'renderer':8}
     digest=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
     return data,digest
 
