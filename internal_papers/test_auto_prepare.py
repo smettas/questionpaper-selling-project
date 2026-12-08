@@ -93,8 +93,8 @@ class AutoPrepareTests(native_tests.NativeStudioTests):
         self.assertEqual(r.json()['count'],1);self.assertEqual(r.json()['missing'],[{'slot':1,'pattern':'graph'}])
         r=self.call('auto_fill',self.faculty,data=self.payload(1,allow_fallback=True));self.assertEqual(r.json()['count'],2);self.assertEqual(r.json()['fallback_slots'],[1])
         d=SectionDraft.objects.get(assignment=self.a);old=d.selections[1]
-        r=self.call('replace',self.faculty,data=self.payload(2,slot=1));self.assertEqual(r.json()['changed'],0)
-        d.refresh_from_db();self.assertEqual(d.selections[1],old)
+        r=self.call('replace',self.faculty,data=self.payload(2,slot=1,difficulty='hard'));self.assertEqual(r.json()['changed'],1)
+        d.refresh_from_db();self.assertNotEqual(d.selections[1]['id'],old['id']);self.assertTrue(d.selections[1]['fallback'])
 
     def test_review_snapshot_must_match_bank_at_submission(self):
         self.call('auto_fill',self.faculty,data=self.payload())
@@ -114,3 +114,34 @@ class AutoPrepareTests(native_tests.NativeStudioTests):
         c.force_login(self.other);self.assertEqual(c.get(review).status_code,403)
         secure=Client(enforce_csrf_checks=True);secure.force_login(self.faculty)
         self.assertEqual(secure.post(endpoint,json.dumps(self.payload(1)),content_type='application/json').status_code,403)
+
+
+    def test_replacement_never_recycles_saved_history(self):
+        self.add_questions(5)
+        # Explicit difficulty keeps the whole eligible pool available.
+        Question.objects.filter(pk=self.q.pk).update(difficulty='hard')
+        r=self.call('auto_fill',self.faculty,data=self.payload(difficulty='hard'))
+        self.assertEqual(r.status_code,200,r.content)
+        seen=set()
+        for revision in range(1,7):
+            d=SectionDraft.objects.get(assignment=self.a)
+            self.assertNotIn(d.selections[0]['id'],seen)
+            seen.add(d.selections[0]['id'])
+            r=self.call('replace',self.faculty,data=self.payload(revision,slot=0,difficulty='hard'))
+            self.assertEqual(r.status_code,200,r.content)
+            self.assertEqual(r.json()['changed'],1 if revision<6 else 0)
+        self.assertEqual(len(seen),6)
+
+    def test_fallback_stays_within_selected_topic(self):
+        from question_bank.models import Subtopic
+        other=Subtopic.objects.create(chapter=self.chapter,name='Excluded topic')
+        self.add_questions(5)
+        Question.objects.create(subtopic=other,difficulty='hard',correct_option=1,active=True,
+            fingerprint='out-of-scope',structured={'stem':'Excluded concept','options':['One','Two','Three','Four'],'hint':'Explanation','diagrams':[]})
+        self.a.count=4;self.a.pattern=['standard','graph','matching','assertion_reason'];self.a.save()
+        r=self.call('auto_fill',self.faculty,data=self.payload(allow_fallback=True))
+        self.assertEqual(r.status_code,200,r.content)
+        self.assertEqual(r.json()['count'],4)
+        self.assertEqual(len(r.json()['fallback_slots']),3)
+        d=SectionDraft.objects.get(assignment=self.a)
+        self.assertEqual({e['topic'] for e in d.selections},{self.topic.name})

@@ -113,7 +113,7 @@ def key_documents(details,sections):
 def render_archive(paper,section_data):
     status=require_export_fonts()
     sections,missing=snapshot_rows(section_data)
-    details={'institution':'OJAS ONE ACADEMY OF EXCELLENCE','continuous_layout':True,'internal_layout':True,'exam_corner':f"{ {'nmt':'NEET MODEL EXAM (NMT)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}",'title':f"{ {'nmt':'NMT (NEET MODEL TEST)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}" + (f' | {paper.batch}' if paper.template not in ('nmt',) else ''),'date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'two','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
+    details={'institution':'OJAS ONE ACADEMY OF EXCELLENCE','continuous_layout':True,'internal_layout':True,'exam_corner':f"{ {'nmt':'NEET MODEL EXAM (NMT)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}",'title':f"{ {'nmt':'NMT (NEET MODEL TEST)'}.get(paper.template,paper.get_template_display())} – {paper.test_number}" + (f' | {paper.batch}' if paper.template not in ('nmt',) else ''),'date':paper.exam_date,'duration':paper.duration,'marks':4*sum(len(q) for _,q in sections),'logo':logo_bytes(),'page_columns':'two','option_layout':'one','start_number':1,'section_starts':[s['start'] for s in section_data],'watermark':'','answer_title':'Detailed Solutions'}
     # Use approved order for every output. A missing explanation is explicit, never invented.
     solution_sections=[]
     for start,(label,rows) in zip(details['section_starts'],sections):

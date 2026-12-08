@@ -1,13 +1,35 @@
 """Pattern-driven drafts. Never silently substitute a different question type."""
 from random import SystemRandom
+import re
+from django.db.models.fields.json import KeyTextTransform
 from django.db import transaction
 from django.db.models import Q
 from question_bank.models import Question
-from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, family_key
+from question_bank.diversity import balanced, family_key as base_family_key
 from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
-from .models import PaperRequest, SectionDraft
+from .models import PaperRequest, SectionDraft, SectionEvent
 from .workspace import assignment_for
 from .workflow import validate_selections, event
+
+
+def family_key(pk, subject, stem, visual=''):
+    key = base_family_key(pk, subject, stem, visual)
+    if key[0] == 'id' and not visual and isinstance(stem, str) and stem.strip():
+        return ('text', subject, re.sub(r'\s+', ' ', stem).strip().casefold())
+    return key
+
+
+def candidate_rows(query):
+    rows = query.order_by().annotate(_internal_stem=KeyTextTransform('stem', 'structured')).values_list(
+        'pk', 'subtopic__chapter_id', 'subtopic_id', 'difficulty', 'question_kind',
+        'question_visual', 'subtopic__chapter__subject', '_internal_stem')
+    for pk, chapter, topic, difficulty, kind, visual, subject, stem in rows.iterator(chunk_size=1000):
+        yield (pk, chapter, topic, difficulty, kind, visual), family_key(pk, subject, stem, visual)
+
+
+def excluded_families(ids):
+    ids = list(ids)
+    return {key for i in range(0, len(ids), 500) for _, key in candidate_rows(Question.objects.filter(pk__in=ids[i:i+500]))}
 
 
 def pattern_filter(pattern):
@@ -44,6 +66,15 @@ def prepare(request, assignment, data, replace=False):
         if len(a.pattern)!=a.count: raise ValueError('Stored paper pattern is invalid.')
         qs=scope(data,a)
         existing={e['slot']:e for e in (d.selections if d else [])}
+        # Keep only saved questions that still match the explicitly selected syllabus
+        # when preparing a section again. Never expand the selected chapter/topic IDs.
+        original = dict(existing)
+        if not replace:
+            allowed_ids = set(Question.objects.filter(active=True, subtopic__chapter__subject=a.subject,
+                subtopic__chapter_id__in=data['chapter'], subtopic_id__in=data['topic'],
+                pk__in=[e['id'] for e in existing.values()]).values_list('pk', flat=True))
+            existing = {i:e for i,e in existing.items() if e['id'] in allowed_ids}
+        scope_changed = len(original) != len(existing)
         if replace:
             slot=data.get('slot')
             if type(slot) is not int or not 0<=slot<a.count: raise ValueError('Invalid question position.')
@@ -58,15 +89,28 @@ def prepare(request, assignment, data, replace=False):
         # consume a rare graph/statement candidate before its required position.
         priority={'graph':0,'graph_or_diagram':1,'assertion_reason':2,'multiple_statements':2,'matching':2,'statements_or_matching':3,'application':4,'standard':5}
         slots.sort(key=lambda i:priority.get(a.pattern[i],99))
-        allow_fallback=data.get('allow_fallback') is True
+        allow_fallback=data.get('allow_fallback') is True or (replace and any(e.get('fallback') for e in existing.values()))
         # Preserve all saved positions, including manual selections. Exclude other
         # sections of this exam (not only submitted ones) and the replaced question.
-        excluded={e['id'] for e in existing.values()}
+        excluded={e['id'] for e in original.values()}
         for other in SectionDraft.objects.filter(assignment__paper_id=a.paper_id).exclude(assignment=a).values_list('selections',flat=True):
             excluded.update(e['id'] for e in other)
+        # Every successfully shown draft revision is already recorded in SectionEvent.
+        # Include history across all sections of this exam, even after reload/reassignment.
+        historical = set()
+        historical_keys = set()
+        for snapshots in SectionEvent.objects.filter(assignment__paper_id=a.paper_id).values_list('selections',flat=True).iterator(chunk_size=20):
+            for e in snapshots:
+                if isinstance(e,dict) and type(e.get('id')) is int:
+                    historical.add(e['id'])
+                    historical_keys.add(family_key(e['id'], a.subject, (e.get('structured') or {}).get('stem'), e.get('visual', '')))
+        excluded.update(historical)
         used=recent_used(); rng=SystemRandom(); missing=[]; changed=0
-        blocked=excluded_families(excluded)
-        blocked.update(family_key(e["id"], a.subject, (e.get("structured") or {}).get("stem"), e.get("visual", "")) for e in existing.values())
+        blocked=excluded_families(excluded) | historical_keys
+        blocked.update(family_key(e["id"], a.subject, (e.get("structured") or {}).get("stem"), e.get("visual", "")) for e in original.values())
+        def preserve_unlogged_snapshot():
+            if d is not None and any(e['id'] not in historical for e in original.values()):
+                event(a,d,request.user,'prior_snapshot')
         if data.get('difficulty')=='mixed' and not replace:
             from collections import Counter
             quotas=difficulty_counts(data,a.count)
@@ -77,11 +121,21 @@ def prepare(request, assignment, data, replace=False):
             groups=[a.pattern[i] for i in slots]
             if not groups: return {'count':len(existing),'revision':d.revision,'status':d.status,'missing':[],'changed':0,'fallback_slots':[e['slot'] for e in existing.values() if e.get('fallback')],'selections':[{k:v for k,v in e.items() if k not in ('structured','artwork','hint')} for e in sorted(existing.values(),key=lambda x:x['slot'])]}
             candidates={k:list(balanced((r,f) for r,f in candidate_rows(qs.filter(pattern_filter(k)).exclude(pk__in=excluded)) if f not in blocked)) for k in set(groups)}
-            for slot,row in zip(slots,allocate_mixed(groups,remaining,candidates)):
+            try:
+                allocation=allocate_mixed(groups,remaining,candidates)
+            except ValueError:
+                if not allow_fallback: raise
+                # Keep explicit difficulty quotas and syllabus; relax format only.
+                ordinary=list(balanced((r,f) for r,f in candidate_rows(qs.filter(pattern_filter('standard')).exclude(pk__in=excluded)) if f not in blocked))
+                candidates={k:v+ordinary if k not in ('standard','application') else v for k,v in candidates.items()}
+                allocation=allocate_mixed(groups,remaining,candidates)
+            from .workflow import matches
+            for slot,row in zip(slots,allocation):
                 q=qs.select_related('subtopic__chapter').get(pk=row[0])
                 if preview(q).get('issue'): raise ValueError('A selected question has an unavailable preview. Retry generation.')
-                found=validate_selections(a,[{'slot':slot,'id':q.pk,'fallback':False}],allow_unchecked=True)[0]
+                found=validate_selections(a,[{'slot':slot,'id':q.pk,'fallback':not matches(a.pattern[slot],q)}],allow_unchecked=True)[0]
                 existing[slot]=found;changed+=1
+            preserve_unlogged_snapshot()
             if d is None: d=SectionDraft(assignment=a)
             d.selections=sorted(existing.values(),key=lambda x:x['slot']);d.updated_by=request.user;d.revision+=1;d.save()
             event(a,d,request.user,'auto_fill')
@@ -104,7 +158,6 @@ def prepare(request, assignment, data, replace=False):
                 pools[pattern]=iter(candidates)
             return pools[pattern]
         def pick(slot, pool_type, fallback=False):
-            failures=0
             for row, key in pool(pool_type):
                 pk=row[0]
                 if pk in excluded or key in blocked: continue
@@ -115,8 +168,6 @@ def prepare(request, assignment, data, replace=False):
                     if p.get('issue'): raise ValueError('Preview unavailable')
                     entries=validate_selections(a,[{'slot':slot,'id':pk,'fallback':fallback}],allow_unchecked=True)
                 except (ValueError,TypeError,KeyError,RuntimeError,OSError,AttributeError):
-                    failures+=1
-                    if failures>=80: break
                     continue
                 blocked.add(key)
                 return entries[0]
@@ -136,7 +187,10 @@ def prepare(request, assignment, data, replace=False):
             if found is None: missing.append({'slot':slot,'pattern':a.pattern[slot]});continue
             existing[slot]=found;excluded.add(found['id']);changed+=1
         missing.sort(key=lambda x:x['slot'])
-        if changed:
+        if scope_changed and missing:
+            raise ValueError('The new syllabus has insufficient unused questions. Original draft preserved. Choose conceptual fallback or explicitly select more topics.')
+        if changed or scope_changed:
+            preserve_unlogged_snapshot()
             if d is None: d=SectionDraft(assignment=a)
             d.selections=sorted(existing.values(),key=lambda x:x['slot']);d.updated_by=request.user;d.revision+=1;d.save()
             event(a,d,request.user,'replace' if replace else 'auto_fill')

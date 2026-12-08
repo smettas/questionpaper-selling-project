@@ -1,0 +1,8 @@
+const test=require('node:test'),assert=require('node:assert/strict'),m=require('../src/mixedDifficulty.cjs'),{buildSpec,freshSection}=require('../src/patternTools.cjs');
+for(const total of [15,30,45,90,180])test('exact quota '+total,()=>{const q={easy:'0',moderate:'13',hard:String(total-13)};assert.deepEqual(m.payload('mixed',q,total),{difficulty:'mixed',difficulty_counts:{easy:0,moderate:13,hard:total-13}});});
+test('reset and remaining',()=>assert.equal(m.remaining(m.empty(),45),45));
+test('reject invalid or over limit',()=>{for(const v of ['-1','1.5','46','1e1']){const q=m.empty();assert.equal(m.edit(q,'easy',v,45),q);}assert.throws(()=>m.counts({easy:20,moderate:20,hard:10},45));});
+test('balance last and edit',()=>{let q=m.edit(m.empty(),'easy','15',45);q=m.edit(q,'moderate','20',45);assert.equal(m.remaining(q,45),10);q=m.balance(q,45,'hard');assert.equal(q.hard,'10');assert.ok(m.ready(q,45));assert.equal(m.edit(q,'hard','11',45),q);});
+test('legacy payload has no counts',()=>assert.deepEqual(m.payload('hard',m.empty(),45),{difficulty:'hard'}));
+test('section spec preserves types and quota',()=>{const s={...freshSection('physics',45),difficulty:'mixed',difficulty_counts:{easy:'0',moderate:'13',hard:'32'}};s.slots[2]='matching';const out=buildSpec([s]).sections[0];assert.equal(out.slots[2],'matching');assert.deepEqual(out.difficulty_counts,{easy:0,moderate:13,hard:32});});
+test('selection exact counts',()=>{const q={easy:0,moderate:1,hard:1};assert.ok(m.matches([{difficulty:'hard'},{difficulty:'moderate'}],q));assert.ok(!m.matches([{difficulty:'hard'},{difficulty:'hard'}],q));});
