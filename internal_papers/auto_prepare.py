@@ -64,17 +64,25 @@ def prepare(request, assignment, data, replace=False):
         if d and d.status not in ('draft','returned'): raise ValueError('Section is locked; admin must return it first.')
         if type(data.get('revision')) is not int or data['revision']!=(d.revision if d else 0): raise ValueError('Draft changed elsewhere. Reload before editing.')
         if len(a.pattern)!=a.count: raise ValueError('Stored paper pattern is invalid.')
+        if data.get('reset') is True:
+            if replace: raise ValueError('Reset cannot replace an individual question.')
+            if d is None: return {'count':0,'revision':0,'status':'draft','missing':[],'changed':0,'fallback_slots':[],'selections':[]}
+            if d.selections:
+                event(a,d,request.user,'prior_snapshot')
+                d.selections=[]; d.revision+=1; d.updated_by=request.user; d.save()
+                event(a,d,request.user,'reset')
+            return {'count':0,'revision':d.revision,'status':d.status,'missing':[],'changed':0,'fallback_slots':[],'selections':[]}
         qs=scope(data,a)
         existing={e['slot']:e for e in (d.selections if d else [])}
         # Keep only saved questions that still match the explicitly selected syllabus
         # when preparing a section again. Never expand the selected chapter/topic IDs.
         original = dict(existing)
         if not replace:
-            allowed_ids = set(Question.objects.filter(active=True, subtopic__chapter__subject=a.subject,
-                subtopic__chapter_id__in=data['chapter'], subtopic_id__in=data['topic'],
-                pk__in=[e['id'] for e in existing.values()]).values_list('pk', flat=True))
+            allowed_ids = set(qs.filter(pk__in=[e['id'] for e in existing.values()]).values_list('pk', flat=True))
             existing = {i:e for i,e in existing.items() if e['id'] in allowed_ids}
         scope_changed = len(original) != len(existing)
+        if replace and Question.objects.filter(pk__in=[x['id'] for x in existing.values()],active=True,subtopic__chapter__subject=a.subject,subtopic__chapter_id__in=data['chapter'],subtopic_id__in=data['topic']).count()!=len(existing):
+            raise ValueError('Apply the selected syllabus or reset the draft before replacing questions.')
         if replace:
             slot=data.get('slot')
             if type(slot) is not int or not 0<=slot<a.count: raise ValueError('Invalid question position.')
@@ -147,12 +155,25 @@ def prepare(request, assignment, data, replace=False):
             if pattern not in pools:
                 available=qs.filter(pattern_filter(pattern)).exclude(pk__in=excluded)
                 candidates=list(balanced((row,key) for row,key in candidate_rows(available) if key not in blocked))
-                if replace and slots[0] in existing:
-                    old=existing[slots[0]]
-                    preferred=set(available.filter(subtopic__name=old['topic'],subtopic__chapter__name=old['chapter']).values_list('pk',flat=True))
+                if replace:
+                    # Prefer distinct wording and concepts, not the old subtopic by default.
+                    # Candidate list is already shuffled and balanced across selected topics.
+                    def words(stem):
+                        return set(re.findall(r'[a-z]{3,}', re.sub(r'<[^>]+>', ' ', stem or '').casefold()))-{'the','and','which','following','correct','what','with','from','that','this','are','for','given','question'}
+                    old=existing.get(slots[0],{})
+                    old_words=words((old.get('structured') or {}).get('stem'))
+                    stems={}
+                    ids=[row[0] for row,key in candidates]
+                    for i in range(0,len(ids),500):
+                        stems.update(Question.objects.filter(pk__in=ids[i:i+500]).annotate(_stem=KeyTextTransform('stem','structured')).values_list('pk','_stem'))
+                    def distance(item):
+                        row,key=item; tokens=words(stems.get(row[0])); union=tokens|old_words
+                        similarity=len(tokens&old_words)/len(union) if union else 0
+                        return (row[0] in used, int(similarity*5), row[2]==old_topic)
+                    old_topic=Question.objects.filter(pk=old.get('id')).values_list('subtopic_id',flat=True).first()
+                    candidates.sort(key=distance)
                 else:
-                    preferred=set()
-                candidates.sort(key=lambda item:(bool(preferred) and item[0][0] not in preferred, item[0][0] in used))
+                    candidates.sort(key=lambda item:item[0][0] in used)
                 # Retain multiple variants until preview succeeds; a bad image
                 # in one variant must not hide an otherwise usable family.
                 pools[pattern]=iter(candidates)
@@ -187,8 +208,6 @@ def prepare(request, assignment, data, replace=False):
             if found is None: missing.append({'slot':slot,'pattern':a.pattern[slot]});continue
             existing[slot]=found;excluded.add(found['id']);changed+=1
         missing.sort(key=lambda x:x['slot'])
-        if scope_changed and missing:
-            raise ValueError('The new syllabus has insufficient unused questions. Original draft preserved. Choose conceptual fallback or explicitly select more topics.')
         if changed or scope_changed:
             preserve_unlogged_snapshot()
             if d is None: d=SectionDraft(assignment=a)

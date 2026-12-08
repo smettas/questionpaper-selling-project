@@ -145,3 +145,24 @@ class AutoPrepareTests(native_tests.NativeStudioTests):
         self.assertEqual(len(r.json()['fallback_slots']),3)
         d=SectionDraft.objects.get(assignment=self.a)
         self.assertEqual({e['topic'] for e in d.selections},{self.topic.name})
+
+    def test_reset_keeps_history_and_rejects_stale_revision(self):
+        self.add_questions(5)
+        r=self.call('auto_fill',self.faculty,data=self.payload()); self.assertEqual(r.status_code,200,r.content)
+        old=SectionDraft.objects.get(assignment=self.a).selections[0]['id']
+        r=self.call('auto_fill',self.faculty,data={'id':self.a.pk,'revision':1,'reset':True}); self.assertEqual(r.status_code,200,r.content)
+        self.assertEqual(r.json()['count'],0)
+        self.assertEqual(self.call('auto_fill',self.faculty,data={'id':self.a.pk,'revision':1,'reset':True}).status_code,400)
+        r=self.call('auto_fill',self.faculty,data=self.payload(2)); self.assertEqual(r.status_code,200,r.content)
+        self.assertNotEqual(SectionDraft.objects.get(assignment=self.a).selections[0]['id'],old)
+
+    def test_changed_scope_drops_old_questions_even_when_partial(self):
+        from question_bank.models import Subtopic
+        other=Subtopic.objects.create(chapter=self.chapter,name='New scope')
+        self.a.count=2;self.a.pattern=['standard','graph'];self.a.save()
+        self.add_questions(3)
+        r=self.call('auto_fill',self.faculty,data=self.payload(allow_fallback=True));self.assertEqual(r.json()['count'],2)
+        q=Question.objects.create(subtopic=other,difficulty='hard',correct_option=1,active=True,fingerprint='changed-scope-v3',structured={'stem':'A wholly different concept','options':['One','Two','Three','Four'],'hint':'Explanation','diagrams':[]})
+        r=self.call('auto_fill',self.faculty,data=self.payload(1,topic=[other.pk]));self.assertEqual(r.status_code,200,r.content)
+        self.assertEqual(r.json()['count'],1);self.assertEqual(r.json()['missing'],[{'slot':1,'pattern':'graph'}])
+        self.assertEqual(SectionDraft.objects.get(assignment=self.a).selections[0]['id'],q.pk)
