@@ -54,6 +54,14 @@ class AdaptiveQuestion(KeepTogether):
         return super().split(aW, aH)
 
 
+def strip_answer_marker(text, correct_option):
+    marker = f"({correct_option})"
+    text = text.lstrip()
+    if text.startswith(marker) and (len(text) == len(marker) or text[len(marker)].isspace()):
+        return text[len(marker):].lstrip()
+    return text
+
+
 class QuestionNumber(Flowable):
     """Draw the number in the margin on the first text baseline."""
     _ZEROSIZE = True
@@ -90,7 +98,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
     label = ParagraphStyle("Label", fontName="PaperSerif-Bold", fontSize=11, leading=14, textColor=navy)
     right_label = ParagraphStyle("RightLabel", parent=label, alignment=TA_RIGHT)
     subject_label = ParagraphStyle("Subject", parent=label, alignment=TA_CENTER)
-    gutter = 23 if internal else (30 if compact else 32)
+    gutter = 28 if internal else (30 if compact else 32)
     flow = []
     width = document.width - 12
     branding = []
@@ -214,7 +222,15 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                     inline_answer = internal and question.structured and bool(str(question.structured.get("hint") or "").strip()) and "|" not in question.structured["hint"] and "\n" not in question.structured["hint"]
                     entry = [] if inline_answer else [Paragraph(f"({question.correct_option})", label)]
                     if question.structured:
-                        entry.extend(question_blocks(question.structured, width if preview else width - gutter, answer_key=True, compact=compact, prefix=f"({question.correct_option})  " if inline_answer else ""))
+                        content = question.structured
+                        if answer_key:
+                            content = {
+                                **content,
+                                "hint": strip_answer_marker(
+                                    str(content.get("hint") or ""), question.correct_option,
+                                ),
+                            }
+                        entry.extend(question_blocks(content, width if preview else width - gutter, answer_key=True, compact=compact, prefix=f"({question.correct_option})  " if inline_answer else ""))
                     elif question.hint:
                         entry.append(artwork_image(question.hint, width if preview else width - gutter))
                     if not preview:

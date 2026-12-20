@@ -66,6 +66,8 @@ class FinalPaperTests(TestCase):
     @override_settings(INTERNAL_ALLOW_FONT_FALLBACK=True)
     def test_approved_generation_saves_pdfs_with_fallback_glyph(self):
         self.drafts[0].selections[0]['structured']['stem']=r'Find the value of \(\frac{1}{2}\), where x ≪ 1.'
+        self.drafts[0].selections[0]['answer']=4
+        self.drafts[0].selections[0]['structured']['hint']='(4) Example solution 1.'
         self.drafts[0].save()
         self.client.force_login(self.admin)
         self.assertEqual(self.client.post(self.url).status_code,302)
@@ -84,5 +86,6 @@ class FinalPaperTests(TestCase):
             solutions=' '.join(pdf_text(z.read('Detailed_Solutions.pdf')))
             self.assertIn('≪',questions)
             self.assertNotIn('Example solution',questions)
-            self.assertIn('Example solution 1.',solutions)
+            self.assertRegex(solutions,r'\(4\)\s+Example solution 1\.')
+            self.assertNotRegex(solutions,r'\(4\)\s+\(4\)\s+Example solution 1\.')
             self.assertIn('Example solution 30.',solutions)

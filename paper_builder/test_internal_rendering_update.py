@@ -26,6 +26,25 @@ def pdf_text(raw):
 
 
 class InternalRenderingUpdateTests(unittest.TestCase):
+    def test_internal_answer_does_not_repeat_marker_and_three_digit_number_has_gap(self):
+        details, sections = fixture()
+        details.update(internal_layout=True, continuous_layout=True,
+                       section_starts=[112], start_number=112)
+        question = sections[0][1][0]
+        question.structured = {
+            "stem": "Question stem.",
+            "options": ["One", "Two", "Three", "Four"],
+            "hint": "(1) Correct solution.",
+            "diagrams": [],
+        }
+        question.correct_option = 1
+        with patch('paper_builder.typography.require_export_fonts', return_value=font_status()):
+            solution = build_pdf(details, [("Biology", [question])], mode="answer")
+        text = "\n".join(pdf_text(solution))
+        self.assertIn("Correct solution.", text)
+        self.assertEqual(text.count("(1)"), 1)
+        self.assertRegex(text, r"112\.\s+\(1\)")
+
     def test_unequal_matching_rows(self):
         rows = list(content_rows('List I | List II\nA. Alpha | I. First\nB. Beta | II. Second\nC. Gamma | III. Third\nD. Delta | IV. Fourth\n| V. Fifth\nChoose the answer.'))
         self.assertEqual(rows[0][-1], ['', 'V. Fifth'])
