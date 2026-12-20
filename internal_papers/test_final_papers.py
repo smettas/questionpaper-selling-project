@@ -8,7 +8,7 @@ from django.urls import reverse
 from .models import Assignment, PaperRequest, FacultyAccess, SectionDraft, GeneratedPaper
 from .patterns import sections, TEMPLATES
 from .final_papers import collect
-from .rendering import FILES, render_archive
+from .rendering import FILES
 
 class FinalPaperTests(TestCase):
     def setUp(self):
@@ -64,10 +64,15 @@ class FinalPaperTests(TestCase):
         self.assertFalse(GeneratedPaper.objects.exists())
 
     @override_settings(INTERNAL_ALLOW_FONT_FALLBACK=True)
-    def test_real_two_pdf_render(self):
-        data,_=collect(self.paper)
-        data[0]['selections'][0]['structured']['stem']=r'Find the value of \(\frac{1}{2}\).'
-        archive,metadata=render_archive(self.paper,data)
+    def test_approved_generation_saves_pdfs_with_fallback_glyph(self):
+        self.drafts[0].selections[0]['structured']['stem']=r'Find the value of \(\frac{1}{2}\), where x ≪ 1.'
+        self.drafts[0].save()
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(self.url).status_code,302)
+        generated=GeneratedPaper.objects.get()
+        archive=bytes(generated.archive)
+        metadata=generated.metadata
+        self.assertEqual(self.client.get(self.final).status_code,200)
         self.assertEqual(metadata['marks'],120)
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip());self.assertEqual(set(z.namelist()),set(FILES))
@@ -77,6 +82,7 @@ class FinalPaperTests(TestCase):
             from paper_builder.test_internal_rendering_update import pdf_text
             questions=' '.join(pdf_text(z.read('Question_Paper.pdf')))
             solutions=' '.join(pdf_text(z.read('Detailed_Solutions.pdf')))
+            self.assertIn('≪',questions)
             self.assertNotIn('Example solution',questions)
             self.assertIn('Example solution 1.',solutions)
             self.assertIn('Example solution 30.',solutions)

@@ -116,7 +116,7 @@ class EquationParagraphParser(ParaParser):
 
 @lru_cache(maxsize=1)
 def symbol_font():
-    path = Path(get_data_path()) / "fonts" / "ttf" / "DejaVuSerif.ttf"
+    path = Path(get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
     font = TTFont("PaperSymbolFallback", str(path))
     pdfmetrics.registerFont(font)
     return font.face.charWidths

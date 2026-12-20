@@ -67,6 +67,8 @@ class CompactTests(unittest.TestCase):
         with patch.dict(cmap, {}, clear=True):
             self.assertIn('PaperSymbolFallback', safe_glyph_text('−'))
             self.assertIn('−', safe_glyph_text('−'))
+            self.assertIn('PaperSymbolFallback', safe_glyph_text('≪'))
+            self.assertIn('≪', safe_glyph_text('≪'))
         with self.assertRaises(ValueError):
             safe_glyph_text(chr(0x10ffff))
     def test_word_continuous_layout(self):
