@@ -12,13 +12,15 @@ def mark_numericals(apps, schema_editor):
     question = apps.get_model("question_bank", "Question")
     rows = question.objects.using(schema_editor.connection.alias).filter(
         question_kind="mcq", subtopic__chapter__subject__in=NUMERICAL_SUBJECTS).exclude(structured={})
+    # Read only the options (never the stored diagram images) so the update
+    # stays small in memory on a large bank.
     last_pk = 0
     while True:
-        batch = list(rows.filter(pk__gt=last_pk).order_by("pk").only("pk", "structured")[:500])
+        batch = list(rows.filter(pk__gt=last_pk).order_by("pk").values_list("pk", "structured__options")[:2000])
         if not batch:
             break
-        last_pk = batch[-1].pk
-        found = [row.pk for row in batch if isinstance(row.structured, dict) and is_numerical(row.structured)]
+        last_pk = batch[-1][0]
+        found = [pk for pk, options in batch if isinstance(options, list) and is_numerical({"options": options})]
         if found:
             question.objects.using(schema_editor.connection.alias).filter(pk__in=found).update(question_kind="numerical")
 
