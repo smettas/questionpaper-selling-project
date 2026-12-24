@@ -19,3 +19,14 @@ class CorrectionReportAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+from .models import PaperUsage
+
+
+@admin.register(PaperUsage)
+class PaperUsageAdmin(admin.ModelAdmin):
+    list_display = ("owner", "title", "institution", "created_at", "sets")
+    list_filter = ("created_at",)
+    search_fields = ("owner__username", "title", "institution")
+    readonly_fields = ("owner", "title", "institution", "question_ids", "subjects", "sets", "created_at")

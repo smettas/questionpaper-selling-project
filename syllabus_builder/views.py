@@ -15,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from question_bank.models import Chapter, Question, Subtopic
-from question_bank.question_types import QUESTION_TYPES
+from question_bank.question_types import QUESTION_TYPES, ACCEPTED_TYPES, type_filter, bucket as type_bucket
 from question_bank.diversity import candidate_rows, excluded_families, balanced, unique_candidates, match_slots
 from .models import CorrectionReport
 from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
@@ -66,7 +66,7 @@ def query_for(data):
     subject = data.get("subject")
     difficulty = data.get("difficulty", "")
     kind = data.get("question_type", "")
-    if subject not in Chapter.Subject.values or difficulty not in ("", "mixed", *DIFFICULTIES) or kind not in ("", *TYPES):
+    if subject not in Chapter.Subject.values or difficulty not in ("", "mixed", *DIFFICULTIES) or kind not in ("", *ACCEPTED_TYPES):
         raise ValueError("Choose a valid subject, difficulty and question type.")
     chapters = ids(data.get("chapters", []), "chapter", 150)
     topics = ids(data.get("topics", []), "topic", 2000)
@@ -82,34 +82,38 @@ def query_for(data):
                                     subtopic__chapter__subject=subject)
     if difficulty and difficulty != "mixed":
         query = query.filter(difficulty=difficulty)
-    if kind in ("graph", "diagram"):
-        query = query.filter(question_visual=kind)
-    elif kind:
-        query = query.filter(question_kind=kind)
-        if kind == "mcq":
-            query = query.filter(question_visual="")
+    if kind:
+        query = query.filter(type_filter(kind))
     return query
 
 
-def bucket_filter(kind):
-    if kind in ("graph", "diagram"):
-        return Q(question_visual=kind)
-    return Q(question_kind=kind) & ~Q(question_visual__in=("graph", "diagram"))
-
-
-def bucket(kind, visual):
-    return visual if visual in ("graph", "diagram") else kind if kind in TYPES else "mcq"
+bucket_filter = type_filter
+bucket = type_bucket
+COUNTED = tuple(TYPES)
 
 
 def summary(query):
     counters = query.aggregate(total=Count("pk"), **{
-        key.replace("-", "_"): Count("pk", filter=bucket_filter(key)) for key in TYPES
+        key.replace("-", "_"): Count("pk", filter=type_filter(key)) for key in COUNTED
     })
     return {
         "total": counters.pop("total"),
-        "buckets": {key: counters[key.replace("-", "_")] for key in TYPES},
+        "buckets": {key: counters[key.replace("-", "_")] for key in COUNTED},
         "difficulty": {k: v for k, v in query.order_by().values_list("difficulty").annotate(n=Count("pk"))},
     }
+
+
+def topic_breakdown(query):
+    """Per topic: how many questions of each format and difficulty."""
+    result = {}
+    rows = query.order_by().values_list("subtopic_id", "question_kind", "question_visual", "difficulty").annotate(n=Count("pk"))
+    for topic, kind, visual, difficulty, n in rows:
+        item = result.setdefault(str(topic), {"total": 0, "types": {}, "difficulty": {}})
+        key = type_bucket(kind, visual)
+        item["total"] += n
+        item["types"][key] = item["types"].get(key, 0) + n
+        item["difficulty"][difficulty] = item["difficulty"].get(difficulty, 0) + n
+    return result
 
 
 @never_cache
@@ -122,19 +126,15 @@ def counts(request):
         query = query_for(data)
         result = summary(query)
         untyped = query_for({**data, "question_type": ""})
-        result["type_counts"] = {}
-        for kind in TYPES:
-            rule = Q(question_visual=kind) if kind in ("diagram", "graph") else Q(question_kind=kind)
-            if kind == "mcq":
-                rule &= Q(question_visual="")
-            result["type_counts"][kind] = rule
         facets = untyped.aggregate(all=Count("pk"), **{
-            kind.replace("-", "_"): Count("pk", filter=rule)
-            for kind, rule in result["type_counts"].items()
+            kind.replace("-", "_"): Count("pk", filter=type_filter(kind)) for kind in COUNTED
         })
-        result["type_counts"] = {kind: facets[kind.replace("-", "_")] for kind in TYPES}
+        result["type_counts"] = {kind: facets[kind.replace("-", "_")] for kind in COUNTED}
         result["scope_total"] = facets["all"]
         result["topics"] = {str(k): v for k, v in query.order_by().values_list("subtopic_id").annotate(n=Count("pk"))}
+        # Every format and difficulty per topic, before the format filter.
+        result["topic_breakdown"] = topic_breakdown(untyped)
+        result["formats"] = [{"key": key, "label": label} for key, label in QUESTION_TYPES]
         return JsonResponse(result)
     except ValueError as exc:
         return error(str(exc))
@@ -187,17 +187,24 @@ def sample(request):
             query = query.exclude(pk__in=excluded)
         quotas = data.get("quotas")
         if quotas is not None:
-            if not isinstance(quotas, dict) or set(quotas) - set(TYPES):
+            legacy = isinstance(quotas, dict) and "graph" in quotas
+            keys = (*(k for k in TYPES if k != "numerical"), "graph") if legacy else tuple(TYPES)
+            if not isinstance(quotas, dict) or set(quotas) - set(keys):
                 raise ValueError("Invalid question-type allocation.")
-            quotas = {key: number(quotas.get(key, 0), "Type count", 0) for key in TYPES}
+            quotas = {key: number(quotas.get(key, 0), "Type count", 0) for key in keys}
+            # Older apps know no Numericals section: they stay with Standard MCQs.
+            # Apps from before this release keep their old split exactly: graphs
+            # apart from diagrams, and numericals inside Standard MCQs.
+            group_of = (lambda k, v: v if v in ("diagram", "graph") else "mcq" if k == "numerical" else type_bucket(k, v)) if legacy else type_bucket
             if sum(quotas.values()) != count:
                 raise ValueError("The question-type counts must add up to the candidate count.")
         # Keep only metadata/signatures; never load image blobs. Allocate by
         # family across all quotas, not merely by ID or a truncated reservoir.
         blocked = excluded_families(excluded)
         grouped = defaultdict(list)
-        for row, family in candidate_rows(query):
-            group = bucket(row[4], row[5]) if quotas is not None else "all"
+        stems = {}
+        for row, family in candidate_rows(query, stems):
+            group = group_of(row[4], row[5]) if quotas is not None else "all"
             if family not in blocked and (quotas is None or quotas[group]):
                 grouped[group].append((row, family))
         needed = quotas if quotas is not None else {"all": count}
@@ -217,6 +224,13 @@ def sample(request):
             if chosen is None:
                 return error("Not enough distinct question templates across the requested formats. Widen the syllabus or adjust the quotas.", status=409)
             picked = [chosen[i] for i in range(len(jobs))]
+        # Reworded repeats: swap for a same-format, same-level alternative.
+        from question_bank.similarity import guard_for, spread
+        group_for = (lambda row: group_of(row[4], row[5])) if quotas is not None else (lambda row: "all")
+        families = {row[0]: family for rows in grouped.values() for row, family in rows}
+        alternatives = lambda: [pair for rows in grouped.values() for pair in balanced(rows)]
+        picked = spread(picked, alternatives, stems, guard_for(excluded), families,
+                        same=lambda old, new: group_for(old) == group_for(new) and old[3] == new[3])
         _rng.shuffle(picked)
         chapter_ids = {row[1] for row in picked}
         topic_ids = {row[2] for row in picked}

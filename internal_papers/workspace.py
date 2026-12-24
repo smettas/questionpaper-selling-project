@@ -50,7 +50,7 @@ def questions(request, pk):
         cursor=ids(request.GET,'after')
         if len(cursor)>1: raise ValueError('Invalid cursor.')
         difficulty=request.GET.get('difficulty',''); kind=request.GET.get('kind','')
-        if difficulty not in ('','easy','moderate','hard') or kind not in ('','mcq','assertion-reason','statement','matching','graph','diagram'):
+        if difficulty not in ('','easy','moderate','hard') or kind not in ('','mcq','numerical','assertion-reason','statement','matching','graph','diagram'):
             raise ValueError('Invalid filter.')
     except ValueError as e:
         return JsonResponse({'error':str(e)},status=400)
@@ -58,10 +58,9 @@ def questions(request, pk):
     qs=Question.objects.filter(active=True,subtopic__chapter__subject=a.subject,subtopic__chapter_id__in=chapters,subtopic_id__in=topics)
     if cursor: qs=qs.filter(pk__gt=cursor[0])
     if difficulty: qs=qs.filter(difficulty=difficulty)
-    if kind in ('graph','diagram'): qs=qs.filter(question_visual=kind)
-    elif kind:
-        qs=qs.filter(question_kind=kind)
-        if kind=='mcq': qs=qs.filter(question_visual='')
+    if kind:
+        from question_bank.question_types import type_filter
+        qs=qs.filter(type_filter(kind))
     search=request.GET.get('q','').strip()[:150]
     if search: qs=qs.filter(Q(structured__stem__icontains=search)|Q(subtopic__name__icontains=search))
     from paper_builder.views import inline_preview

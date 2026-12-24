@@ -32,6 +32,9 @@ class PaperDetails(forms.Form):
     end_number = forms.IntegerField(min_value=1, max_value=9999, required=False)
     marks = forms.IntegerField(min_value=1, max_value=10000, required=False)
     duration = forms.IntegerField(min_value=1, max_value=1440, required=False)
+    sets = forms.IntegerField(min_value=1, max_value=4, required=False)
+    shuffle_options = forms.BooleanField(required=False)
+    instructions = forms.CharField(max_length=1500, required=False)
 
 
 @never_cache
@@ -107,14 +110,11 @@ def browse_questions(request):
                 return JsonResponse({"error": "Invalid filter."}, status=400)
             query = query.filter(**{field: int(value)})
     question_type = request.GET.get("question_type", "")
-    if question_type and question_type not in dict(QUESTION_TYPES):
+    from question_bank.question_types import ACCEPTED_TYPES, type_filter
+    if question_type and question_type not in ACCEPTED_TYPES:
         return JsonResponse({"error": "Invalid question type."}, status=400)
-    if question_type in ("diagram", "graph"):
-        query = query.filter(question_visual=question_type)
-    elif question_type:
-        query = query.filter(question_kind=question_type)
-        if question_type == "mcq":
-            query = query.filter(question_visual="")
+    if question_type:
+        query = query.filter(type_filter(question_type))
     from question_bank.browse import diverse_page
     try:
         page, raw_count = diverse_page(query, request, 12)
@@ -207,15 +207,26 @@ def download(request):
     modes = [("question", "Question Paper"), ("answer", "Answer Key")] if arrangement == "separate" else [
         (arrangement, "Question Paper and Answers" if arrangement == "combined" else "Questions with Answers")]
     files = []
+    # OJAS_PAPER_SETS: one paper, up to four shuffled versions (A-D).
+    from .paper_sets import build_sets, instruction_lines
+    count = details.get("sets") or 1
+    versions = build_sets(selected, count, bool(details.get("shuffle_options"))) if count > 1 else [("", selected)]
+    lines = instruction_lines(details.get("instructions"))
     try:
-        for mode, title in modes:
-            if output_format in ("pdf", "both"):
-                files.append({"name": f"{title}.pdf", "type": "application/pdf",
-                              "data": b64encode(build_pdf(details, selected, mode=mode)).decode("ascii")})
-            if output_format in ("docx", "both"):
-                files.append({"name": f"{title}.docx",
-                              "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                              "data": b64encode(build_word(details, selected, mode)).decode("ascii")})
+        for letter, chosen in versions:
+            version = {**details, "instruction_lines": lines}
+            if letter:
+                version["title"] = f"{details['title'] or 'Question Paper'} · Set {letter}"[:160]
+            for mode, title in modes:
+                current = {**version, "instruction_lines": []} if mode == "answer" else version
+                name = f"Set {letter} - {title}" if letter else title
+                if output_format in ("pdf", "both"):
+                    files.append({"name": f"{name}.pdf", "type": "application/pdf",
+                                  "data": b64encode(build_pdf(current, chosen, mode=mode)).decode("ascii")})
+                if output_format in ("docx", "both"):
+                    files.append({"name": f"{name}.docx",
+                                  "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                  "data": b64encode(build_word(current, chosen, mode)).decode("ascii")})
     except ValueError as exc:
         return HttpResponse(str(exc), status=400, content_type="text/plain")
     response = JsonResponse({"files": files})

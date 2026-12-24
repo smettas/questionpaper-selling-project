@@ -26,13 +26,15 @@ def generate(request):
     try:
         data = json_body(request)
         spec = validate_spec(data)
+        # Questions the teacher used recently ("fresh questions only").
+        avoid = ids(data.get("avoid", []), "avoided question", 10000)
         rows = []
         if 'difficulty_counts' in spec:
-            for section,chosen in choose_mixed_sections(spec).items():
+            for section,chosen in choose_mixed_sections(spec, avoid).items():
                 rows.extend(metadata(chosen,section))
         else:
             for section in spec["targets"]:
-                rows.extend(metadata(choose_section(spec, section, [row["id"] for row in rows]), section))
+                rows.extend(metadata(choose_section(spec, section, [row["id"] for row in rows] + avoid), section))
         plan = TestPlan.objects.create(profile=spec["profile"], specification=spec)
         return JsonResponse({"plan_id": str(plan.pk), "questions": rows, "total": spec["total"],
                              "marks": spec["marks"], "targets": spec["targets"]})
@@ -55,6 +57,11 @@ def replace(request):
             raise ValueError("Invalid test section.")
         excluded = ids(data.get("exclude", []), "excluded question", 10000)
         difficulty=None
+        wanted=data.get('difficulty')
+        if wanted not in (None,'','easy','moderate','hard'):
+            raise ValueError('Choose easy, moderate or hard.')
+        if wanted and 'difficulty_counts' not in plan.specification:
+            difficulty=wanted
         if 'difficulty_counts' in plan.specification:
             from .core import query_for_section
             old_id=data.get('replace_id')

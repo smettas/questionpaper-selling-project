@@ -4,7 +4,7 @@
   const root = document.getElementById('syllabus-builder');
   if (!root || typeof selected === 'undefined' || typeof toggle !== 'function') return;
   const $ = id => document.getElementById(id);
-  const types = [['mcq','Standard MCQs'],['assertion-reason','Assertion–reason'],['statement','Statement-based'],['matching','Match the following'],['diagram','Diagrams'],['graph','Graphs']];
+  const types = [['mcq','Standard MCQs'],['numerical','Numericals'],['assertion-reason','Assertion–reason'],['statement','Statement questions'],['matching','Match the following'],['diagram','Diagrams & graphs']];
   const labels = Object.fromEntries(types);
   const names = {physics:'Physics',chemistry:'Chemistry',biology:'Biology',mathematics:'Mathematics'};
   const chosen = new Set(), topics = new Set(), candidates = [], seen = new Set(), cache = new Map();
@@ -169,7 +169,7 @@ function mixedControls(select,total,host,changed){
         const sc=batchScope,version=batchVersion;
         // Preserve the allocation group and difficulty of the replaced question.
         // The batch's format filter still applies (e.g. a diagram-based A–R).
-        const group=['graph','diagram'].includes(original.visual)?original.visual:(original.kind||'mcq');
+        const group=['graph','diagram'].includes(original.visual)?'diagram':(original.kind||'mcq');
         const data=await api(root.dataset.sampleUrl,{...sc,difficulty:original.difficulty||sc.difficulty,count:1,quotas:{[group]:1},exclude:excludes()});
         if(sc!==batchScope||version!==batchVersion)return;
         const replacement=data.questions?.[0];

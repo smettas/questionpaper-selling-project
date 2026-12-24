@@ -1,6 +1,6 @@
 const SUBJECTS=['physics','chemistry','biology','mathematics'];
 const SECTIONS=['physics','chemistry','botany','zoology'];
-const TYPES=[['mcq','Standard MCQs'],['assertion-reason','Assertion–reason'],['statement','Statements'],['matching','Matching'],['diagram','Diagrams'],['graph','Graphs']];
+const TYPES=[['mcq','Standard MCQs'],['numerical','Numericals'],['assertion-reason','Assertion–reason'],['statement','Statement questions'],['matching','Match the following'],['diagram','Diagrams & graphs']];
 function toggleId(ids,id){return ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];}
 function chooseChapter(scope,id,on,topics){const ch=on?[...new Set([...scope.chapters,id])]:scope.chapters.filter(x=>x!==id);const all=topics.filter(t=>t.chapter_id===id).map(t=>t.id);return{chapters:ch,topics:on?[...new Set([...scope.topics,...all])]:scope.topics.filter(x=>!all.includes(x))};}
 function unique(rows){const seen=new Set();return rows.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;});}

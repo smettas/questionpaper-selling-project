@@ -9,7 +9,11 @@ def classify_saved_question(sender, instance, update_fields=None, **kwargs):
     if update_fields is not None and "structured" not in update_fields:
         return
     if instance.structured:
-        kind, visual = classify_question(instance.structured, instance.structured.get("type", ""))
+        subject = ""
+        if instance.subtopic_id:
+            from question_bank.models import Subtopic
+            subject = Subtopic.objects.filter(pk=instance.subtopic_id).values_list("chapter__subject", flat=True).first() or ""
+        kind, visual = classify_question(instance.structured, instance.structured.get("type", ""), subject)
         instance.question_kind, instance.question_visual = kind, visual
 
 from django.db.models.signals import post_save

@@ -47,7 +47,7 @@ class Command(BaseCommand):
             topics = {topic: reuse_named_entry(Subtopic, topic, chapter=chapter) for topic, _ in counts}
             for uid, topic, difficulty, answer, content in records:
                 fingerprint = sha256(f"structured-v1:{manifest['subject']}:{manifest['level']}:{uid}".encode()).hexdigest()
-                kind, visual = classify_question(content, content.get("type"))
+                kind, visual = classify_question(content, content.get("type"), manifest["subject"])
                 values = dict(subtopic=topics[topic], difficulty=difficulty,
                               question_kind=kind, question_visual=visual,
                               correct_option=answer, structured=content)

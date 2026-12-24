@@ -29,3 +29,24 @@ class CorrectionReport(models.Model):
 
     def __str__(self):
         return f"Report {self.pk}: Question {self.question_id}"
+
+
+class PaperUsage(models.Model):
+    """One exported paper: which questions a teacher used, and when.
+
+    Lets the app offer "fresh questions only" (skip what this teacher used in
+    recent papers) and reopen a past paper as a new draft.
+    """
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="paper_usage")
+    title = models.CharField(max_length=120, blank=True)
+    institution = models.CharField(max_length=120, blank=True)
+    question_ids = models.JSONField(default=list)
+    subjects = models.JSONField(default=list)
+    sets = models.PositiveSmallIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.owner} · {self.title or 'Paper'} · {len(self.question_ids)} questions"

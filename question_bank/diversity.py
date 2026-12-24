@@ -52,13 +52,16 @@ def family_key(pk, subject, stem, visual=''):
     return ('template', subject, hashlib.sha256(masked.encode('utf-8')).hexdigest())
 
 
-def candidate_rows(query):
-    """Stream lightweight metadata plus stem, never whole structured image blobs."""
+def candidate_rows(query, stems=None):
+    """Stream lightweight metadata plus stem, never whole structured image blobs.
+    Pass a dict as `stems` to also collect each stem by ID (wording guard)."""
     from django.db.models.fields.json import KeyTextTransform
     rows = query.order_by().annotate(_div_stem=KeyTextTransform('stem', 'structured')).values_list(
         'pk', 'subtopic__chapter_id', 'subtopic_id', 'difficulty', 'question_kind',
         'question_visual', 'subtopic__chapter__subject', '_div_stem')
     for pk, chapter, topic, difficulty, kind, visual, subject, stem in rows.iterator(chunk_size=1000):
+        if stems is not None:
+            stems[pk] = stem
         yield (pk, chapter, topic, difficulty, kind, visual), family_key(pk, subject, stem, visual)
 
 
@@ -133,9 +136,15 @@ def match_slots(jobs, pools):
 
 
 def replacement_id(query, exclude=()):
+    from .similarity import guard_for
     blocked = excluded_families(exclude)
-    for row, _ in unique_candidates(balanced(candidate_rows(query.exclude(pk__in=exclude))), blocked):
-        return row[0]
+    guard, stems, fallback = guard_for(exclude), {}, None
+    for row, _ in unique_candidates(balanced(candidate_rows(query.exclude(pk__in=exclude), stems)), blocked):
+        if not guard.clashes(stems.get(row[0])):
+            return row[0]
+        fallback = fallback or row[0]
+    if fallback:
+        return fallback
     raise ValueError('No unused, different question template matches this selection. Widen the syllabus or change the difficulty; the existing question is unchanged.')
 
 

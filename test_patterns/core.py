@@ -39,8 +39,24 @@ def available_catalog():
     chapters = list(Chapter.objects.annotate(available=Count("subtopic__question", filter=Q(subtopic__question__active=True))).values("id", "subject", "level", "name", "available"))
     chapters = order_chapters(chapters)
     topics = list(Subtopic.objects.filter(question__active=True).annotate(available=Count("question")).values("id", "chapter_id", "name", "available"))
+    # Format and difficulty counts, so faculty see what each topic holds before choosing.
+    from question_bank.question_types import bucket as format_of
+    breakdown = {}
+    rows = (Question.objects.filter(active=True).order_by()
+            .values_list("subtopic_id", "subtopic__chapter_id", "question_kind", "question_visual", "difficulty")
+            .annotate(n=Count("pk")))
+    for topic, chapter, kind, visual, difficulty, n in rows:
+        for key in (("t", topic), ("c", chapter)):
+            item = breakdown.setdefault(key, {"types": {}, "difficulty": {}})
+            fmt = format_of(kind, visual)
+            item["types"][fmt] = item["types"].get(fmt, 0) + n
+            item["difficulty"][difficulty] = item["difficulty"].get(difficulty, 0) + n
+    empty = {"types": {}, "difficulty": {}}
+    for topic in topics:
+        topic.update(breakdown.get(("t", topic["id"]), empty))
     for ch in chapters:
         ch["suggested_section"] = suggestion(ch)
+        ch.update(breakdown.get(("c", ch["id"]), empty))
     return chapters, topics
 
 
@@ -160,18 +176,27 @@ def choose_section(spec, section, exclude=(), count=None, difficulty=None):
     query = query_for_section(spec, section).exclude(pk__in=exclude)
     if difficulty: query=query.filter(difficulty=difficulty)
     used = excluded_families(exclude)
-    candidates = list(balanced((row, family) for row, family in candidate_rows(query) if family not in used))
+    from question_bank.similarity import guard_for
+    stems, guard = {}, guard_for(exclude)
+    candidates = list(balanced((row, family) for row, family in candidate_rows(query, stems) if family not in used))
     available = len({family for _, family in candidates})
     if available < target:
         raise ValueError(f"{LABELS[section]} needs {target} different question templates, but only {available} unused templates match. Widen the syllabus or reduce the count.")
     picked = []
-    def take(predicate):
+    clashing = set()  # the guard only grows, so a clash is permanent
+    def take(predicate, strict=True):
         for row, family in candidates:
-            if family not in used and predicate(row):
-                used.add(family); picked.append(row); return row
+            if family in used or not predicate(row):
+                continue
+            if strict:
+                if row[0] in clashing:
+                    continue
+                if guard.clashes(stems.get(row[0])):
+                    clashing.add(row[0]); continue
+            used.add(family); picked.append(row); guard.add(stems.get(row[0])); return row
         return None
     if target >= 6:
-        for kind in ("assertion-reason", "statement", "matching", "diagram", "graph", "mcq"):
+        for kind in ("assertion-reason", "statement", "matching", "diagram", "numerical", "mcq"):
             if len(picked) < target:
                 take(lambda row, kind=kind: bucket(row[4], row[5]) == kind)
     chapters = list({row[1] for row, _ in candidates} - {row[1] for row in picked})
@@ -179,10 +204,11 @@ def choose_section(spec, section, exclude=(), count=None, difficulty=None):
     for chapter in chapters:
         if len(picked) >= target: break
         take(lambda row, chapter=chapter: row[1] == chapter)
-    for row, family in candidates:
-        if len(picked) >= target: break
-        if family not in used:
-            used.add(family); picked.append(row)
+    # Fill with wording-distinct questions first, then (only if the syllabus
+    # is too small) accept a reworded repeat rather than fail the paper.
+    for strict in (True, False):
+        while len(picked) < target and take(lambda row: True, strict):
+            pass
     if len(picked) != target:
         raise ValueError(f"{LABELS[section]} could not supply enough different question templates.")
     rng.shuffle(picked)
@@ -198,8 +224,15 @@ def metadata(rows, section):
             for pk, ch, topic, diff, kind, visual in rows]
 
 
-def choose_mixed_sections(spec):
+def choose_mixed_sections(spec, avoid=()):
+    from question_bank.similarity import Guard, spread
     groups=[section for section,n in spec['targets'].items() for _ in range(n)]
-    pools={section:list(balanced(candidate_rows(query_for_section(spec,section)))) for section in spec['targets']}
+    stems={}
+    pools={section:list(balanced(candidate_rows(query_for_section(spec,section).exclude(pk__in=avoid),stems))) for section in spec['targets']}
     rows=allocate_mixed(groups,spec['difficulty_counts'],pools)
+    # Reworded repeats: swap within the same section and difficulty.
+    families={row[0]:family for pool in pools.values() for row,family in pool}
+    section_of={row[0]:section for section,pool in pools.items() for row,_ in pool}
+    alternatives=[pair for pool in pools.values() for pair in pool]
+    rows=spread(rows,alternatives,stems,Guard(),families,same=lambda old,new:section_of[old[0]]==section_of[new[0]] and old[3]==new[3])
     return {section:[row for group,row in zip(groups,rows) if group==section] for section in spec['targets']}

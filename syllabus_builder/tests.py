@@ -56,7 +56,7 @@ class SyllabusWorkflowTests(TestCase):
         self.assertEqual(sum(data["buckets"].values()), 60)
         self.assertEqual(sum(data["difficulty"].values()), 60)
         self.assertEqual(sum(data["topics"].values()), 60)
-        self.assertEqual(data["buckets"]["diagram"], 9)
+        self.assertEqual(data["buckets"]["diagram"], 18)  # diagrams and graphs together
 
     def test_topic_exclusion_and_chapter_boundaries(self):
         self.assertEqual(self.counts(topics=[self.t1.id])["Content-Type"], "application/json")
@@ -71,9 +71,12 @@ class SyllabusWorkflowTests(TestCase):
         diagrams = self.counts(question_type="diagram").json()
         matches = self.counts(question_type="matching").json()
         standard = self.counts(question_type="mcq").json()
-        self.assertEqual(diagrams["total"], 9)
-        self.assertEqual(matches["total"], 20)
-        self.assertEqual(matches["buckets"]["diagram"], 9)
+        self.assertEqual(diagrams["total"], 18)
+        self.assertEqual(self.counts(question_type="graph").json()["total"], 9)  # installed apps
+        # A filter returns exactly what its count shows; figures belong to Diagrams & graphs.
+        self.assertEqual(matches["total"], matches["buckets"]["matching"])
+        self.assertEqual(matches["total"], 11)
+        self.assertEqual(matches["buckets"]["diagram"], 0)  # no overlap between sections
         self.assertEqual(standard["buckets"]["diagram"], 0)
         self.assertEqual(self.counts(difficulty="easy").json()["total"], 20)
         self.assertEqual(self.counts(question_type="injected").status_code, 400)
@@ -117,9 +120,9 @@ class SyllabusWorkflowTests(TestCase):
         response = self.sample(count=61)
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["shortages"]["all"], {"requested": 61, "available": 60})
-        response = self.sample(quotas={"diagram": 12})
+        response = self.sample(count=19, quotas={"diagram": 19})
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["shortages"]["diagram"]["available"], 9)
+        self.assertEqual(response.json()["shortages"]["diagram"]["available"], 18)
         self.assertEqual(self.sample(exclude=[q.id for q in self.rows]).status_code, 409)
 
     def test_inputs_are_bounded(self):

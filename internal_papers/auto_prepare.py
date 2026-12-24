@@ -37,7 +37,8 @@ def pattern_filter(pattern):
     if pattern == 'graph_or_diagram': return Q(question_visual__in=['graph','diagram'])
     kinds={'assertion_reason':['assertion-reason'],'multiple_statements':['statement'],'matching':['matching'],'statements_or_matching':['statement','matching']}
     if pattern in kinds: return Q(question_kind__in=kinds[pattern])
-    if pattern in ('standard','application'): return Q(question_kind='mcq',question_visual='')
+    if pattern in ('standard','application'): return Q(question_kind__in=['mcq','numerical'],question_visual='')
+    if pattern == 'numerical': return Q(question_kind='numerical',question_visual='')
     raise ValueError('Unrecognized stored paper pattern.')
 
 

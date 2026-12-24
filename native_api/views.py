@@ -134,7 +134,7 @@ def endpoint(request,action):
         return api(request, action[7:])
     try:request.user=auth_user(request)
     except ValueError as exc:return fail(str(exc),401)
-    methods={'catalog':'GET','browse':'GET','counts':'GET','sample':'POST','details':'POST','generate':'POST','replace':'POST','report':'POST','export':'POST','me':'GET'}
+    methods={'catalog':'GET','browse':'GET','counts':'GET','sample':'POST','details':'POST','generate':'POST','replace':'POST','report':'POST','export':'POST','me':'GET','history':'GET','reuse':'POST'}
     if action not in methods:return fail('Unknown endpoint.',404)
     if request.method!=methods[action]:return fail('Method not allowed.',405)
     try:
@@ -153,7 +153,10 @@ def endpoint(request,action):
             for row in page:
                 questions.append({'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'level':row.subtopic.chapter.level})
             return JsonResponse({'questions':questions,'page':page.number,'pages':page.paginator.num_pages,'count':page.paginator.count,'raw_count':raw_count,'page_size':int(size)})
-        if action=='sample':return delegate(request,syllabus.sample)
+        from . import premium
+        if action=='history':return premium.history(request.user)
+        if action=='reuse':return premium.reuse(request.user,syllabus.number(body(request).get('id'),'Paper',1,2**63-1))
+        if action=='sample':return premium.run_fresh(request,body(request),'exclude',lambda d:delegate(request,syllabus.sample,d))
         if action=='details':
             wanted=syllabus.ids(body(request).get('ids',[]),'question',12)
             if not wanted:raise ValueError('Choose questions to preview.')
@@ -164,14 +167,14 @@ def endpoint(request,action):
                 except (ValueError,KeyError,TypeError,RuntimeError) as exc:failed.append({'id':pk,'error':'Preview failed; report the question.'})
             return JsonResponse({'questions':result,'failed':failed})
         if action=='generate':
-            response=delegate(request,patterns.generate)
+            response=premium.run_fresh(request,body(request),'avoid',lambda d:delegate(request,patterns.generate,d))
             if response.status_code==200:
                 data=json.loads(response.content);data['plan_ticket']=signing.dumps({'uid':request.user.pk,'plan':data['plan_id']},salt=PLAN_SALT);return JsonResponse(data)
             return response
         if action=='replace':
             data=body(request);data['plan_id']=ticket(request,data.pop('plan_ticket',''))
             # Existing replace returns SVG previews, which the native client does not use.
-            response=delegate(request,patterns.replace,data)
+            response=premium.run_fresh(request,data,'exclude',lambda d:delegate(request,patterns.replace,d))
             if response.status_code==200:
                 data=json.loads(response.content);q=data['question'];q.pop('preview',None);return JsonResponse(data)
             return response
@@ -181,7 +184,12 @@ def endpoint(request,action):
             if post.get('plan_ticket'):post['test_pattern_id']=ticket(request,post.pop('plan_ticket')[0])
             elif post.get('test_pattern_id'):raise ValueError('Use a native test ticket.')
             r=copy.copy(request);r.POST=post
-            return delegate(r,paper.download)
+            response=delegate(r,paper.download)
+            if response.status_code==200:
+                try:chosen=[int(x) for x in json.loads(post.get('question_ids','[]'))]
+                except (TypeError,ValueError):chosen=[]
+                premium.record(request.user,post,chosen,int(post.get('sets') or 1) if str(post.get('sets') or '1').isdigit() else 1)
+            return response
         if action=='report':
             data=body(request);pk=syllabus.number(data.get('question_id'),'Question ID',1,2**63-1)
             from syllabus_builder.models import CorrectionReport

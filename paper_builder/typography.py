@@ -156,10 +156,16 @@ def pdf_coverage(details, width):
     from xml.sax.saxutils import escape
     from reportlab.platypus import Paragraph, Spacer
     from reportlab.lib.styles import ParagraphStyle
-    if not details.get('covered_chapters'): return []
+    lines = details.get('instruction_lines') or []
+    if not details.get('covered_chapters') and not lines: return []
     font_status()
     style = ParagraphStyle('CoveredChapters',fontName='PaperSerif',fontSize=11,leading=14,spaceAfter=3)
     result=[]
+    if lines:
+        result.append(Paragraph('<b>Instructions</b>',style))
+        result.extend(Paragraph(escape(f"{i}. {line}"),style) for i,line in enumerate(lines,1))
+        result.append(Spacer(1,4))
+    if not details.get('covered_chapters'): return result+[Spacer(1,6)]
     if details.get('test_summary'): result.append(Paragraph(escape(str(details['test_summary'])),style))
     result.append(Paragraph('<b>Chapters covered in this test</b>',style))
     result.extend(Paragraph(escape(str(line)),style) for line in details['covered_chapters'])
@@ -168,6 +174,12 @@ def pdf_coverage(details, width):
 
 def word_coverage(doc, details):
     from docx.shared import Pt
+    lines = details.get('instruction_lines') or []
+    if lines:
+        p=doc.add_paragraph();p.add_run('Instructions').bold=True
+        p.paragraph_format.space_after=Pt(3)
+        for i,line in enumerate(lines,1):
+            p=doc.add_paragraph(f"{i}. {line}");p.paragraph_format.space_after=Pt(3)
     if not details.get('covered_chapters'): return
     if details.get('test_summary'): doc.add_paragraph(details['test_summary'])
     p=doc.add_paragraph();p.add_run('Chapters covered in this test').bold=True

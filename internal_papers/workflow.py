@@ -16,7 +16,9 @@ def matches(pattern, q):
     if pattern == 'graph_or_diagram': return q.question_visual in ('graph','diagram')
     kinds={'assertion_reason':('assertion-reason',),'multiple_statements':('statement',),'matching':('matching',),'statements_or_matching':('statement','matching')}
     if pattern in kinds: return q.question_kind in kinds[pattern]
-    return q.question_kind == 'mcq' and not q.question_visual
+    if pattern == 'numerical': return q.question_kind == 'numerical' and not q.question_visual
+    # Numericals are plain-text MCQs, so saved standard slots stay valid.
+    return q.question_kind in ('mcq','numerical') and not q.question_visual
 
 
 def validate_selections(a, entries, submit=False, allow_unchecked=False):

@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from native_api.views import auth_user, serialize
 from question_bank.models import Chapter, Subtopic, Question
+from question_bank.question_types import ACCEPTED_TYPES, type_filter
 from .models import Assignment, FacultyAccess, PaperRequest, SectionDraft, SectionEvent, GeneratedPaper
 from .patterns import TEMPLATES, sections
 from .forms import RequestForm, SectionForm
@@ -172,15 +173,12 @@ def endpoint(request, action):
             return JsonResponse({'assignment':assignment_data(a),**catalog(a),'selections':[{k:e.get(k) for k in ('slot','id','fallback','visual_checked','application_checked','chapter','topic')} for e in draft.selections] if draft else [],'faculty':faculty_options(a.subject) if request.user.is_superuser else []})
         if action=='questions':
             chapters=ids(d,'chapter');topics=ids(d,'topic');after=ids(d,'after');difficulty=d.get('difficulty','');kind=d.get('kind','')
-            if len(after)>1 or difficulty not in ('','easy','moderate','hard') or kind not in ('','mcq','assertion-reason','statement','matching','graph','diagram'):raise ValueError('Invalid filter.')
+            if len(after)>1 or difficulty not in ('','easy','moderate','hard') or kind not in ('',*ACCEPTED_TYPES):raise ValueError('Invalid filter.')
             if not chapters or not topics:return JsonResponse({'questions':[],'next':None})
             qs=Question.objects.filter(active=True,subtopic__chapter__subject=a.subject,subtopic__chapter_id__in=chapters,subtopic_id__in=topics)
             if after:qs=qs.filter(pk__gt=after[0])
             if difficulty:qs=qs.filter(difficulty=difficulty)
-            if kind in ('graph','diagram'):qs=qs.filter(question_visual=kind)
-            elif kind:
-                qs=qs.filter(question_kind=kind)
-                if kind=='mcq':qs=qs.filter(question_visual='')
+            if kind:qs=qs.filter(type_filter(kind))
             search=d.get('q','').strip()[:150]
             if search:qs=qs.filter(Q(structured__stem__icontains=search)|Q(subtopic__name__icontains=search))
             used=recent_used();rows=list(qs.select_related('subtopic__chapter').order_by('pk')[:7]);out=[]

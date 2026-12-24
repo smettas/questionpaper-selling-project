@@ -10,7 +10,9 @@ from question_bank.diversity import candidate_rows, excluded_families, balanced,
 from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 from .models import Policy,Wallet,Grant,Ledger,Profile,Pattern,Draft,Practice,RewardedQuestion
 
-TYPES={'any':'Any format','mcq':'Standard MCQ','assertion-reason':'Assertion–reason','statement':'Statement','matching':'Matching','diagram':'Diagram','graph':'Graph'}
+TYPES={'any':'Any format','mcq':'Standard MCQ','numerical':'Numerical','assertion-reason':'Assertion–reason','statement':'Statement','matching':'Matching','diagram':'Diagrams & graphs'}
+# Saved patterns from before Diagrams & graphs merged may still hold 'graph' slots.
+SLOT_TYPES={**TYPES,'graph':'Graph'}
 rng=SystemRandom()
 
 def integer(x,low,high,label):
@@ -26,7 +28,7 @@ def validate(spec,require_scope=True):
         if not isinstance(s,dict):raise ValueError('Invalid section.')
         subject=s.get('subject');label=str(s.get('label') or '').strip()[:80] or {'physics':'Physics','chemistry':'Chemistry','biology':'Biology','mathematics':'Mathematics'}.get(subject,'');slots=s.get('slots')
         if subject not in Chapter.Subject.values or not label:raise ValueError('Choose a subject and section name.')
-        if not isinstance(slots,list) or not 1<=len(slots)<=300 or any(k not in TYPES for k in slots):raise ValueError('Assign a valid type to every position.')
+        if not isinstance(slots,list) or not 1<=len(slots)<=300 or any(k not in SLOT_TYPES for k in slots):raise ValueError('Assign a valid type to every position.')
         chapters=s.get('chapters',[]);topics=s.get('topics',[])
         if not isinstance(chapters,list) or not isinstance(topics,list) or any(type(x) is not int or x<=0 for x in chapters+topics):raise ValueError('Invalid syllabus selection.')
         if require_scope and not chapters:raise ValueError(f'{label}: choose the covered chapters before generating questions.')
@@ -53,10 +55,9 @@ def scoped(section,kind='any'):
     q=Question.objects.filter(active=True,subtopic__chapter_id__in=section['chapters'],subtopic__chapter__subject=section['subject'])
     if section['topics']:q=q.filter(subtopic_id__in=section['topics'])
     if section['difficulty'] and section['difficulty']!='mixed':q=q.filter(difficulty=section['difficulty'])
-    if kind in ('diagram','graph'):q=q.filter(question_visual=kind)
-    elif kind!='any':
-        q=q.filter(question_kind=kind)
-        if kind=='mcq':q=q.exclude(question_visual__in=['diagram','graph'])
+    if kind!='any':
+        from question_bank.question_types import type_filter
+        q=q.filter(type_filter(kind))
     return q
 
 def allocate(spec,exclude=()):
@@ -98,7 +99,7 @@ def allocate(spec,exclude=()):
     assigned,failed=match_slots([job[3] for job in ordered],pools)
     if assigned is None:
         job=ordered[failed]
-        raise ValueError(f"Not enough distinct {TYPES[job[2]]} question templates for {job[1]['label']}. Change its scope or slot types.")
+        raise ValueError(f"Not enough distinct {SLOT_TYPES[job[2]]} question templates for {job[1]['label']}. Change its scope or slot types.")
     return [assigned[i][0] for i in range(spec['total'])]
 
 

@@ -1,6 +1,7 @@
 const md=require('./mixedDifficulty.cjs');
-const TYPE_OPTIONS=[['any','Any format'],['mcq','Standard MCQ'],['assertion-reason','Assertion–reason'],['statement','Statement'],['matching','Matching'],['diagram','Diagram'],['graph','Graph']];
-const TYPE_LABELS=Object.fromEntries(TYPE_OPTIONS);
+const TYPE_OPTIONS=[['any','Any format'],['mcq','Standard MCQ'],['numerical','Numerical'],['assertion-reason','Assertion–reason'],['statement','Statement'],['matching','Match the following'],['diagram','Diagrams & graphs']];
+// 'graph' stays valid so patterns saved before Diagrams & graphs merged still open.
+const TYPE_LABELS={...Object.fromEntries(TYPE_OPTIONS),graph:'Graph'};
 const SECTION_OPTIONS=[['physics','Physics','physics'],['chemistry','Chemistry','chemistry'],['biology','Biology','biology'],['botany','Botany','biology'],['zoology','Zoology','biology'],['mathematics','Mathematics','mathematics']];
 function freshSection(key='physics',count=10){const s=SECTION_OPTIONS.find(x=>x[0]===key)||SECTION_OPTIONS[0];return{label:s[1],subject:s[2],chapters:[],topics:[],difficulty:'',format_mode:'manual',numbering:'auto',slots:Array(count).fill('mcq')};}
 function sectionKey(s){return SECTION_OPTIONS.find(x=>x[1].toLowerCase()===String(s.label).toLowerCase())?.[0]||s.subject;}
