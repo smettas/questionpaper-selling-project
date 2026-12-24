@@ -124,16 +124,20 @@ def counts(request):
         data["chapters"] = request.GET.getlist("chapters")
         data["topics"] = request.GET.getlist("topics")
         query = query_for(data)
-        result = summary(query)
-        untyped = query_for({**data, "question_type": ""})
-        facets = untyped.aggregate(all=Count("pk"), **{
-            kind.replace("-", "_"): Count("pk", filter=type_filter(kind)) for kind in COUNTED
-        })
-        result["type_counts"] = {kind: facets[kind.replace("-", "_")] for kind in COUNTED}
-        result["scope_total"] = facets["all"]
-        result["topics"] = {str(k): v for k, v in query.order_by().values_list("subtopic_id").annotate(n=Count("pk"))}
-        # Every format and difficulty per topic, before the format filter.
-        result["topic_breakdown"] = topic_breakdown(untyped)
+        if data["question_type"] == "graph":  # legacy graph-only filter: not in the shared table
+            result = summary(query)
+            untyped = query_for({**data, "question_type": ""})
+            facets = untyped.aggregate(all=Count("pk"), **{
+                kind.replace("-", "_"): Count("pk", filter=type_filter(kind)) for kind in COUNTED
+            })
+            result["type_counts"] = {kind: facets[kind.replace("-", "_")] for kind in COUNTED}
+            result["scope_total"] = facets["all"]
+            result["topics"] = {str(k): v for k, v in query.order_by().values_list("subtopic_id").annotate(n=Count("pk"))}
+            result["topic_breakdown"] = topic_breakdown(untyped)
+        else:
+            # query_for validated the scope; the sums come from the shared table.
+            from question_bank.bank_stats import scope_counts
+            result = scope_counts(ids(data["topics"], "topic", 2000), data["question_type"], data["difficulty"])
         result["formats"] = [{"key": key, "label": label} for key, label in QUESTION_TYPES]
         return JsonResponse(result)
     except ValueError as exc:

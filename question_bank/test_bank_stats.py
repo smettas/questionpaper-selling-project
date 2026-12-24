@@ -1,0 +1,84 @@
+"""The shared count table: same numbers as the database, cached, and refreshed on edits."""
+import json
+
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase, override_settings
+
+from question_bank import bank_stats
+from question_bank.models import Chapter, Question, Subtopic
+
+OPTIONS = ["2 m", "4 m", "6 m", "8 m"]
+
+
+def make(topic, n, difficulty="easy", kind="mcq", visual=""):
+    for i in range(n):
+        Question.objects.create(subtopic=topic, correct_option=1, difficulty=difficulty, question_kind=kind,
+                                question_visual=visual, fingerprint=f"{topic.pk}-{difficulty}-{kind}-{visual}-{i}-{Question.objects.count()}")
+
+
+@override_settings(BANK_STATS_TTL=600)
+class BankStatsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user("stats", password="test-password-long")
+        cls.physics = Chapter.objects.create(subject="physics", level=11, name="Motion in a Plane")
+        cls.chem = Chapter.objects.create(subject="chemistry", level=11, name="Structure of Atom")
+        cls.t1 = Subtopic.objects.create(chapter=cls.physics, name="Projectile motion")
+        cls.t2 = Subtopic.objects.create(chapter=cls.physics, name="Relative velocity")
+        cls.t3 = Subtopic.objects.create(chapter=cls.chem, name="Quantum numbers")
+
+    def setUp(self):
+        bank_stats.invalidate()
+        # Bypass the classifier (it reads structured text): set formats directly.
+        make(self.t1, 3, "easy"); make(self.t1, 2, "hard", "numerical"); make(self.t2, 4, "moderate", "statement")
+        make(self.t2, 1, "easy", "mcq", "graph"); make(self.t3, 5, "hard")
+        Question.objects.filter(fingerprint__contains="-numerical-").update(question_kind="numerical")
+        Question.objects.filter(fingerprint__contains="-statement-").update(question_kind="statement")
+        Question.objects.filter(fingerprint__contains="-graph-").update(question_visual="graph")
+        bank_stats.invalidate()
+        self.client = Client()
+        token = self.client.post("/api/mobile/v1/login/", json.dumps({"username": "stats", "password": "test-password-long"}),
+                                 content_type="application/json").json()["token"]
+        self.auth = {"HTTP_AUTHORIZATION": "Bearer " + token}
+
+    def test_table_cells(self):
+        row = bank_stats.table_for("physics")["topics"][str(self.t1.pk)]
+        self.assertEqual(row[bank_stats.cell("mcq", "easy")], 3)
+        self.assertEqual(row[bank_stats.cell("numerical", "hard")], 2)
+        self.assertEqual(sum(row), 5)
+        graph = bank_stats.table_for("physics")["topics"][str(self.t2.pk)]
+        self.assertEqual(graph[bank_stats.cell("diagram", "easy")], 1)  # graphs count as diagrams
+        self.assertNotIn(str(self.t3.pk), bank_stats.table_for("physics")["topics"])
+
+    def test_stats_endpoint_and_version(self):
+        r = self.client.get("/api/mobile/v1/stats/?subject=physics", **self.auth).json()
+        self.assertEqual(r["formats"][0], "mcq")
+        self.assertEqual(set(r["topics"]), {str(self.t1.pk), str(self.t2.pk)})
+        same = self.client.get(f"/api/mobile/v1/stats/?subject=physics&v={r['version']}", **self.auth).json()
+        self.assertEqual(same, {"version": r["version"], "unchanged": True})
+        self.assertEqual(self.client.get("/api/mobile/v1/stats/?subject=history", **self.auth).status_code, 400)
+        self.assertEqual(self.client.get("/api/mobile/v1/stats/?subject=physics").status_code, 401)
+
+    def test_saving_a_question_refreshes_counts(self):
+        before = bank_stats.table_for("physics")["version"]
+        make(self.t1, 1, "moderate")
+        after = bank_stats.table_for("physics")
+        self.assertNotEqual(before, after["version"])
+        self.assertEqual(after["topics"][str(self.t1.pk)][bank_stats.cell("mcq", "moderate")], 1)
+
+    def test_counts_endpoint_uses_table(self):
+        query = f"subject=physics&chapters={self.physics.pk}&topics={self.t1.pk}&topics={self.t2.pk}"
+        r = self.client.get(f"/api/mobile/v1/counts/?{query}&question_type=numerical&difficulty=", **self.auth).json()
+        self.assertEqual(r["total"], 2)
+        self.assertEqual(r["scope_total"], 10)
+        self.assertEqual(r["type_counts"]["statement"], 4)
+        legacy = self.client.get(f"/api/mobile/v1/counts/?{query}&question_type=graph&difficulty=", **self.auth).json()
+        self.assertEqual(legacy["total"], 1)
+
+    def test_catalog_counts(self):
+        r = self.client.get("/api/mobile/v1/catalog/", **self.auth).json()
+        chapter = next(c for c in r["chapters"] if c["id"] == self.physics.pk)
+        self.assertEqual(chapter["available"], 10)
+        self.assertEqual(chapter["types"], {"mcq": 3, "numerical": 2, "statement": 4, "diagram": 1})
+        topic = next(t for t in r["topics"] if t["id"] == self.t1.pk)
+        self.assertEqual(topic["difficulty"], {"easy": 3, "hard": 2})

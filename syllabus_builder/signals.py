@@ -24,3 +24,12 @@ def persist_partial_classification(sender, instance, update_fields=None, **kwarg
         missing = {"question_kind", "question_visual"} - set(update_fields)
         if missing:
             sender.objects.filter(pk=instance.pk).update(**{key: getattr(instance, key) for key in missing})
+
+
+# Counts shown in the app come from one cached table; drop it when the bank changes.
+from django.db.models.signals import post_delete
+from question_bank.bank_stats import invalidate as _drop_bank_stats
+from question_bank.models import Chapter, Subtopic
+for _model in (Question, Subtopic, Chapter):
+    post_save.connect(_drop_bank_stats, sender=_model, dispatch_uid="ojas_bank_stats_save_" + _model.__name__)
+    post_delete.connect(_drop_bank_stats, sender=_model, dispatch_uid="ojas_bank_stats_delete_" + _model.__name__)

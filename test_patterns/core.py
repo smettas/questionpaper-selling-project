@@ -36,27 +36,11 @@ def suggestion(chapter):
 
 
 def available_catalog():
-    chapters = list(Chapter.objects.annotate(available=Count("subtopic__question", filter=Q(subtopic__question__active=True))).values("id", "subject", "level", "name", "available"))
-    chapters = order_chapters(chapters)
-    topics = list(Subtopic.objects.filter(question__active=True).annotate(available=Count("question")).values("id", "chapter_id", "name", "available"))
-    # Format and difficulty counts, so faculty see what each topic holds before choosing.
-    from question_bank.question_types import bucket as format_of
-    breakdown = {}
-    rows = (Question.objects.filter(active=True).order_by()
-            .values_list("subtopic_id", "subtopic__chapter_id", "question_kind", "question_visual", "difficulty")
-            .annotate(n=Count("pk")))
-    for topic, chapter, kind, visual, difficulty, n in rows:
-        for key in (("t", topic), ("c", chapter)):
-            item = breakdown.setdefault(key, {"types": {}, "difficulty": {}})
-            fmt = format_of(kind, visual)
-            item["types"][fmt] = item["types"].get(fmt, 0) + n
-            item["difficulty"][difficulty] = item["difficulty"].get(difficulty, 0) + n
-    empty = {"types": {}, "difficulty": {}}
-    for topic in topics:
-        topic.update(breakdown.get(("t", topic["id"]), empty))
+    # Served from the shared count table: no aggregate over every question per request.
+    from question_bank.bank_stats import catalog
+    chapters, topics = catalog()
     for ch in chapters:
         ch["suggested_section"] = suggestion(ch)
-        ch.update(breakdown.get(("c", ch["id"]), empty))
     return chapters, topics
 
 
