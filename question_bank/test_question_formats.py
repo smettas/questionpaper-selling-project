@@ -151,3 +151,21 @@ class NumericalMigrationTests(TestCase):
         self.assertTrue(matches("standard", SimpleNamespace(question_kind="numerical", question_visual="")))
         self.assertTrue(matches("standard", SimpleNamespace(question_kind="mcq", question_visual="")))
         self.assertFalse(matches("standard", SimpleNamespace(question_kind="numerical", question_visual="graph")))
+
+
+class SavedWorkAfterNumericalSplitTests(TestCase):
+    """Work saved before the Numericals split must still approve and export."""
+
+    def test_confirmed_substitute_now_labelled_numerical_is_accepted(self):
+        from types import SimpleNamespace
+        from internal_papers.workflow import validate_selections
+        chapter = Chapter.objects.create(subject="physics", level=11, name="Substitute Chapter")
+        topic = Subtopic.objects.create(chapter=chapter, name="Substitute Topic")
+        q = Question.objects.create(subtopic=topic, difficulty="easy", correct_option=1, fingerprint="sub-1",
+                                    structured={"stem": "Find the speed.", "options": ["2 m/s", "4 m/s", "6 m/s", "8 m/s"], "hint": "Use v = d/t.", "diagrams": []})
+        Question.objects.filter(pk=q.pk).update(question_kind="numerical", question_visual="")
+        a = SimpleNamespace(count=1, pattern=["assertion_reason"], subject="physics")
+        rows = validate_selections(a, [{"slot": 0, "id": q.pk, "fallback": True}], submit=True, allow_unchecked=True)
+        self.assertTrue(rows[0]["fallback"])
+        with self.assertRaisesMessage(ValueError, "Unconfirmed question-type substitution."):
+            validate_selections(a, [{"slot": 0, "id": q.pk}], submit=True, allow_unchecked=True)

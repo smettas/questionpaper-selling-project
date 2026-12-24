@@ -25,7 +25,9 @@ def prepare_sections(request,details,ids,rows,selected):
     for s in draft.spec['sections']:
         subset=ids[offset:offset+len(s['slots'])];offset+=len(subset)
         for pk,kind in zip(subset,s['slots']):
-            if not scoped(s,kind).filter(pk=pk).exists():raise ValueError('A slot no longer matches the saved pattern. Replace it before generating.')
+            # Saved 'mcq' slots also accept questions now labelled Numerical.
+            query=scoped(s,'any').filter(question_kind__in=('mcq','numerical'),question_visual='') if kind=='mcq' else scoped(s,kind)
+            if not query.filter(pk=pk).exists():raise ValueError('A slot no longer matches the saved pattern. Replace it before generating.')
         start=s.get('start_number',previous_end+1)
         if type(start) is not int or start<=previous_end or start+len(subset)-1>9999:raise ValueError('Invalid or overlapping section numbering.')
         previous_end=start+len(subset)-1;starts.append(start)

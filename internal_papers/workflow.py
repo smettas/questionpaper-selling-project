@@ -33,7 +33,9 @@ def validate_selections(a, entries, submit=False, allow_unchecked=False):
         q=Question.objects.select_related('subtopic__chapter').filter(pk=pk,active=True,subtopic__chapter__subject=a.subject).first()
         if q is None: raise ValueError('Question unavailable or wrong subject: '+str(pk))
         pattern=a.pattern[i]; fallback=not matches(pattern,q)
-        if fallback and (q.question_kind!='mcq' or q.question_visual or e.get('fallback') is not True): raise ValueError('Unconfirmed question-type substitution.')
+        # A confirmed substitute is a plain-text MCQ; since the Numericals section
+        # was split out, value-answer MCQs carry the 'numerical' label.
+        if fallback and (q.question_kind not in ('mcq','numerical') or q.question_visual or e.get('fallback') is not True): raise ValueError('Unconfirmed question-type substitution.')
         if not allow_unchecked and pattern=='application' and e.get('application_checked') is not True: raise ValueError('Confirm application-oriented question.')
         if q.correct_option not in (1,2,3,4): raise ValueError('Invalid answer.')
         if q.structured:
