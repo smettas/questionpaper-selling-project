@@ -77,7 +77,47 @@ class QuestionNumber(Flowable):
         self.canv.drawString(-self.gutter, -body_style().fontSize, f"{self.number}.")
 
 
+class FlexGap(Spacer):
+    """The space after a question; stretched in a second pass to fill columns."""
+    def __init__(self, gap_id, part, height):
+        super().__init__(1, height)
+        self.gap_id = gap_id
+        self.part = part
+
+
+def _gap_plan(probe, cap=40.0):
+    """Spread each column's leftover space over the gaps between its questions."""
+    gaps, room, last = probe["gaps"], probe["room"], {}
+    frames = {}
+    for gap_id, part, key, flowables_after in gaps:
+        frames.setdefault(key, []).append((gap_id, flowables_after))
+        last[part] = key
+    plan = {}
+    final_frames = set(last.values())
+    for key, entries in frames.items():
+        if key in final_frames:
+            continue
+        # The trailing gap of a column is not between two questions.
+        inner = [gap_id for gap_id, after in entries if after]
+        leftover = room.get(key, 0) - 1.5
+        if not inner or leftover < 2:
+            continue
+        extra = min(cap, leftover / len(inner))
+        for gap_id in inner:
+            plan[gap_id] = extra
+    return plan
+
+
 def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
+    probe = {"gaps": [], "room": {}}
+    first = _render(details, sections, answer_key=answer_key, preview=preview, mode=mode, probe=probe)
+    plan = _gap_plan(probe)
+    if not plan:
+        return first
+    return _render(details, sections, answer_key=answer_key, preview=preview, mode=mode, plan=plan)
+
+
+def _render(details, sections, *, answer_key=False, preview=False, mode=None, plan=None, probe=None):
     from .typography import require_export_fonts
     if not preview:
         require_export_fonts()
@@ -167,12 +207,20 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         answer_header.extend([Paragraph(escape(details.get("answer_title", "Answer Key")), subtitle), double_rule(), Spacer(1, 12)])
         answer_header_height = sum(item.wrap(header_width, document.height)[1] for item in answer_header) + 24
 
+    gap_ids = iter(range(1, 10 ** 9))
+
+    def flex(gap):
+        gap_id = next(gap_ids)
+        return FlexGap(gap_id, current_part[0], gap + (plan or {}).get(gap_id, 0))
+
+    current_part = [0]
+
     def append_entry(heading, index, entry, gap):
         if compact:
             # Keep complete ordinary questions together, including all options,
             # and attach a new subject heading to its first complete question.
             # Oversized questions are allowed to flow rather than overflow.
-            group = ([heading] if index == 0 else []) + entry + [Spacer(1, 3)]
+            group = ([heading] if index == 0 else []) + entry + [flex(3)]
             available = width - (0 if preview else gutter)
             # Indenter and QuestionNumber have zero height; measure content at
             # its actual indented width, not the full column width.
@@ -201,7 +249,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
                     heading.keepWithNext = True
                 flow.extend(group)
         else:
-            flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [Spacer(1, gap)]))
+            flow.append(KeepTogether(([heading] if index == 0 else []) + entry + [flex(gap)]))
 
     for is_answer in ([False, True] if mode == "combined" else [standalone_answer]):
         if is_answer and mode == "combined":
@@ -211,6 +259,7 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
             if two:
                 flow.append(FrameBreak)
         answer_key = is_answer
+        current_part[0] = int(is_answer)
         number = details["start_number"] - 1
         for section_index, (subject, questions) in enumerate(sections):
             if details.get("section_starts"):
@@ -280,6 +329,23 @@ def build_pdf(details, sections, *, answer_key=False, preview=False, mode=None):
         if internal:
             canvas.setFont("PaperSerif-Bold", 9)
             canvas.drawString(document.leftMargin, 20, details["institution"].upper())
+
+    if probe is not None:
+        pending = []
+
+        def measure(flowable):
+            if getattr(document, "frame", None) is None:
+                return
+            key = (document.page, round(document.frame._x1), round(document.frame._y1))
+            frame = document.frame
+            probe["room"][key] = frame._y - frame._y1p
+            if pending and pending[-1][2] == key and not isinstance(flowable, FlexGap):
+                pending[-1][3] = True
+            if isinstance(flowable, FlexGap):
+                pending.append([flowable.gap_id, flowable.part, key, False])
+
+        document.afterFlowable = measure
+        probe["gaps"] = pending
 
     mark = None
     if watermark:
