@@ -39,6 +39,14 @@ export function ProfileScreen({name,dash,files=0,patterns=0,busy,onGo,onPatterns
    {!!joined&&<Text style={{fontSize:11,color:'#cfc8ff',marginTop:10,textAlign:'center'}}>Member since {joined}{t?' · '+t.this_month+' paper'+(t.this_month===1?'':'s')+' this month':''}</Text>}
   </LinearGradient>
 
+  <View style={{flexDirection:'row',gap:10,marginBottom:12}}>
+   {[['papers','▤','My Papers',(t?.papers??'—')+' papers · open, share, print',colors.purple,colors.soft],['wallet','₹','Wallet',(balance??'—')+' credits · add credits',colors.teal,'#e3f3ee']].map(([k,icon,title,line,color,soft])=><Pressable key={k} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={line} onPress={()=>onGo(k)} style={({pressed})=>({flex:1,backgroundColor:pressed?soft:'#fff',borderRadius:18,borderWidth:1,borderColor:colors.line,padding:14})}>
+    <View style={{width:40,height:40,borderRadius:12,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:17,fontWeight:'900',color}}>{icon}</Text></View>
+    <Text style={{fontSize:16,fontWeight:'800',color:colors.ink,marginTop:10}}>{title}</Text>
+    <Text numberOfLines={2} style={{fontSize:11,color:colors.muted,marginTop:2}}>{line}</Text>
+   </Pressable>)}
+  </View>
+
   <View style={card}>
    <Text style={{fontSize:15,fontWeight:'800',color:colors.ink}}>Paper defaults</Text>
    <Text style={[styles.muted,{marginTop:2}]}>Printed at the top of every new paper. You can still change it on each paper.</Text>
@@ -47,8 +55,6 @@ export function ProfileScreen({name,dash,files=0,patterns=0,busy,onGo,onPatterns
   </View>
 
   <View style={[card,{paddingVertical:4}]}>
-   <Row icon="▤" title="My Papers" line="Reopen, share or print papers" onPress={()=>onGo('papers')}/>
-   <Row icon="₹" title="Wallet & credits" line={balance!=null?balance+' credits · add or view activity':'Add credits, view activity'} color={colors.teal} soft="#e3f3ee" onPress={()=>onGo('wallet')}/>
    <Row icon="≡" title="Saved patterns" line={patterns?patterns+' saved':'Save a question sequence you reuse'} color="#b06a1c" soft="#fbefdf" onPress={onPatterns}/>
    <Row icon="★" title="Practice" line="Test yourself and earn credits" color="#be185d" soft="#fce7f3" onPress={()=>onGo('practice')}/>
    <Row icon="↓" title="Files on this phone" line={files+' saved file'+(files===1?'':'s')+' · work offline'} color="#1d4ed8" soft="#e8effd" last onPress={()=>onGo('papers')}/>
