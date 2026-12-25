@@ -3,7 +3,7 @@
 // difficulty (pick several, each with a count) → create. Every number on this
 // screen is worked out on the phone from the cached count table.
 import React,{useState} from 'react';
-import {View,Text,Pressable,TextInput,ScrollView as HScroll} from 'react-native';
+import {View,Text,Pressable,TextInput,ActivityIndicator,ScrollView as HScroll} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {colors,styles,SwitchRow,Button} from './ui';
 import {FORMAT,FORMATS as FMT_INFO,LEVELS as LEVEL_INFO,Bar} from './FormatViz';
@@ -154,15 +154,14 @@ export function BuilderBar({target,value,plan,busy,ready,onCreate,onReview,track
  const fText=!formats.length?'Any format':formats.length===1?FORMAT[formats[0]].short:formats.map(f=>FORMAT[f].short+' '+(Number(fc[f])||0)).join(' · ');
  const lText=track?track.title+' standard':!levels.length?'Any level':levels.length===1?LEVEL[levels[0]].label:levels.map(l=>LEVEL[l].label[0]+' '+(Number(lc[l])||0)).join(' · ');
  const problem=ready?plan.problems[0]:'Choose chapters to start.';
- return <View style={{backgroundColor:'#fff',borderTopWidth:1,borderColor:colors.line,paddingHorizontal:16,paddingTop:10,paddingBottom:8}}>
-  <View style={{flexDirection:'row',alignItems:'center',marginBottom:8}}>
-   <Text style={{fontSize:22,fontWeight:'800',color:colors.ink,marginRight:10}}>{n}<Text style={{fontSize:12,fontWeight:'600',color:colors.muted}}> Q</Text></Text>
-   <View style={{flex:1}}><Text numberOfLines={1} style={{fontSize:12,color:colors.ink,fontWeight:'600'}}>{fText}</Text><Text numberOfLines={1} style={{fontSize:11,color:colors.muted}}>{lText}</Text></View>
-  </View>
-  {!!problem&&<Text numberOfLines={2} style={{fontSize:12,color:ready?colors.danger:colors.muted,marginBottom:8}}>{problem}</Text>}
-  <View style={{flexDirection:'row',gap:8}}>
-   <Button compact title="Review first" disabled={busy||!ready||!plan.ok} onPress={onReview}/>
-   <Button primary style={{flex:1}} title={'Create '+n+'-question paper  →'} loading={busy} disabled={!ready||!plan.ok} onPress={onCreate}/>
+ const can=ready&&plan.ok&&!busy;
+ return <View style={{backgroundColor:'#fff',borderTopWidth:1,borderColor:colors.line,paddingHorizontal:14,paddingVertical:8}}>
+  {!!problem&&<Text numberOfLines={1} style={{fontSize:11,color:ready?colors.danger:colors.muted,marginBottom:6}}>{problem}</Text>}
+  <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+   <Text style={{fontSize:20,fontWeight:'800',color:colors.ink}}>{n}<Text style={{fontSize:11,fontWeight:'600',color:colors.muted}}> Q</Text></Text>
+   <View style={{flex:1}}><Text numberOfLines={1} style={{fontSize:11,color:colors.ink,fontWeight:'600'}}>{fText}</Text><Text numberOfLines={1} style={{fontSize:10,color:colors.muted}}>{lText}</Text></View>
+   <Pressable accessibilityRole="button" accessibilityLabel="Review first" accessibilityState={{disabled:!can}} disabled={!can} onPress={onReview} style={({pressed})=>({height:38,paddingHorizontal:12,borderRadius:11,backgroundColor:pressed?'#e4e8f1':'#f2f4f8',alignItems:'center',justifyContent:'center',opacity:can?1:.45})}><Text style={{fontSize:12,fontWeight:'700',color:'#4a5570'}}>Review</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={'Create '+n+'-question paper  →'} accessibilityState={{disabled:!can}} disabled={!can} onPress={onCreate} style={({pressed})=>({height:38,paddingHorizontal:14,borderRadius:11,backgroundColor:pressed?'#0f6b67':colors.teal,alignItems:'center',justifyContent:'center',flexDirection:'row',opacity:can||busy?1:.45})}>{busy?<ActivityIndicator color="#fff" size="small"/>:<Text style={{fontSize:13,fontWeight:'800',color:'#fff'}}>Create  →</Text>}</Pressable>
   </View>
  </View>;
 }

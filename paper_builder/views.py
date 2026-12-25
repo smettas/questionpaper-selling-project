@@ -35,6 +35,8 @@ class PaperDetails(forms.Form):
     sets = forms.IntegerField(min_value=1, max_value=4, required=False)
     shuffle_options = forms.BooleanField(required=False)
     instructions = forms.CharField(max_length=1500, required=False)
+    omr = forms.BooleanField(required=False)
+    answer_grid = forms.BooleanField(required=False)
 
 
 @never_cache
@@ -227,6 +229,15 @@ def download(request):
                     files.append({"name": f"{name}.docx",
                                   "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                                   "data": b64encode(build_word(current, chosen, mode)).decode("ascii")})
+            # OJAS_OMR: a bubble sheet for students and a filled grid for the teacher.
+            from .omr import build_omr
+            prefix = f"Set {letter} - " if letter else ""
+            if details.get("omr"):
+                files.append({"name": f"{prefix}OMR Sheet.pdf", "type": "application/pdf",
+                              "data": b64encode(build_omr(version, chosen)).decode("ascii")})
+            if details.get("answer_grid"):
+                files.append({"name": f"{prefix}Answer Grid.pdf", "type": "application/pdf",
+                              "data": b64encode(build_omr(version, chosen, answers=True)).decode("ascii")})
     except ValueError as exc:
         return HttpResponse(str(exc), status=400, content_type="text/plain")
     response = JsonResponse({"files": files})

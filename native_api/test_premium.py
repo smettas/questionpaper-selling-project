@@ -161,3 +161,19 @@ class PremiumApiTests(TestCase):
         self.assertNotIn("Instructions", key[0].get_textpage().get_text_range())
         self.assertEqual(PaperUsage.objects.get().sets, 3)
         self.assertEqual(Question.objects.get(pk=ids[0]).correct_option, 2)
+
+    def test_omr_sheet_and_answer_grid(self):
+        from pypdfium2 import PdfDocument
+        ids = [row.pk for row in self.rows]
+        r = self.export(ids, sets="2", omr="on", answer_grid="on", start_number="11")
+        self.assertEqual(r.status_code, 200, r.content[:300])
+        files = {f["name"]: f["data"] for f in r.json()["files"]}
+        for name in ("Set A - OMR Sheet.pdf", "Set A - Answer Grid.pdf", "Set B - OMR Sheet.pdf", "Set B - Answer Grid.pdf"):
+            self.assertIn(name, files)
+        sheet = PdfDocument(BytesIO(base64.b64decode(files["Set A - OMR Sheet.pdf"])))[0].get_textpage().get_text_range()
+        self.assertIn("OMR ANSWER SHEET", sheet)
+        self.assertIn("ROLL NO.", sheet)
+        self.assertIn("11", sheet)
+        grid = PdfDocument(BytesIO(base64.b64decode(files["Set A - Answer Grid.pdf"])))[0].get_textpage().get_text_range()
+        self.assertIn("ANSWER GRID", grid)
+        self.assertEqual(len(self.export(ids)["files"] if False else self.export(ids).json()["files"]), 2)

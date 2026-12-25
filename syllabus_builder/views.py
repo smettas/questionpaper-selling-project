@@ -221,8 +221,11 @@ def sample(request):
             shortages = {group: {"requested": n, "available": len(pools[group])}
                          for group, n in needed.items() if n and len(pools[group]) < n}
             if shortages:
-                return error("Not enough unused, different question templates match this selection. Reduce the count or widen the syllabus.",
-                             status=409, shortages=shortages)
+                names = {"all": "questions", "mcq": "Standard MCQs", "numerical": "Numericals", "assertion-reason": "Assertion–reason",
+                         "statement": "Statement questions", "matching": "Match the following", "diagram": "Diagram questions", "graph": "Graph questions"}
+                parts = [f"only {v['available']} different {names.get(g, g)} are available ({v['requested']} asked)" for g, v in shortages.items()]
+                return error("For this selection " + "; ".join(parts) + ". Lower that count or add more chapters. "
+                             "Questions that differ only in their numbers count once.", status=409, shortages=shortages)
             jobs = [group for group, n in needed.items() for _ in range(n)]
             chosen, failed = match_slots(jobs, pools)
             if chosen is None:

@@ -143,3 +143,10 @@ class LevelTrackTests(TestCase):
         bad["options"] = ["1", "1", "2", "3"]
         with self.assertRaisesMessage(CommandError, "options repeat"):
             call_command("import_level_bank", self.write([bad]), "--dry-run")
+
+    def test_import_rejects_number_only_twins(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        rows = [self.row("The number of significant figures in 0.0025 is"), self.row("The number of significant figures in 2.500 is", 4)]
+        with self.assertRaisesMessage(CommandError, "only the numbers changed"):
+            call_command("import_level_bank", self.write(rows), "--dry-run")

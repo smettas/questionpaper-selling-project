@@ -7,7 +7,7 @@ import {View,Text,Pressable,Modal} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {colors} from './ui';
 const {LEVEL_TRACKS}=require('./levels.cjs');
-const NAME={puc:'PUC Level',kcet:'KCET – L2',neet:'NEET – L3',jee:'JEE – L4'};
+const NAME={puc:'PUC Level',kcet:'KCET Level',neet:'NEET Level',jee:'JEE Level'};
 const SHORT={physics:'P',chemistry:'C',mathematics:'M',biology:'B'};
 
 const BANK=[
@@ -23,23 +23,23 @@ export function OjasOriginals({onOpen,onPatterns,patternCount=0,disabled}){
  return <View style={{backgroundColor:'#fff',borderRadius:24,borderWidth:1,borderColor:colors.line,padding:12}}>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10}}>
    {LEVEL_TRACKS.map(t=><Pressable key={t.id} accessibilityRole="button" accessibilityLabel={NAME[t.id]} accessibilityHint={t.line} disabled={disabled} onPress={()=>onOpen('level:'+t.id)} style={({pressed})=>({width:'48.3%',borderRadius:20,overflow:'hidden',opacity:disabled?.5:pressed?.88:1,transform:[{scale:pressed?.98:1}]})}>
-    <LinearGradient colors={t.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{height:96,padding:13,justifyContent:'space-between'}}>
+    <View style={{height:96,padding:13,justifyContent:'space-between',backgroundColor:t.soft,borderRadius:20,borderWidth:1.5,borderColor:t.color+'38'}}>
      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-      <View style={{backgroundColor:'#ffffff2e',borderRadius:8,paddingHorizontal:7,paddingVertical:2}}><Text style={{fontSize:10,fontWeight:'900',color:'#fff'}}>L{t.n}</Text></View>
-      <Text style={{fontSize:18,fontWeight:'800',color:'#fff'}}>›</Text>
+      <View style={{backgroundColor:t.color,borderRadius:8,paddingHorizontal:7,paddingVertical:2}}><Text style={{fontSize:10,fontWeight:'900',color:'#fff'}}>L{t.n}</Text></View>
+      <Text style={{fontSize:18,fontWeight:'800',color:t.color}}>›</Text>
      </View>
      <View>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{fontSize:18,fontWeight:'900',color:'#fff',letterSpacing:-.3}}>{NAME[t.id]}</Text>
-      <Text numberOfLines={1} style={{fontSize:10,color:'#ffffffd9',marginTop:2}}>{t.subjects.map(k=>SHORT[k]).join(' · ')}{t.classes?'  ·  I & II PUC':''}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{fontSize:18,fontWeight:'900',color:t.color,letterSpacing:-.3}}>{NAME[t.id]}</Text>
+      <Text numberOfLines={1} style={{fontSize:10,color:'#5b6577',marginTop:2}}>{t.subjects.map(k=>SHORT[k]).join(' · ')}{t.classes?'  ·  I & II PUC':''}</Text>
      </View>
-    </LinearGradient>
+    </View>
    </Pressable>)}
   </View>
   <Pressable accessibilityRole="button" accessibilityLabel="OJAS Originals High Level" accessibilityHint="All existing questions: NEET, JEE, Board and custom papers" disabled={disabled} onPress={()=>setOpen(true)} style={({pressed})=>({marginTop:10,borderRadius:20,overflow:'hidden',opacity:disabled?.5:pressed?.9:1,transform:[{scale:pressed?.99:1}]})}>
-   <LinearGradient colors={['#1b1440','#3b2a86','#7a4b05']} start={{x:0,y:0}} end={{x:1,y:1}} style={{paddingVertical:22,paddingHorizontal:16,alignItems:'center'}}>
-    <Text style={{fontSize:22,fontWeight:'900',color:'#fff',letterSpacing:-.4}}>OJAS Originals</Text>
+   <LinearGradient colors={['#fff6e3','#f6efff']} start={{x:0,y:0}} end={{x:1,y:1}} style={{paddingVertical:20,paddingHorizontal:16,alignItems:'center',borderRadius:20,borderWidth:1.5,borderColor:'#ead9b8'}}>
+    <Text style={{fontSize:22,fontWeight:'900',color:'#3b2a86',letterSpacing:-.4}}>OJAS Originals</Text>
     <LinearGradient colors={['#f59e0b','#a855f7']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:9,paddingHorizontal:12,paddingVertical:4,marginTop:6}}><Text style={{fontSize:12,fontWeight:'900',letterSpacing:1,color:'#fff'}}>HIGH LEVEL</Text></LinearGradient>
-    <Text style={{fontSize:11,color:'#ffffffc7',marginTop:8}}>NEET · JEE Main · Board & custom  ›</Text>
+    <Text style={{fontSize:11,color:'#6b5a3a',marginTop:8}}>All existing questions · NEET · JEE · Board & custom  ›</Text>
    </LinearGradient>
   </Pressable>
   <Modal visible={open} transparent animationType="slide" onRequestClose={()=>setOpen(false)}>

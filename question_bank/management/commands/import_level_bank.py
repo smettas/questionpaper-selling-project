@@ -93,14 +93,22 @@ class Command(BaseCommand):
         stems = [q.structured.get("stem", "") for q in existing.only("structured") if isinstance(q.structured, dict)]
         seen = {norm(s) for s in stems}
         guard = Guard(stems)
+        # A paper never takes two questions that differ only in their numbers,
+        # so such twins would show in the counts but could not both be used.
+        from question_bank.diversity import family_key
+        families = {family_key(("old", n), subject, stem) for n, stem in enumerate(stems)}
         repeats = []
         for i, q in enumerate(rows, 1):
             key = norm(q["stem"])
+            family = family_key(("new", i), subject, q["stem"])
             if key in seen:
                 repeats.append(f"Q{i}: repeats an earlier question")
             elif guard.clashes(q["stem"]):
                 repeats.append(f"Q{i}: reworded copy of an earlier question")
+            elif family in families:
+                repeats.append(f"Q{i}: same question as an earlier one with only the numbers changed")
             seen.add(key)
+            families.add(family)
             guard.add(q["stem"])
         if repeats:
             raise CommandError("Questions must be unique:\n" + "\n".join(repeats[:40]))

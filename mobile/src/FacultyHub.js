@@ -5,7 +5,7 @@ import {PaperLibrary} from './PaperLibrary';
 import {MixedDifficulty} from './MixedDifficulty';
 const md=require('./mixedDifficulty.cjs');
 import React,{useState,useEffect,useRef} from 'react';
-import {View,Text,Image,Pressable,Modal,Alert,ActivityIndicator,Keyboard} from 'react-native';
+import {View,Text,Image,Pressable,Modal,Alert,ActivityIndicator,Keyboard,BackHandler,ToastAndroid} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {KeyboardScroll as ScrollView} from './KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -37,6 +37,7 @@ export function FacultyRegister({onDone,onBack}){
   const result=await register({...data,name:data.name.trim(),username:data.username.trim(),email:data.email.trim()});
   onDone(result);
  }catch(e){setError(e.message);}finally{setBusy(false);}}
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!busy)onBack();return true;});return()=>sub.remove();},[busy]);
  return <SafeAreaView style={{flex:1,backgroundColor:colors.bg}}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:24}}><Button title="‹ Back to sign in" quiet disabled={busy} onPress={onBack}/><BrandLogo/><Text style={styles.heading}>Create your account</Text><Text style={styles.muted}>Your own patterns, papers and wallet. 50 welcome credits once per account. Email is required; no OTP.</Text><View style={styles.card}>{fields.map(([key,label],index)=><View key={key}><Field inputRef={refs.current[key]} label={label} value={data[key]} onChange={v=>setData(old=>({...old,[key]:v}))} secureTextEntry={key==='password'&&!show} autoCapitalize={['username','email','password'].includes(key)?'none':'words'} autoCorrect={false} keyboardType={key==='email'?'email-address':'default'} autoComplete={key==='password'?'new-password':key==='username'?'username':key==='email'?'email':key==='name'?'name':'off'} returnKeyType={index===fields.length-1?'done':'next'} blurOnSubmit={index===fields.length-1} onSubmitEditing={()=>index===fields.length-1?submit():refs.current[fields[index+1][0]].current?.focus()} helper={key==='password'?'At least 10 characters. Avoid common passwords.':undefined}/>{key==='password'&&<Button compact quiet title={show?'Hide password':'Show password'} onPress={()=>setShow(!show)}/>}</View>)}{!!error&&<View accessibilityRole="alert" style={{padding:12,backgroundColor:'#fff1f2',borderRadius:10,marginVertical:12}}><Text selectable style={{color:colors.danger,lineHeight:21}}>{error}</Text></View>}<Button title="Create account" primary loading={busy} onPress={submit}/></View></ScrollView></SafeAreaView>;
 }
 export function FacultyHub({name,accountId,onBuilder,onLogout}){
@@ -52,6 +53,9 @@ export function FacultyHub({name,accountId,onBuilder,onLogout}){
  async function saveAcademy(value){await run(async()=>{await call('profile-save',{academy:value});await AsyncStorage.setItem('ojas.academy.'+accountId,value).catch(()=>{});setDetails(old=>({...old,institution:value}));const d=await call('dashboard');if(mounted.current)setDash(d);});}
  useEffect(()=>{mounted.current=true;run(async()=>{await refresh();const raw=await AsyncStorage.getItem(draftKey);if(raw){try{const old=JSON.parse(raw);buildSpec(old.sections||[],false);setSections(old.sections);setTitle(old.title||'My pattern');setPatternId(old.patternId||null);if(old.draftId){try{setDraft(await call('draft',undefined,{id:old.draftId}));}catch{}}}catch{}}hydrated.current=true;});return()=>{mounted.current=false;};},[]);
  useEffect(()=>{if(!hydrated.current)return;const timer=setTimeout(()=>AsyncStorage.setItem(draftKey,JSON.stringify({sections,title,patternId,draftId:draft?.id})).catch(()=>{}),350);return()=>clearTimeout(timer);},[sections,title,patternId,draft]);
+ // Android back: go to the previous screen; on Home, press twice to leave.
+ const lastBack=useRef(0);
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(lock.current)return true;if(tab==='pattern'&&editing){setEditing(false);return true;}if(tab==='papers'||tab==='wallet'){go('profile');return true;}if(tab==='practice'&&test&&!test.submitted){Alert.alert('Leave practice?','Unsubmitted answers will not earn credits.',[{text:'Stay',style:'cancel'},{text:'Leave',style:'destructive',onPress:()=>{setTest(null);setPQ(null);go('home');}}]);return true;}if(tab!=='home'){go('home');return true;}const now=Date.now();if(now-lastBack.current<2000)return false;lastBack.current=now;ToastAndroid?.show?.('Press back again to exit',ToastAndroid.SHORT);return true;});return()=>sub.remove();},[tab,editing,test]);
  const change=(i,v)=>setSections(old=>old.map((s,j)=>i===j?{...s,...v}:s));
  const workingSections=sections.map((s,i)=>{if(countEdits[i]===undefined)return s;try{return {...s,slots:resizeSlots(s.slots,countEdits[i])};}catch{return s;}});
  const total=workingSections.reduce((n,s)=>n+s.slots.length,0),spans=ranges(workingSections);
