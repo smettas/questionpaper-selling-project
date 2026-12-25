@@ -14,7 +14,7 @@ import * as ImagePicker from 'expo-image-picker';
 import {Button,Field,Choice,Fold,Segments,styles,colors} from './ui';
 import {SyllabusPicker} from './StudioParts';
 import {InternalStudioCard} from './InternalStudioCard';
-import {QuestionBank,OjasOriginals} from './HomeTestCards';
+import {OjasOriginals} from './HomeTestCards';
 import {WalletScreen,RechargeForm} from './WalletScreen';
 import {ProfileScreen} from './ProfileScreen';
 import {Question} from './Question';
@@ -85,9 +85,8 @@ export function FacultyHub({name,accountId,onBuilder,onLogout}){
  {tab==='home'&&<>
  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:16}}><View style={{flex:1}}><Text style={styles.muted}>{(h=>h<12?'Good morning':h<17?'Good afternoon':'Good evening')(new Date().getHours())}, {name.split(' ')[0]}</Text><Text style={{fontSize:24,fontWeight:'800',color:colors.ink,marginTop:2,letterSpacing:-.5}}>Your paper studio</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Open wallet" onPress={()=>go('wallet')} style={({pressed})=>({flexDirection:'row',alignItems:'center',paddingHorizontal:12,height:40,borderRadius:20,backgroundColor:pressed?'#d8ece4':'#e7f2ed'})}><Text style={{fontSize:15,color:colors.teal,fontWeight:'800'}}>{dash?.wallets[0]?.balance??'—'}</Text><Text style={{fontSize:11,color:colors.teal,marginLeft:4}}>credits ›</Text></Pressable></View>
  {dash&&!dash.staff_free&&(dash.wallets[0]?.balance??0)<(dash.price||1)*20&&<Pressable accessibilityRole="button" accessibilityLabel="Add credits" onPress={()=>{go('wallet');setRechargeOpen(true);}} style={({pressed})=>({flexDirection:'row',alignItems:'center',backgroundColor:pressed?'#fbe7c2':'#fdf3e3',borderRadius:14,borderWidth:1,borderColor:'#f3d9a8',padding:12,marginBottom:14})}><Text style={{fontSize:18,marginRight:10,color:'#b4530a'}}>₹</Text><View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'800',color:'#7c4a03'}}>{(dash.wallets[0]?.balance??0)?'Credits running low':'Add credits to download papers'}</Text><Text style={{fontSize:11,color:'#946b33',marginTop:1}}>{dash.wallets[0]?.balance??0} credits left · {dash.price||1} credit per question</Text></View><Text style={{fontSize:13,fontWeight:'800',color:'#b4530a'}}>Add ›</Text></Pressable>}
- <QuestionBank catalog={catalog} onChoose={onBuilder} disabled={busy} patternCount={patterns.length} onPatterns={()=>{setEditing(false);go('pattern');}}/>
  {draft&&<View style={{marginTop:12}}><ActionRow title="Continue your draft" subtitle={draft.name+' · '+draft.question_ids.length+' questions'} onPress={()=>go('review')}/></View>}
- <OjasOriginals onOpen={onBuilder} disabled={busy}/>
+ <OjasOriginals onOpen={onBuilder} disabled={busy} patternCount={patterns.length} onPatterns={()=>{setEditing(false);go('pattern');}}/>
  <View style={{marginTop:10}}><InternalStudioCard key={accountId}/></View>
  </>}
  {(tab==='papers'||tab==='wallet')&&<View style={{alignItems:'flex-start',marginBottom:4}}><Button title="‹ Profile" compact quiet onPress={()=>go('profile')}/></View>}
