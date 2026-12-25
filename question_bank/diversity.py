@@ -52,17 +52,63 @@ def family_key(pk, subject, stem, visual=''):
     return ('template', subject, hashlib.sha256(masked.encode('utf-8')).hexdigest())
 
 
-def candidate_rows(query, stems=None):
-    """Stream lightweight metadata plus stem, never whole structured image blobs.
-    Pass a dict as `stems` to also collect each stem by ID (wording guard)."""
+def wording_key(stem, visual=''):
+    """Hash of the whitespace/case-normalised stem; '' when there is no text."""
+    if visual or not isinstance(stem, str) or not stem.strip():
+        return ''
+    return hashlib.sha256(re.sub(r'\s+', ' ', stem).strip().casefold().encode('utf-8')).hexdigest()[:32]
+
+
+def stored_keys(subject, stem, visual=''):
+    """The (family, wording) column values saved on a Question."""
+    key = family_key(0, subject, stem, visual)
+    return ('' if key[0] == 'id' else key[2]), wording_key(stem, visual)
+
+
+def key_rows(query):
+    """Stream metadata with the stored family/wording keys. Only rows whose keys
+    were never computed read their stem from the large `structured` JSON."""
+    from django.db.models import Case, TextField, When
     from django.db.models.fields.json import KeyTextTransform
-    rows = query.order_by().annotate(_div_stem=KeyTextTransform('stem', 'structured')).values_list(
+    stem = Case(When(family__isnull=True, then=KeyTextTransform('stem', 'structured')), default=None, output_field=TextField())
+    rows = query.order_by().annotate(_div_stem=stem).values_list(
         'pk', 'subtopic__chapter_id', 'subtopic_id', 'difficulty', 'question_kind',
-        'question_visual', 'subtopic__chapter__subject', '_div_stem')
-    for pk, chapter, topic, difficulty, kind, visual, subject, stem in rows.iterator(chunk_size=1000):
-        if stems is not None:
-            stems[pk] = stem
-        yield (pk, chapter, topic, difficulty, kind, visual), family_key(pk, subject, stem, visual)
+        'question_visual', 'subtopic__chapter__subject', 'family', 'wording', '_div_stem')
+    for pk, chapter, topic, difficulty, kind, visual, subject, family, wording, raw in rows.iterator(chunk_size=2000):
+        if family is None:
+            family, wording = stored_keys(subject, raw, visual)
+        yield (pk, chapter, topic, difficulty, kind, visual), subject, family, wording
+
+
+def candidate_rows(query, stems=None):
+    """Stream lightweight metadata and template family; never the question JSON.
+    `stems` is accepted for older callers; use `LazyStems` to read wording."""
+    for row, subject, family, _ in key_rows(query):
+        yield row, (('template', subject, family) if family else ('id', row[0]))
+
+
+class LazyStems:
+    """Stems by question ID, read from the database only when asked for."""
+
+    def __init__(self):
+        self.known = {}
+
+    def prefetch(self, ids):
+        from django.db.models.fields.json import KeyTextTransform
+        from question_bank.models import Question
+        ids = [pk for pk in dict.fromkeys(ids) if pk not in self.known]
+        for at in range(0, len(ids), 500):
+            chunk = ids[at:at + 500]
+            self.known.update(dict.fromkeys(chunk))
+            self.known.update(Question.objects.filter(pk__in=chunk).annotate(
+                _s=KeyTextTransform('stem', 'structured')).values_list('pk', '_s'))
+        return self
+
+    def get(self, pk, default=None):
+        if pk not in self.known:
+            self.prefetch([pk])
+        value = self.known.get(pk)
+        return default if value is None else value
 
 
 def excluded_families(ids):
@@ -138,8 +184,8 @@ def match_slots(jobs, pools):
 def replacement_id(query, exclude=()):
     from .similarity import guard_for
     blocked = excluded_families(exclude)
-    guard, stems, fallback = guard_for(exclude), {}, None
-    for row, _ in unique_candidates(balanced(candidate_rows(query.exclude(pk__in=exclude), stems)), blocked):
+    guard, stems, fallback = guard_for(exclude), LazyStems(), None
+    for row, _ in unique_candidates(balanced(candidate_rows(query.exclude(pk__in=exclude))), blocked):
         if not guard.clashes(stems.get(row[0])):
             return row[0]
         fallback = fallback or row[0]

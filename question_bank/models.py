@@ -59,6 +59,32 @@ class Question(models.Model):
     question_visual = models.CharField(max_length=8, blank=True, default="", db_index=True)
     fingerprint = models.CharField(max_length=64, unique=True)
     active = models.BooleanField(default=True)
+    # Selection keys computed once from the stem, so building a paper never has
+    # to read the large `structured` JSON of every candidate. NULL = not yet
+    # computed (the readers then fall back to the stem); "" = unique question.
+    family = models.CharField(max_length=64, null=True, blank=True, editable=False)
+    wording = models.CharField(max_length=32, blank=True, default="", editable=False)
+
+    class Meta:
+        indexes = [
+            # Counts and paper picking read only these columns of active
+            # questions: answered from this index, not the 1.9 GB table.
+            models.Index(fields=["subtopic", "question_kind", "question_visual", "difficulty"],
+                         include=["family", "wording"], condition=models.Q(active=True),
+                         name="question_pick_idx"),
+        ]
+
+    def refresh_keys(self):
+        from .diversity import stored_keys
+        stem = self.structured.get("stem") if isinstance(self.structured, dict) else None
+        self.family, self.wording = stored_keys(self.subtopic.chapter.subject, stem, self.question_visual)
+
+    def save(self, *args, **kwargs):
+        self.refresh_keys()
+        fields = kwargs.get("update_fields")
+        if fields is not None:
+            kwargs["update_fields"] = {*fields, "family", "wording"}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Question {self.pk} · {self.subtopic}"

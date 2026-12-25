@@ -5,7 +5,7 @@ from django.db.models.fields.json import KeyTextTransform
 from django.db import transaction
 from django.db.models import Q
 from question_bank.models import Question
-from question_bank.diversity import balanced, family_key as base_family_key
+from question_bank.diversity import balanced, key_rows, wording_key, family_key as base_family_key
 from question_bank.mixed_difficulty import difficulty_counts, allocate_mixed
 from .models import PaperRequest, SectionDraft, SectionEvent
 from .workspace import assignment_for
@@ -14,17 +14,15 @@ from .workflow import validate_selections, event
 
 def family_key(pk, subject, stem, visual=''):
     key = base_family_key(pk, subject, stem, visual)
-    if key[0] == 'id' and not visual and isinstance(stem, str) and stem.strip():
-        return ('text', subject, re.sub(r'\s+', ' ', stem).strip().casefold())
+    if key[0] == 'id' and wording_key(stem, visual):
+        return ('text', subject, wording_key(stem, visual))
     return key
 
 
 def candidate_rows(query):
-    rows = query.order_by().annotate(_internal_stem=KeyTextTransform('stem', 'structured')).values_list(
-        'pk', 'subtopic__chapter_id', 'subtopic_id', 'difficulty', 'question_kind',
-        'question_visual', 'subtopic__chapter__subject', '_internal_stem')
-    for pk, chapter, topic, difficulty, kind, visual, subject, stem in rows.iterator(chunk_size=1000):
-        yield (pk, chapter, topic, difficulty, kind, visual), family_key(pk, subject, stem, visual)
+    # Stored keys: never reads the question JSON of every candidate.
+    for row, subject, family, wording in key_rows(query):
+        yield row, (('template', subject, family) if family else ('text', subject, wording) if wording else ('id', row[0]))
 
 
 def excluded_families(ids):

@@ -15,6 +15,8 @@ def classify_saved_question(sender, instance, update_fields=None, **kwargs):
             subject = Subtopic.objects.filter(pk=instance.subtopic_id).values_list("chapter__subject", flat=True).first() or ""
         kind, visual = classify_question(instance.structured, instance.structured.get("type", ""), subject)
         instance.question_kind, instance.question_visual = kind, visual
+        # The stored selection keys depend on the visual: recompute them.
+        instance.refresh_keys()
 
 from django.db.models.signals import post_save
 

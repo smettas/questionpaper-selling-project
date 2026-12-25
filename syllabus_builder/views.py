@@ -206,8 +206,7 @@ def sample(request):
         # family across all quotas, not merely by ID or a truncated reservoir.
         blocked = excluded_families(excluded)
         grouped = defaultdict(list)
-        stems = {}
-        for row, family in candidate_rows(query, stems):
+        for row, family in candidate_rows(query):
             group = group_of(row[4], row[5]) if quotas is not None else "all"
             if family not in blocked and (quotas is None or quotas[group]):
                 grouped[group].append((row, family))
@@ -233,6 +232,8 @@ def sample(request):
             picked = [chosen[i] for i in range(len(jobs))]
         # Reworded repeats: swap for a same-format, same-level alternative.
         from question_bank.similarity import guard_for, spread
+        from question_bank.diversity import LazyStems
+        stems = LazyStems().prefetch([row[0] for row in picked])
         group_for = (lambda row: group_of(row[4], row[5])) if quotas is not None else (lambda row: "all")
         families = {row[0]: family for rows in grouped.values() for row, family in rows}
         alternatives = lambda: [pair for rows in grouped.values() for pair in balanced(rows)]
