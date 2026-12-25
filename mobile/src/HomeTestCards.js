@@ -1,60 +1,63 @@
-// OJAS_HOME_V5: Home is one section, OJAS ORIGINALS, with five levels.
-// Levels 1–4 (PUC, KCET, NEET, JEE Main) have their own new questions.
-// Level 5, OJAS Originals, is the existing question bank: NEET papers,
-// JEE Main papers, Board & custom and saved patterns.
-import React from 'react';
-import {View,Text,Pressable} from 'react-native';
+// OJAS_HOME_V6: drawn by the user. One box: a 2×2 grid of PUC Level,
+// KCET – L2, NEET – L3, JEE – L4 (new questions, uploaded per level), and one
+// wide card below, OJAS Originals · High Level, which holds all the existing
+// questions (NEET papers, JEE Main papers, Board & custom, saved patterns).
+import React,{useState} from 'react';
+import {View,Text,Pressable,Modal} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {colors} from './ui';
 const {LEVEL_TRACKS}=require('./levels.cjs');
+const NAME={puc:'PUC Level',kcet:'KCET – L2',neet:'NEET – L3',jee:'JEE – L4'};
 const SHORT={physics:'P',chemistry:'C',mathematics:'M',biology:'B'};
 
-function Bars({n}){return <View style={{flexDirection:'row',gap:2}}>{[1,2,3,4,5].map(i=><View key={i} style={{width:4,height:4+i*2,borderRadius:2,backgroundColor:i<=n?'#fff':'#ffffff40',alignSelf:'flex-end'}}/>)}</View>;}
-
-function LevelBadge({n}){return <View style={{width:42,height:42,borderRadius:13,backgroundColor:'#ffffff26',alignItems:'center',justifyContent:'center',marginRight:12}}><Text style={{fontSize:8,fontWeight:'800',color:'#ffffffcc',letterSpacing:.5}}>LEVEL</Text><Text style={{fontSize:17,fontWeight:'900',color:'#fff',lineHeight:19}}>{n}</Text></View>;}
-
 const BANK=[
- {id:'neet',title:'NEET papers',line:'Grand · cumulative · custom'},
- {id:'jee',title:'JEE Main papers',line:'PCM practice'},
- {id:'legacy',title:'Board & custom',line:'Chapter & unit tests'},
- {id:'patterns',title:'My patterns',line:'Saved sequences'},
+ {id:'neet',code:'NEET',title:'NEET papers',line:'Grand test, cumulative and custom · PCB',color:'#047857',soft:'#e4f6ee'},
+ {id:'jee',code:'JEE',title:'JEE Main papers',line:'PCM practice · 30 to 75 questions',color:'#4338ca',soft:'#e9e8ff'},
+ {id:'legacy',code:'PCMB',title:'Board & custom',line:'Chapter tests, unit tests, mixed subjects',color:'#9333ea',soft:'#f4eafa'},
+ {id:'patterns',code:'≡',title:'My patterns',line:'Reuse a saved question sequence',color:'#b06a1c',soft:'#fbefdf'},
 ];
 
 export function OjasOriginals({onOpen,onPatterns,patternCount=0,disabled}){
- return <LinearGradient colors={['#1b1440','#2a1f5e','#14324a']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:14}}>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12,paddingHorizontal:2}}>
-   <View>
-    <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1.3,color:'#f5c98b'}}>OJAS ORIGINALS</Text>
-    <Text style={{fontSize:19,fontWeight:'800',color:'#fff',marginTop:2,letterSpacing:-.4}}>Choose a level</Text>
-   </View>
-   <LinearGradient colors={['#f59e0b','#a855f7']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:8,paddingHorizontal:9,paddingVertical:4}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:.9,color:'#fff'}}>5 LEVELS</Text></LinearGradient>
-  </View>
-  <View style={{gap:8}}>
-   {LEVEL_TRACKS.map(t=><Pressable key={t.id} accessibilityRole="button" accessibilityLabel={t.title} accessibilityHint={t.line} disabled={disabled} onPress={()=>onOpen('level:'+t.id)} style={({pressed})=>({borderRadius:16,overflow:'hidden',opacity:disabled?.5:pressed?.9:1,transform:[{scale:pressed?.99:1}]})}>
-    <LinearGradient colors={t.colors} start={{x:0,y:0}} end={{x:1,y:0}} style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,paddingVertical:10}}>
-     <LevelBadge n={t.n}/>
-     <View style={{flex:1}}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Text style={{fontSize:15,fontWeight:'800',color:'#fff'}}>{t.title}</Text><Bars n={t.n}/></View>
-      <View style={{flexDirection:'row',alignItems:'center',gap:4,marginTop:4}}>{t.subjects.map(k=><View key={k} style={{width:17,height:17,borderRadius:5,backgroundColor:'#ffffff2e',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:9,fontWeight:'900',color:'#fff'}}>{SHORT[k]}</Text></View>)}{t.classes&&<Text style={{fontSize:10,color:'#ffffffd9',marginLeft:3}}>I PUC · II PUC</Text>}</View>
+ const[open,setOpen]=useState(false);
+ function pick(id){setOpen(false);if(id==='patterns')onPatterns();else onOpen(id);}
+ return <View style={{backgroundColor:'#fff',borderRadius:24,borderWidth:1,borderColor:colors.line,padding:12}}>
+  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10}}>
+   {LEVEL_TRACKS.map(t=><Pressable key={t.id} accessibilityRole="button" accessibilityLabel={NAME[t.id]} accessibilityHint={t.line} disabled={disabled} onPress={()=>onOpen('level:'+t.id)} style={({pressed})=>({width:'48.3%',borderRadius:20,overflow:'hidden',opacity:disabled?.5:pressed?.88:1,transform:[{scale:pressed?.98:1}]})}>
+    <LinearGradient colors={t.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{height:96,padding:13,justifyContent:'space-between'}}>
+     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+      <View style={{backgroundColor:'#ffffff2e',borderRadius:8,paddingHorizontal:7,paddingVertical:2}}><Text style={{fontSize:10,fontWeight:'900',color:'#fff'}}>L{t.n}</Text></View>
+      <Text style={{fontSize:18,fontWeight:'800',color:'#fff'}}>›</Text>
      </View>
-     <Text style={{fontSize:20,fontWeight:'800',color:'#fff',marginLeft:6}}>›</Text>
+     <View>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{fontSize:18,fontWeight:'900',color:'#fff',letterSpacing:-.3}}>{NAME[t.id]}</Text>
+      <Text numberOfLines={1} style={{fontSize:10,color:'#ffffffd9',marginTop:2}}>{t.subjects.map(k=>SHORT[k]).join(' · ')}{t.classes?'  ·  I & II PUC':''}</Text>
+     </View>
     </LinearGradient>
    </Pressable>)}
-   <LinearGradient colors={['#7a4b05','#b8860b','#d4a017']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:16,padding:12}}>
-    <View style={{flexDirection:'row',alignItems:'center'}}>
-     <LevelBadge n={5}/>
-     <View style={{flex:1}}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Text style={{fontSize:15,fontWeight:'800',color:'#fff'}}>OJAS Originals</Text><Bars n={5}/></View>
-      <View style={{flexDirection:'row',alignItems:'center',gap:4,marginTop:4}}>{['physics','chemistry','mathematics','biology'].map(k=><View key={k} style={{width:17,height:17,borderRadius:5,backgroundColor:'#ffffff2e',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:9,fontWeight:'900',color:'#fff'}}>{SHORT[k]}</Text></View>)}<Text style={{fontSize:10,color:'#fff3d6',marginLeft:3}}>Full question bank</Text></View>
-     </View>
-    </View>
-    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:7,marginTop:10}}>{BANK.map(b=><Pressable key={b.id} accessibilityRole="button" accessibilityLabel={b.title} accessibilityHint={b.line} disabled={disabled} onPress={()=>b.id==='patterns'?onPatterns():onOpen(b.id)} style={({pressed})=>({width:'49%',borderRadius:12,paddingHorizontal:11,paddingVertical:9,backgroundColor:pressed?'#ffffff40':'#ffffff26',opacity:disabled?.5:1,flexDirection:'row',alignItems:'center'})}>
-     <View style={{flex:1}}><Text numberOfLines={1} style={{fontSize:13,fontWeight:'800',color:'#fff'}}>{b.title}</Text><Text numberOfLines={1} style={{fontSize:10,color:'#fff3d6',marginTop:1}}>{b.id==='patterns'&&patternCount?patternCount+' saved':b.line}</Text></View>
-     <Text style={{fontSize:15,fontWeight:'800',color:'#fff'}}>›</Text>
-    </Pressable>)}</View>
-   </LinearGradient>
   </View>
- </LinearGradient>;
+  <Pressable accessibilityRole="button" accessibilityLabel="OJAS Originals High Level" accessibilityHint="All existing questions: NEET, JEE, Board and custom papers" disabled={disabled} onPress={()=>setOpen(true)} style={({pressed})=>({marginTop:10,borderRadius:20,overflow:'hidden',opacity:disabled?.5:pressed?.9:1,transform:[{scale:pressed?.99:1}]})}>
+   <LinearGradient colors={['#1b1440','#3b2a86','#7a4b05']} start={{x:0,y:0}} end={{x:1,y:1}} style={{paddingVertical:22,paddingHorizontal:16,alignItems:'center'}}>
+    <Text style={{fontSize:22,fontWeight:'900',color:'#fff',letterSpacing:-.4}}>OJAS Originals</Text>
+    <LinearGradient colors={['#f59e0b','#a855f7']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:9,paddingHorizontal:12,paddingVertical:4,marginTop:6}}><Text style={{fontSize:12,fontWeight:'900',letterSpacing:1,color:'#fff'}}>HIGH LEVEL</Text></LinearGradient>
+    <Text style={{fontSize:11,color:'#ffffffc7',marginTop:8}}>NEET · JEE Main · Board & custom  ›</Text>
+   </LinearGradient>
+  </Pressable>
+  <Modal visible={open} transparent animationType="slide" onRequestClose={()=>setOpen(false)}>
+   <View style={{flex:1,backgroundColor:'#13243c66',justifyContent:'flex-end'}}>
+    <Pressable style={{flex:1}} accessibilityLabel="Close" onPress={()=>setOpen(false)}/>
+    <View style={{backgroundColor:'#fff',borderTopLeftRadius:26,borderTopRightRadius:26,padding:18,paddingBottom:28}}>
+     <View style={{height:4,width:38,borderRadius:2,backgroundColor:'#dce2eb',alignSelf:'center',marginBottom:14}}/>
+     <Text style={{fontSize:20,fontWeight:'900',color:colors.ink}}>OJAS Originals · High Level</Text>
+     <Text style={{fontSize:12,color:colors.muted,marginTop:2,marginBottom:10}}>Choose the paper you want to make.</Text>
+     {BANK.map(b=><Pressable key={b.id} accessibilityRole="button" accessibilityLabel={b.title} accessibilityHint={b.line} onPress={()=>pick(b.id)} style={({pressed})=>({flexDirection:'row',alignItems:'center',padding:12,borderRadius:16,marginTop:8,borderWidth:1,borderColor:colors.line,backgroundColor:pressed?b.soft:'#fff'})}>
+      <View style={{width:48,height:40,borderRadius:12,backgroundColor:b.soft,alignItems:'center',justifyContent:'center',marginRight:12}}><Text style={{fontSize:b.code.length>3?10:13,fontWeight:'900',color:b.color}}>{b.code}</Text></View>
+      <View style={{flex:1}}><Text style={{fontSize:15,fontWeight:'800',color:colors.ink}}>{b.title}</Text><Text numberOfLines={1} style={{fontSize:11,color:colors.muted,marginTop:1}}>{b.id==='patterns'&&patternCount?patternCount+' saved':b.line}</Text></View>
+      <Text style={{fontSize:18,color:b.color}}>›</Text>
+     </Pressable>)}
+    </View>
+   </View>
+  </Modal>
+ </View>;
 }
 
 export const LevelBank=OjasOriginals;

@@ -100,7 +100,7 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
  const subjectReady=!track||ready(subject);
  return <View>
   {track&&<LinearGradient colors={track.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,padding:16,marginBottom:12}}>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{fontSize:10,fontWeight:'800',letterSpacing:1.2,color:'#ffffffcc'}}>HIGH LEVEL · {track.tag}</Text><View style={{flexDirection:'row',gap:3}}>{[1,2,3,4].map(i=><View key={i} style={{width:7,height:7+i*3,borderRadius:2,backgroundColor:i<=track.n?'#fff':'#ffffff44',alignSelf:'flex-end'}}/>)}</View></View>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{fontSize:10,fontWeight:'800',letterSpacing:1.2,color:'#ffffffcc'}}>{track.tag} · NEW QUESTIONS</Text><View style={{flexDirection:'row',gap:3}}>{[1,2,3,4].map(i=><View key={i} style={{width:7,height:7+i*3,borderRadius:2,backgroundColor:i<=track.n?'#fff':'#ffffff44',alignSelf:'flex-end'}}/>)}</View></View>
    <Text style={{fontSize:22,fontWeight:'800',color:'#fff',marginTop:6,letterSpacing:-.4}}>{track.title}</Text>
    <Text style={{fontSize:12,lineHeight:18,color:'#ffffffe6',marginTop:4}}>{track.line} Latest NCERT based. The level sets the standard, so there is no separate difficulty.</Text>
   </LinearGradient>}
