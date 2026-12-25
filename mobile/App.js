@@ -98,7 +98,7 @@ function Workspace({name,accountId,onLogout,onDashboard,initialMode}){
   const p=BS.plan({target,count,...mixState,stats:scopeStats});if(!add&&!p.ok)throw Error(p.problems.join('\n'));
   const single={question_type:p.payload.question_type||'',difficulty:p.payload.difficulty==='mixed'?'':(p.payload.difficulty||'')};
   const query=add&&batchScope?batchScope:{...baseScope(),...single};
-  const current=++version.current;const r=await api('sample',{data:{...(add?query:{...baseScope(),...p.payload}),count,exclude:mixed?[]:[...new Set([...selected.map(x=>x.id),...(add?candidates.map(x=>x.id):[])])],avoid_recent:fresh}});
+  const current=++version.current;const r=await api('sample',{data:{...(add?query:{...baseScope(),...p.payload}),count:add?count:(p.count||count),exclude:mixed?[]:[...new Set([...selected.map(x=>x.id),...(add?candidates.map(x=>x.id):[])])],avoid_recent:fresh}});
   if(current!==version.current)return;if(mixed){const quota=p.mixed;if(!md.matches(r.questions,quota))throw Error('Server returned a different difficulty mix.');setSelected(r.questions);setMixedSelection(quota);setPlan(null);}else if(!add&&selected.length===0)setMixedSelection(null);setCandidates(old=>add?unique([...old,...r.questions]):r.questions);setBatchScope(query);setPage(0);setMessage('Random questions loaded. Review them before adding to your paper.'+freshNote(r));setTab('review');setTimeout(()=>screenScroll.current?.scrollTo({y:0,animated:false}),30);
  });}
  function freshNote(r){return r?.fresh==='partial'?' '+r.fresh_note:r?.fresh==='all'?' All are fresh: none were in your recent papers.':'';}

@@ -55,7 +55,7 @@ export function CountInput({value,onChange,available,max=300}){
 function Tile({title,n,on,color,soft,onPress,wide,disabled,note}){
  return <Pressable accessibilityRole="checkbox" accessibilityState={{checked:on,disabled}} accessibilityLabel={title+', '+fmt(n)+' available'} disabled={disabled} onPress={onPress} style={({pressed})=>({width:wide?'100%':'48.5%',minHeight:58,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1.5,borderColor:on?color:colors.line,backgroundColor:on?soft:pressed?'#f6f8fb':'#fff',opacity:disabled?.4:1,flexDirection:'row',alignItems:'center'})}>
   <View style={{width:20,height:20,borderRadius:6,borderWidth:1.5,borderColor:on?color:'#c3ccd8',backgroundColor:on?color:'#fff',alignItems:'center',justifyContent:'center',marginRight:9}}>{on&&<Text style={{color:'#fff',fontSize:12,fontWeight:'900'}}>✓</Text>}</View>
-  <View style={{flex:1}}><Text numberOfLines={2} style={{fontSize:13,lineHeight:17,fontWeight:on?'700':'600',color:on?color:colors.ink}}>{title}</Text><Text style={{fontSize:11,color:colors.muted,marginTop:1}}>{note||fmt(n)+' available'}</Text></View>
+  <View style={{flex:1}}><Text numberOfLines={/ /.test(title)?2:1} adjustsFontSizeToFit minimumFontScale={0.75} style={{fontSize:13,lineHeight:17,fontWeight:on?'700':'600',color:on?color:colors.ink}}>{title}</Text><Text style={{fontSize:11,color:colors.muted,marginTop:1}}>{note||fmt(n)+' available'}</Text></View>
  </Pressable>;
 }
 

@@ -79,17 +79,22 @@ function plan({target,count,formats=[],fc={},levels=[],lc={},stats}){
  const pool=FORMATS.filter(f=>!formats.length||formats.includes(f)).reduce((a,f)=>a+LEVELS.filter(l=>!keepLv||keepLv.includes(l)).reduce((b,l)=>b+(s.grid[f]?.[l]||0),0),0);
  if(!problems.length&&pool<n)problems.push('Only '+pool+' questions match. Add chapters or allow more formats.');
  if(!problems.length&&formats.length>1&&levels.length>1&&!jointOK(F,L,s.grid))problems.push('This format and difficulty mix is not available together. Use Auto split.');
- // Scale to the candidate count when reviewing more questions than the paper needs.
- const scale=o=>c===n?o:share(c,Object.keys(o),o,null);
+ // Reviewing loads extra candidates, but never more than each format and
+ // difficulty actually has: the extras shrink to what the bank can supply.
+ const fCap=Object.fromEntries(formats.map(f=>[f,LEVELS.filter(l=>!keepLv||keepLv.includes(l)).reduce((a,l)=>a+(s.grid[f]?.[l]||0),0)]));
+ const lCap=Object.fromEntries(levels.map(l=>[l,FORMATS.filter(f=>!formats.length||formats.includes(f)).reduce((a,f)=>a+(s.grid[f]?.[l]||0),0)]));
+ let room=pool;if(formats.length>1)room=Math.min(room,sum(fCap));if(levels.length>1)room=Math.min(room,sum(lCap));
+ const used=c>n?Math.max(n,Math.min(c,room)):c;
+ const scale=(o,caps)=>used===n?o:share(used,Object.keys(o),o,caps);
  const payload={};
  if(formats.length===1)payload.question_type=formats[0];
- else if(formats.length>1)payload.quotas={...Object.fromEntries(FORMATS.map(f=>[f,0])),...scale(F)};
+ else if(formats.length>1)payload.quotas={...Object.fromEntries(FORMATS.map(f=>[f,0])),...scale(F,fCap)};
  if(levels.length===1)payload.difficulty=levels[0];
- else if(levels.length>1){const d=scale(L);payload.difficulty='mixed';payload.difficulty_counts={easy:d.easy||0,moderate:d.moderate||0,hard:d.hard||0};}
+ else if(levels.length>1){const d=scale(L,lCap);payload.difficulty='mixed';payload.difficulty_counts={easy:d.easy||0,moderate:d.moderate||0,hard:d.hard||0};}
  else payload.difficulty='';
- if(payload.quotas&&sum(payload.quotas)!==c)problems.push('Format counts must add up to the candidates.');
+ if(payload.quotas&&sum(payload.quotas)!==used)problems.push('Format counts must add up to the candidates.');
  const fBad=problems.some(x=>/^Format|Numericals|MCQs|reason|Statement|Match|Diagrams/.test(x)),lBad=problems.some(x=>/^Difficulty|^Easy|^Moderate|^Hard/.test(x));
- return{ok:!problems.length,problems,payload,mixed:payload.difficulty==='mixed'?payload.difficulty_counts:null,formatsOK:!fBad,levelsOK:!lBad};
+ return{ok:!problems.length,problems,payload,count:used,mixed:payload.difficulty==='mixed'?payload.difficulty_counts:null,formatsOK:!fBad,levelsOK:!lBad};
 }
 // Keep the teacher's ratios when the paper size changes.
 function rescale(n,keys,counts,caps){const w=Object.fromEntries(keys.map(k=>[k,Number(counts&&counts[k])||0]));return share(n,keys,sum(w)?w:caps,caps);}

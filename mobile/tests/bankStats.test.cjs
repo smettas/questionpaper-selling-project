@@ -42,3 +42,12 @@ test('plan builds the sample request the server understands',()=>{
  const sumBad=B.plan({target:20,formats:['mcq','numerical'],fc:{mcq:5,numerical:5},stats});assert.equal(sumBad.ok,false);
  const scaled=B.plan({target:10,count:20,formats:['mcq','numerical'],fc:{mcq:6,numerical:4},stats});assert.equal(B.sum(scaled.payload.quotas),20);
 });
+
+test('review candidates never ask a format for more than it has',()=>{
+ const t={version:'y',topics:{'1':row({'numerical:moderate':26,'assertion-reason:moderate':4,'mcq:moderate':25})}};
+ const s=B.tally(t,[1]);
+ const p=B.plan({target:30,count:60,formats:['numerical','assertion-reason'],fc:{numerical:26,'assertion-reason':4},stats:s});
+ assert.equal(p.ok,true,p.problems.join());assert.equal(p.count,30);assert.equal(p.payload.quotas.numerical,26);assert.equal(p.payload.quotas['assertion-reason'],4);
+ const q=B.plan({target:30,count:60,formats:['numerical','mcq'],fc:{numerical:15,mcq:15},stats:s});
+ assert.equal(q.count,51);assert.ok(q.payload.quotas.numerical<=26&&q.payload.quotas.mcq<=25);assert.equal(q.payload.quotas.numerical+q.payload.quotas.mcq,51);
+});
