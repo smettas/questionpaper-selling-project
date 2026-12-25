@@ -7,7 +7,7 @@ from django.core import signing
 from django.db import transaction,IntegrityError,DatabaseError
 import logging
 logger=logging.getLogger(__name__)
-from django.db.models import Sum
+from django.db.models import Sum,Count
 from django.http import JsonResponse
 from django.shortcuts import render,redirect
 from django.views.decorators.cache import never_cache
@@ -101,7 +101,7 @@ def api(request,action):
         if action in ('login','register'):return account(request,data,action=='register')
         try:request.user=user_for(request)
         except ValueError as exc:return fail(exc,401)
-        methods={'dashboard':'GET','patterns':'GET','pattern-save':'POST','pattern-delete':'POST','generate':'POST','draft':'GET','replace':'POST','preview':'POST','practice-start':'POST','practice-view':'GET','practice-submit':'POST','paper-files':'GET','recharge':'POST','catalog':'GET','usage-report':'GET','availability':'POST','preview-batch':'POST','papers':'GET'}
+        methods={'dashboard':'GET','patterns':'GET','pattern-save':'POST','pattern-delete':'POST','generate':'POST','draft':'GET','replace':'POST','preview':'POST','practice-start':'POST','practice-view':'GET','practice-submit':'POST','paper-files':'GET','recharge':'POST','profile-save':'POST','catalog':'GET','usage-report':'GET','availability':'POST','preview-batch':'POST','papers':'GET'}
         if action not in methods:return fail('Unknown action.',404)
         if methods[action]!=request.method:return fail('Method not allowed.',405)
         user=request.user
@@ -124,7 +124,11 @@ def api(request,action):
             profile=Profile.objects.filter(user=user).select_related('institution').first()
             if profile and profile.institution:
                 w=allowed_wallet(user,profile.institution_id);wallets.append({'id':str(profile.institution_id),'label':profile.institution.name,'balance':balance(w)})
-            return JsonResponse({'name':user.get_full_name() or user.username,'wallets':wallets,'price':p.credits_per_question,'paise_per_credit':p.paise_per_credit,'practice_per_correct':0,'practice_correct_per_credit':p.practice_correct_per_credit,'practice_progress':Profile.objects.get_or_create(user=user)[0].practice_progress,'welcome_credits':p.welcome_credits,'practice_daily_cap':p.practice_daily_cap,'valid_days':p.credit_valid_days,'low_balance':p.low_balance,'staff_free':bool(user.is_staff and p.staff_free),'papers':list(Paper.objects.filter(owner=user).order_by('-pk').values('id','title','count','charged','created_at')[:30]),'ledger':list(Ledger.objects.filter(wallet=personal).order_by('-pk').values('amount','reason','created_at')[:40]),'recharges':list(Recharge.objects.filter(user=user).order_by('-pk').values('id','rupees','credits','status','created_at')[:20]),'practice':list(Practice.objects.filter(owner=user,submitted=True).order_by('-submitted_at').values('id','score','reward','submitted_at')[:20])})
+            own=Profile.objects.get_or_create(user=user)[0];made=Paper.objects.filter(owner=user).aggregate(n=Count('pk'),q=Sum('count'))
+            month_start=timezone.localtime().replace(day=1,hour=0,minute=0,second=0,microsecond=0)
+            account_info={'username':user.get_username(),'email':user.email or '','academy':own.academy or '','institution':profile.institution.name if profile and profile.institution else '','joined':user.date_joined.isoformat() if user.date_joined else None}
+            totals={'papers':made['n'] or 0,'questions':made['q'] or 0,'this_month':Paper.objects.filter(owner=user,created_at__gte=month_start).count()}
+            return JsonResponse({'account':account_info,'totals':totals,'name':user.get_full_name() or user.username,'wallets':wallets,'price':p.credits_per_question,'paise_per_credit':p.paise_per_credit,'practice_per_correct':0,'practice_correct_per_credit':p.practice_correct_per_credit,'practice_progress':Profile.objects.get_or_create(user=user)[0].practice_progress,'welcome_credits':p.welcome_credits,'practice_daily_cap':p.practice_daily_cap,'valid_days':p.credit_valid_days,'low_balance':p.low_balance,'staff_free':bool(user.is_staff and p.staff_free),'papers':list(Paper.objects.filter(owner=user).order_by('-pk').values('id','title','count','charged','created_at')[:30]),'ledger':list(Ledger.objects.filter(wallet=personal).order_by('-pk').values('amount','reason','created_at')[:40]),'recharges':list(Recharge.objects.filter(user=user).order_by('-pk').values('id','rupees','credits','status','created_at')[:20]),'practice':list(Practice.objects.filter(owner=user,submitted=True).order_by('-submitted_at').values('id','score','reward','submitted_at')[:20])})
         if action=='patterns':return JsonResponse({'patterns':list(Pattern.objects.filter(owner=user).order_by('-updated_at').values('id','name','spec'))})
         if action=='pattern-save':
             spec=validate(data.get('spec'),require_scope=False);name=str(data.get('name','')).strip()
@@ -231,6 +235,11 @@ def api(request,action):
             obj=Paper.objects.filter(pk=request.GET.get('id'),owner=user).first()
             from .exporting import load_files
             return JsonResponse({'files':load_files(obj),'charged':0}) if obj else fail('Paper not found.',404)
+        if action=='profile-save':
+            academy=str(data.get('academy','')).strip()
+            if len(academy)>150:raise ValueError('Academy name must be at most 150 characters.')
+            own=Profile.objects.get_or_create(user=user)[0];own.academy=academy;own.save(update_fields=['academy'])
+            return JsonResponse({'academy':own.academy})
         if action=='recharge':
             limited(request,'recharge:'+str(user.pk),10)
             wallet=allowed_wallet(user,data.get('wallet','personal'));rupees=integer(data.get('rupees'),1,100000,'Recharge rupees');ref=str(data.get('reference','')).strip()

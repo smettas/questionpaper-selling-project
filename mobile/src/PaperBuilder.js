@@ -30,11 +30,32 @@ function Stepper({value,onChange,max,color=colors.purple,label}){
  return <View style={{flexDirection:'row',alignItems:'center',gap:6}}>{btn('−',-1,n<=0)}<TextInput accessibilityLabel={label+' count'} keyboardType="number-pad" value={String(n)} onChangeText={t=>set(Number(t.replace(/\D/g,''))||0)} selectTextOnFocus style={{width:46,height:36,borderRadius:10,borderWidth:1,borderColor:colors.line,textAlign:'center',fontSize:15,fontWeight:'800',color:n?color:'#a8b2c1',padding:0}}/>{btn('+',1,max!=null&&n>=max)}</View>;
 }
 
+// Paper size: the teacher types the number. − / + for small changes.
+export function CountInput({value,onChange,available,max=300}){
+ const[text,setText]=useState(String(value??''));
+ React.useEffect(()=>{if(String(Number(text)||'')!==String(Number(value)||''))setText(String(value??''));},[value]);
+ const n=Number(text)||0;const over=available!=null&&n>available;
+ function put(t){const clean=t.replace(/\D/g,'').slice(0,3);const v=clean===''?'':String(Math.min(max,Number(clean)));setText(v);onChange(v);}
+ const step=d=>put(String(Math.max(1,Math.min(max,n+d))));
+ const btn=(t,d,off)=><Pressable accessibilityRole="button" accessibilityLabel={d>0?'One more question':'One fewer question'} disabled={off} onPress={()=>step(d)} style={({pressed})=>({width:58,height:64,borderRadius:16,backgroundColor:pressed?'#e4e8f1':'#f2f4f8',alignItems:'center',justifyContent:'center',opacity:off?.35:1})}><Text style={{fontSize:26,fontWeight:'600',color:colors.ink}}>{t}</Text></Pressable>;
+ return <View>
+  <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
+   {btn('−',-1,n<=1)}
+   <View style={{flex:1,height:64,borderRadius:16,borderWidth:1.5,borderColor:over?colors.danger:n?colors.purple:colors.line,backgroundColor:n?colors.soft:'#fff',flexDirection:'row',alignItems:'center',justifyContent:'center'}}>
+    <TextInput accessibilityLabel="Number of questions" keyboardType="number-pad" value={text} onChangeText={put} placeholder="0" placeholderTextColor="#b6bfcd" selectTextOnFocus maxLength={3} returnKeyType="done" style={{minWidth:70,fontSize:32,fontWeight:'800',color:over?colors.danger:colors.purple,textAlign:'center',padding:0}}/>
+    <Text style={{fontSize:13,fontWeight:'600',color:colors.muted,marginLeft:2}}>questions</Text>
+   </View>
+   {btn('+',1,n>=max)}
+  </View>
+  <Text style={{fontSize:12,marginTop:8,color:over?colors.danger:colors.muted,textAlign:'center'}}>{!n?'Type the number of questions you need.':over?'Your chapters have '+fmt(available)+' questions. Lower the number or add chapters.':n+' questions · '+n*4+' marks'+(available!=null?' · '+fmt(available)+' in your chapters':'')}</Text>
+ </View>;
+}
+
 // Pickable tile. on: selected; n: available.
 function Tile({title,n,on,color,soft,onPress,wide,disabled,note}){
  return <Pressable accessibilityRole="checkbox" accessibilityState={{checked:on,disabled}} accessibilityLabel={title+', '+fmt(n)+' available'} disabled={disabled} onPress={onPress} style={({pressed})=>({width:wide?'100%':'48.5%',minHeight:58,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1.5,borderColor:on?color:colors.line,backgroundColor:on?soft:pressed?'#f6f8fb':'#fff',opacity:disabled?.4:1,flexDirection:'row',alignItems:'center'})}>
   <View style={{width:20,height:20,borderRadius:6,borderWidth:1.5,borderColor:on?color:'#c3ccd8',backgroundColor:on?color:'#fff',alignItems:'center',justifyContent:'center',marginRight:9}}>{on&&<Text style={{color:'#fff',fontSize:12,fontWeight:'900'}}>✓</Text>}</View>
-  <View style={{flex:1}}><Text numberOfLines={1} style={{fontSize:13,fontWeight:on?'700':'600',color:on?color:colors.ink}}>{title}</Text><Text style={{fontSize:11,color:colors.muted,marginTop:1}}>{note||fmt(n)+' available'}</Text></View>
+  <View style={{flex:1}}><Text numberOfLines={2} style={{fontSize:13,lineHeight:17,fontWeight:on?'700':'600',color:on?color:colors.ink}}>{title}</Text><Text style={{fontSize:11,color:colors.muted,marginTop:1}}>{note||fmt(n)+' available'}</Text></View>
  </Pressable>;
 }
 
@@ -74,8 +95,7 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
  const fCaps=byLevel?byLevel.formats:{};const lCaps=byFormat?byFormat.levels:{};
  function toggleFormat(k){const next=formats.includes(k)?formats.filter(x=>x!==k):[...formats,k];onChange({formats:next,fc:next.length>1?B.share(n,next,fCaps,fCaps):{}});}
  function toggleLevel(k){const next=levels.includes(k)?levels.filter(x=>x!==k):[...levels,k];const w=next.length>1?Object.fromEntries(next.map(l=>[l,{easy:30,moderate:50,hard:20}[l]])):{};onChange({levels:next,lc:next.length>1?B.share(n,next,w,lCaps):{}});}
- const sizeChoices=[...PX.PRESETS];
- const doneSyllabus=has,doneSize=n>0&&n<=300;
+  const doneSyllabus=has,doneSize=n>0&&n<=300;
  const ready=k=>subjectTotal(k)>0;
  const subjectReady=!track||ready(subject);
  return <View>
@@ -99,9 +119,8 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
    {!!statsError&&<Pressable onPress={onRetryStats} style={{marginTop:10}}><Text style={{fontSize:12,color:colors.danger}}>Counts could not load. Tap to retry.</Text></Pressable>}
   </Step>
 
-  <Step n="3" title="Paper size" summary={n?n+' questions':''} done={doneSize}>
-   <HScroll horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingRight:4}}>{sizeChoices.map(p=>{const on=preset===p.id;return <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{checked:on}} accessibilityLabel={p.title+', '+p.count+' questions'} onPress={()=>onPreset(p)} style={({pressed})=>({width:112,borderRadius:14,padding:11,borderWidth:1.5,borderColor:on?colors.purple:colors.line,backgroundColor:on?colors.soft:pressed?'#f6f8fb':'#fff'})}><Text style={{fontSize:20,fontWeight:'800',color:on?colors.purple:colors.ink}}>{p.count}<Text style={{fontSize:11,fontWeight:'600'}}> Q</Text></Text><Text numberOfLines={1} style={{fontSize:12,fontWeight:'700',color:colors.ink,marginTop:2}}>{p.title}</Text><Text numberOfLines={1} style={{fontSize:10,color:colors.muted}}>{p.minutes} min</Text></Pressable>;})}</HScroll>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:12}}><Text style={{fontSize:13,color:colors.ink,fontWeight:'600'}}>Or set your own</Text><Stepper label="Questions" value={n} max={300} onChange={v=>onTarget(String(v))}/></View>
+  <Step n="3" title="How many questions?" summary={n?n+' Q · '+n*4+' marks':''} done={doneSize}>
+   <CountInput value={target} onChange={onTarget} available={has?all?.total:undefined}/>
   </Step>
 
   <Step n="4" title="Question formats" summary={formats.length?formats.length+' chosen':'Any format'} done={has&&(!formats.length||plan.formatsOK)}>
