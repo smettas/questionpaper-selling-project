@@ -99,14 +99,18 @@ def _parts(values, formats=None, levels=None):
     return total, types, difficulty
 
 
-def catalog():
-    """(chapters, topics) with the same fields the catalog always had."""
+def catalog(track=""):
+    """(chapters, topics) with the same fields the catalog always had, for one track."""
     from .models import Chapter
     from .chapter_order import order_chapters
     state = data()
     per_chapter = {}
     topics = []
+    rows = list(Chapter.objects.filter(track=track).values("id", "subject", "level", "name"))
+    wanted = {c["id"] for c in rows}
     for pk, chapter, name in state["subtopics"]:
+        if chapter not in wanted:
+            continue
         values = state["topics"].get(pk)
         if not values:
             continue
@@ -122,8 +126,7 @@ def catalog():
         for key, n in difficulty.items():
             item["difficulty"][key] = item["difficulty"].get(key, 0) + n
     empty = {"available": 0, "types": {}, "difficulty": {}}
-    chapters = [{**c, **per_chapter.get(c["id"], empty)}
-                for c in Chapter.objects.values("id", "subject", "level", "name")]
+    chapters = [{**c, **per_chapter.get(c["id"], empty)} for c in rows]
     # Copies, so callers that annotate rows never touch the cached table.
     return order_chapters(chapters), topics
 

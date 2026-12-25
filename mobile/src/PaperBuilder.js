@@ -4,6 +4,7 @@
 // screen is worked out on the phone from the cached count table.
 import React,{useState} from 'react';
 import {View,Text,Pressable,TextInput,ScrollView as HScroll} from 'react-native';
+import {LinearGradient} from 'expo-linear-gradient';
 import {colors,styles,SwitchRow,Button} from './ui';
 import {FORMAT,FORMATS as FMT_INFO,LEVELS as LEVEL_INFO,Bar} from './FormatViz';
 const B=require('./bankStats.cjs');
@@ -56,7 +57,7 @@ function SplitRows({keys,counts,caps,target,info,onChange,presets}){
  </View>;
 }
 
-export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,onSyllabus,scopeText,stats,statsError,onRetryStats,target,onTarget,preset,onPreset,value,onChange,fresh,onFresh,recent,plan}){
+export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,onSyllabus,scopeText,stats,statsError,onRetryStats,target,onTarget,preset,onPreset,value,onChange,fresh,onFresh,recent,plan,track,pucClass,onPucClass}){
  const {formats,fc,levels,lc}=value;
  const n=Number(target)||0;
  const has=scope.topics.length>0;
@@ -75,11 +76,20 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
  function toggleLevel(k){const next=levels.includes(k)?levels.filter(x=>x!==k):[...levels,k];const w=next.length>1?Object.fromEntries(next.map(l=>[l,{easy:30,moderate:50,hard:20}[l]])):{};onChange({levels:next,lc:next.length>1?B.share(n,next,w,lCaps):{}});}
  const sizeChoices=[...PX.PRESETS];
  const doneSyllabus=has,doneSize=n>0&&n<=300;
+ const ready=k=>subjectTotal(k)>0;
+ const subjectReady=!track||ready(subject);
  return <View>
+  {track&&<LinearGradient colors={track.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,padding:16,marginBottom:12}}>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{fontSize:10,fontWeight:'800',letterSpacing:1.2,color:'#ffffffcc'}}>HIGH LEVEL · {track.tag}</Text><View style={{flexDirection:'row',gap:3}}>{[1,2,3,4].map(i=><View key={i} style={{width:7,height:7+i*3,borderRadius:2,backgroundColor:i<=track.n?'#fff':'#ffffff44',alignSelf:'flex-end'}}/>)}</View></View>
+   <Text style={{fontSize:22,fontWeight:'800',color:'#fff',marginTop:6,letterSpacing:-.4}}>{track.title}</Text>
+   <Text style={{fontSize:12,lineHeight:18,color:'#ffffffe6',marginTop:4}}>{track.line} Latest NCERT based. The level sets the standard, so there is no separate difficulty.</Text>
+  </LinearGradient>}
   <Step n="1" title="Subject" done>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{subjects.map(k=>{const on=subject===k;return <Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:on}} onPress={()=>onSubject(k)} style={({pressed})=>({flexGrow:1,minWidth:'30%',paddingVertical:10,paddingHorizontal:12,borderRadius:14,borderWidth:1.5,borderColor:on?colors.purple:colors.line,backgroundColor:on?colors.soft:pressed?'#f6f8fb':'#fff'})}><Text style={{fontSize:14,fontWeight:'700',color:on?colors.purple:colors.ink}}>{labels[k]}</Text><Text style={{fontSize:10,color:colors.muted,marginTop:2}}>{fmt(subjectTotal(k))} questions</Text></Pressable>;})}</View>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{subjects.map(k=>{const on=subject===k;return <Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:on}} onPress={()=>onSubject(k)} style={({pressed})=>({flexGrow:1,minWidth:'30%',paddingVertical:10,paddingHorizontal:12,borderRadius:14,borderWidth:1.5,borderColor:on?colors.purple:colors.line,backgroundColor:on?colors.soft:pressed?'#f6f8fb':'#fff'})}><Text style={{fontSize:14,fontWeight:'700',color:on?colors.purple:colors.ink}}>{labels[k]}</Text><Text style={{fontSize:10,color:track&&!ready(k)?'#b07a2a':colors.muted,marginTop:2}}>{track&&!ready(k)?'Coming soon':fmt(subjectTotal(k))+' questions'}</Text></Pressable>;})}</View>
+   {track?.classes&&<View style={{flexDirection:'row',gap:8,marginTop:10}}>{[[11,'I PUC · Class 11'],[12,'II PUC · Class 12']].map(([c,l])=>{const on=pucClass===c;return <Pressable key={c} accessibilityRole="radio" accessibilityState={{checked:on}} accessibilityLabel={l} onPress={()=>onPucClass(c)} style={({pressed})=>({flex:1,height:42,borderRadius:12,borderWidth:1.5,borderColor:on?track.color:colors.line,backgroundColor:on?track.soft:pressed?'#f6f8fb':'#fff',alignItems:'center',justifyContent:'center'})}><Text style={{fontSize:13,fontWeight:'700',color:on?track.color:colors.ink}}>{l}</Text></Pressable>;})}</View>}
   </Step>
 
+  {!subjectReady?<Step n="2" title="Chapters & topics"><Text style={{fontSize:13,color:colors.ink,lineHeight:20}}>{labels[subject]} questions at {track.title} are being prepared.</Text><Text style={[styles.muted,{marginTop:4}]}>Chemistry is ready first. Other subjects follow chapter by chapter.</Text></Step>:<>
   <Step n="2" title="Chapters & topics" done={doneSyllabus}>
    <Pressable accessibilityRole="button" accessibilityLabel="Choose chapters and topics" onPress={onSyllabus} style={({pressed})=>({borderRadius:14,borderWidth:1.5,borderStyle:has?'solid':'dashed',borderColor:has?'#c9d3e3':'#a99be0',backgroundColor:pressed?'#f4f2fb':has?'#fff':'#faf9ff',padding:14,flexDirection:'row',alignItems:'center'})}>
     <View style={{flex:1}}><Text numberOfLines={2} style={{fontSize:14,fontWeight:'700',color:has?colors.ink:colors.purple}}>{has?scopeText:'+ Choose chapters'}</Text><Text style={{fontSize:12,color:colors.muted,marginTop:3}}>{has?scope.chapters.length+' chapters · '+topicIds.length+' topics · '+(all?fmt(all.total)+' questions':'counting…'):'Pick what you have taught. All topics are included; untick any you skip.'}</Text></View>
@@ -104,7 +114,7 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
    {formats.length>1&&<SplitRows keys={formats} counts={fc} caps={fCaps} target={n} info={fInfo} onChange={v=>onChange({fc:v})} presets={[{id:'avail',label:'Auto split',hint:'by bank',apply:()=>B.share(n,formats,fCaps,fCaps)},{id:'even',label:'Equal',apply:()=>B.share(n,formats,B.even(formats),fCaps)}]}/>}
   </Step>
 
-  <Step n="5" title="Difficulty" summary={levels.length?levels.map(l=>LEVEL[l].label).join(' · '):'Any level'} done={has&&(!levels.length||plan.levelsOK)}>
+  {!track&&<Step n="5" title="Difficulty" summary={levels.length?levels.map(l=>LEVEL[l].label).join(' · '):'Any level'} done={has&&(!levels.length||plan.levelsOK)}>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,rowGap:8,justifyContent:'space-between'}}>
     <Tile wide title="Any level" n={byFormat?.total} on={!levels.length} color={colors.ink} soft="#eef1f6" onPress={()=>onChange({levels:[],lc:{}})}/>
     {LEVEL_INFO.map(l=><View key={l.key} style={{width:'31.5%'}}><Tile wide title={l.label} n={lCaps[l.key]} note={fmt(lCaps[l.key])} on={levels.includes(l.key)} color={l.color} soft={SOFT[l.key]} disabled={!!byFormat&&!lCaps[l.key]&&!levels.includes(l.key)} onPress={()=>toggleLevel(l.key)}/></View>)}
@@ -112,17 +122,18 @@ export function PaperBuilder({catalog,subject,subjects,labels,onSubject,scope,on
    {levels.length>1&&<SplitRows keys={levels} counts={lc} caps={lCaps} target={n} info={lInfo} onChange={v=>onChange({lc:v})} presets={B.LEVEL_PRESETS.map(p=>({id:p.id,label:p.label,hint:p.hint,apply:()=>B.share(n,levels,Object.fromEntries(levels.map(l=>[l,p.w[l]])),lCaps)}))}/>}
   </Step>
 
-  <Step n="6" title="Options" done>
+  }
+  <Step n={track?'5':'6'} title="Options" done>
    <SwitchRow label="Fresh questions only" description={recent?'Skip the '+recent.toLocaleString()+' questions in your papers from the last 120 days.':'Skip questions you used in recent papers.'} value={fresh} onChange={onFresh}/>
-  </Step>
+  </Step></>}
  </View>;
 }
 
 // Fixed at the bottom: what the paper will be, and the two ways to make it.
-export function BuilderBar({target,value,plan,busy,ready,onCreate,onReview}){
+export function BuilderBar({target,value,plan,busy,ready,onCreate,onReview,track}){
  const n=Number(target)||0;const{formats,fc,levels,lc}=value;
  const fText=!formats.length?'Any format':formats.length===1?FORMAT[formats[0]].short:formats.map(f=>FORMAT[f].short+' '+(Number(fc[f])||0)).join(' · ');
- const lText=!levels.length?'Any level':levels.length===1?LEVEL[levels[0]].label:levels.map(l=>LEVEL[l].label[0]+' '+(Number(lc[l])||0)).join(' · ');
+ const lText=track?track.title+' standard':!levels.length?'Any level':levels.length===1?LEVEL[levels[0]].label:levels.map(l=>LEVEL[l].label[0]+' '+(Number(lc[l])||0)).join(' · ');
  const problem=ready?plan.problems[0]:'Choose chapters to start.';
  return <View style={{backgroundColor:'#fff',borderTopWidth:1,borderColor:colors.line,paddingHorizontal:16,paddingTop:10,paddingBottom:8}}>
   <View style={{flexDirection:'row',alignItems:'center',marginBottom:8}}>

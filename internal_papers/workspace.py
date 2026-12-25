@@ -27,8 +27,8 @@ def assignment_for(request, pk):
 @require_GET
 def workspace(request, pk):
     a = assignment_for(request, pk)
-    chapters = list(Chapter.objects.filter(subject=a.subject).values('id','name','level').annotate(total=Count('subtopic__question',filter=Q(subtopic__question__active=True))).order_by('level','name'))
-    topics = list(Subtopic.objects.filter(chapter__subject=a.subject).values('id','chapter_id','name').annotate(total=Count('question',filter=Q(question__active=True))).order_by('name'))
+    chapters = list(Chapter.objects.filter(subject=a.subject,track='').values('id','name','level').annotate(total=Count('subtopic__question',filter=Q(subtopic__question__active=True))).order_by('level','name'))
+    topics = list(Subtopic.objects.filter(chapter__subject=a.subject,chapter__track='').values('id','chapter_id','name').annotate(total=Count('question',filter=Q(question__active=True))).order_by('name'))
     d=SectionDraft.objects.filter(assignment=a).first()
     return render(request, 'internal_papers/workspace.html', {'a':a,'draft':d,'catalog':{'chapters':chapters,'topics':topics,'pattern':a.pattern,'start':a.start_number,'count':a.count,'selections':[{k:v for k,v in e.items() if k not in ('structured','artwork','hint')} for e in d.selections] if d else [],'revision':d.revision if d else 0,'status':d.status if d else 'draft'}})
 

@@ -1,0 +1,658 @@
+{
+ "subject": "chemistry",
+ "class": 11,
+ "track": "kcet",
+ "chapter": "Some Basic Concepts of Chemistry",
+ "questions": [
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of moles of oxygen atoms in 0.5 mol of Na<sub>2</sub>CO<sub>3</sub> is",
+   "options": [
+    "0.5",
+    "3.0",
+    "1.0",
+    "1.5"
+   ],
+   "answer": 4,
+   "hint": "Each formula unit has 3 O atoms: 3 × 0.5 = 1.5 mol."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of molecules in 4.4 g of CO<sub>2</sub> (N<sub>A</sub> = 6.022 × 10<sup>23</sup>) is",
+   "options": [
+    "6.022 × 10<sup>22</sup>",
+    "6.022 × 10<sup>23</sup>",
+    "1.2044 × 10<sup>23</sup>",
+    "3.011 × 10<sup>22</sup>"
+   ],
+   "answer": 1,
+   "hint": "n = 4.4 / 44 = 0.1 mol; 0.1 × 6.022 × 10<sup>23</sup> = 6.022 × 10<sup>22</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The mass of one water molecule is approximately",
+   "options": [
+    "3.01 × 10<sup>−22</sup> g",
+    "2.99 × 10<sup>−23</sup> g",
+    "1.66 × 10<sup>−24</sup> g",
+    "18 g"
+   ],
+   "answer": 2,
+   "hint": "18 g / 6.022 × 10<sup>23</sup> = 2.99 × 10<sup>−23</sup> g."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of atoms present in 16 g of oxygen gas (O<sub>2</sub>) is",
+   "options": [
+    "6.022 × 10<sup>23</sup>",
+    "3.011 × 10<sup>23</sup>",
+    "1.5055 × 10<sup>23</sup>",
+    "1.2044 × 10<sup>24</sup>"
+   ],
+   "answer": 1,
+   "hint": "16 g O<sub>2</sub> = 0.5 mol molecules = 1 mol of O atoms = 6.022 × 10<sup>23</sup> atoms."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "Which of the following contains the largest number of atoms?",
+   "options": [
+    "18 g of H<sub>2</sub>O",
+    "4 g of H<sub>2</sub>",
+    "16 g of O<sub>2</sub>",
+    "28 g of N<sub>2</sub>"
+   ],
+   "answer": 2,
+   "hint": "Moles of atoms: H<sub>2</sub> 4, O<sub>2</sub> 1, N<sub>2</sub> 2, H<sub>2</sub>O 3."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The volume occupied by 0.5 mol of a gas at STP (molar volume 22.4 L) is",
+   "options": [
+    "11.2 L",
+    "22.4 L",
+    "44.8 L",
+    "5.6 L"
+   ],
+   "answer": 1,
+   "hint": "V = 0.5 × 22.4 = 11.2 L."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of moles in 5.6 L of a gas at STP (molar volume 22.4 L) is",
+   "options": [
+    "0.5",
+    "4",
+    "0.25",
+    "2.5"
+   ],
+   "answer": 3,
+   "hint": "n = 5.6 / 22.4 = 0.25 mol."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The mass of 3.011 × 10<sup>23</sup> molecules of methane (CH<sub>4</sub>) is",
+   "options": [
+    "4 g",
+    "8 g",
+    "32 g",
+    "16 g"
+   ],
+   "answer": 2,
+   "hint": "3.011 × 10<sup>23</sup> molecules = 0.5 mol; 0.5 × 16 = 8 g."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of electrons in 1.6 g of methane (CH<sub>4</sub>) is",
+   "options": [
+    "6.022 × 10<sup>22</sup>",
+    "1.2044 × 10<sup>24</sup>",
+    "6.022 × 10<sup>23</sup>",
+    "3.011 × 10<sup>23</sup>"
+   ],
+   "answer": 3,
+   "hint": "1.6 g = 0.1 mol; each CH<sub>4</sub> has 6 + 4 = 10 electrons, so 1 mol of electrons."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "Boron has two isotopes, <sup>10</sup>B (19%) and <sup>11</sup>B (81%). Its average atomic mass is",
+   "options": [
+    "10.81 u",
+    "11.00 u",
+    "10.50 u",
+    "10.19 u"
+   ],
+   "answer": 1,
+   "hint": "0.19 × 10 + 0.81 × 11 = 1.90 + 8.91 = 10.81 u."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "The molar mass of CuSO<sub>4</sub>·5H<sub>2</sub>O (Cu = 63.5, S = 32, O = 16, H = 1) is",
+   "options": [
+    "231.5 g mol<sup>−1</sup>",
+    "159.5 g mol<sup>−1</sup>",
+    "249.5 g mol<sup>−1</sup>",
+    "177.5 g mol<sup>−1</sup>"
+   ],
+   "answer": 3,
+   "hint": "CuSO<sub>4</sub> = 159.5; 5H<sub>2</sub>O = 90; total 249.5 g mol<sup>−1</sup>."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "The percentage of water of crystallisation in CuSO<sub>4</sub>·5H<sub>2</sub>O (molar mass 249.5 g mol<sup>−1</sup>) is about",
+   "options": [
+    "36.1%",
+    "18.0%",
+    "50.0%",
+    "63.9%"
+   ],
+   "answer": 1,
+   "hint": "(90 / 249.5) × 100 = 36.1%."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "The mass per cent of nitrogen in urea, NH<sub>2</sub>CONH<sub>2</sub> (60 g mol<sup>−1</sup>), is",
+   "options": [
+    "60.00%",
+    "23.33%",
+    "46.67%",
+    "28.00%"
+   ],
+   "answer": 3,
+   "hint": "(28 / 60) × 100 = 46.67%."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "A compound contains 40% C, 6.67% H and 53.33% O by mass. Its empirical formula is",
+   "options": [
+    "CH<sub>2</sub>O<sub>2</sub>",
+    "C<sub>2</sub>H<sub>4</sub>O",
+    "CH<sub>2</sub>O",
+    "CHO"
+   ],
+   "answer": 3,
+   "hint": "Moles: C 3.33, H 6.67, O 3.33 → ratio 1 : 2 : 1."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "A hydrocarbon contains 80% carbon and 20% hydrogen by mass. Its empirical formula is",
+   "options": [
+    "CH<sub>3</sub>",
+    "CH<sub>4</sub>",
+    "C<sub>2</sub>H<sub>3</sub>",
+    "CH<sub>2</sub>"
+   ],
+   "answer": 1,
+   "hint": "Moles: C 80/12 = 6.67, H 20/1 = 20 → 1 : 3."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "A compound with empirical formula CH<sub>2</sub>O has molar mass 180 g mol<sup>−1</sup>. Its molecular formula is",
+   "options": [
+    "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>",
+    "C<sub>5</sub>H<sub>10</sub>O<sub>5</sub>",
+    "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>",
+    "C<sub>3</sub>H<sub>6</sub>O<sub>3</sub>"
+   ],
+   "answer": 1,
+   "hint": "Empirical formula mass = 30; n = 180 / 30 = 6."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The mass of oxygen needed to burn 16 g of methane completely (CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O) is",
+   "options": [
+    "128 g",
+    "32 g",
+    "64 g",
+    "16 g"
+   ],
+   "answer": 3,
+   "hint": "1 mol CH<sub>4</sub> needs 2 mol O<sub>2</sub> = 64 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "In N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, 28 g of N<sub>2</sub> is mixed with 10 g of H<sub>2</sub>. The limiting reagent and the mass of NH<sub>3</sub> formed are",
+   "options": [
+    "H<sub>2</sub>; 56.7 g",
+    "H<sub>2</sub>; 34 g",
+    "N<sub>2</sub>; 17 g",
+    "N<sub>2</sub>; 34 g"
+   ],
+   "answer": 4,
+   "hint": "1 mol N<sub>2</sub> needs only 3 mol (6 g) H<sub>2</sub>, so N<sub>2</sub> is limiting and gives 2 mol NH<sub>3</sub> = 34 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The volume of CO<sub>2</sub> at STP (22.4 L mol<sup>−1</sup>) from heating 10 g of CaCO<sub>3</sub> (100 g mol<sup>−1</sup>) is",
+   "options": [
+    "1.12 L",
+    "2.24 L",
+    "22.4 L",
+    "4.48 L"
+   ],
+   "answer": 2,
+   "hint": "CaCO<sub>3</sub> → CaO + CO<sub>2</sub>; 0.1 mol CaCO<sub>3</sub> gives 0.1 mol CO<sub>2</sub> = 2.24 L."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The mass of CaO obtained by heating 50 g of CaCO<sub>3</sub> completely (Ca = 40, C = 12, O = 16) is",
+   "options": [
+    "14 g",
+    "56 g",
+    "22 g",
+    "28 g"
+   ],
+   "answer": 4,
+   "hint": "0.5 mol CaCO<sub>3</sub> gives 0.5 mol CaO = 0.5 × 56 = 28 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "2 mol of H<sub>2</sub> and 2 mol of O<sub>2</sub> react to form water. The reagent left over is",
+   "options": [
+    "2 mol of O<sub>2</sub>",
+    "No reagent is left",
+    "1 mol of O<sub>2</sub>",
+    "1 mol of H<sub>2</sub>"
+   ],
+   "answer": 3,
+   "hint": "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O: 2 mol H<sub>2</sub> use 1 mol O<sub>2</sub>, leaving 1 mol O<sub>2</sub>."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>. The mass of zinc (65 g mol<sup>−1</sup>) needed to produce 0.2 g of H<sub>2</sub> is",
+   "options": [
+    "6.5 g",
+    "3.25 g",
+    "13 g",
+    "65 g"
+   ],
+   "answer": 1,
+   "hint": "0.2 g H<sub>2</sub> = 0.1 mol, so 0.1 mol Zn = 6.5 g."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The molality of a solution of 9.8 g of H<sub>2</sub>SO<sub>4</sub> (98 g mol<sup>−1</sup>) in 500 g of water is",
+   "options": [
+    "0.02 m",
+    "0.2 m",
+    "0.1 m",
+    "2 m"
+   ],
+   "answer": 2,
+   "hint": "0.1 mol / 0.5 kg = 0.2 mol kg<sup>−1</sup>."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The mole fraction of ethanol in a solution of 46 g ethanol (46 g mol<sup>−1</sup>) and 54 g water (18 g mol<sup>−1</sup>) is",
+   "options": [
+    "0.46",
+    "0.33",
+    "0.75",
+    "0.25"
+   ],
+   "answer": 4,
+   "hint": "Ethanol 1 mol, water 3 mol; x = 1 / 4 = 0.25."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The volume of 0.5 M NaOH that contains 2 g of NaOH (40 g mol<sup>−1</sup>) is",
+   "options": [
+    "25 mL",
+    "50 mL",
+    "200 mL",
+    "100 mL"
+   ],
+   "answer": 4,
+   "hint": "n = 0.05 mol; V = 0.05 / 0.5 = 0.1 L = 100 mL."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "250 mL of 0.2 M NaCl is diluted to 1 L. The molarity of the diluted solution is",
+   "options": [
+    "0.02 M",
+    "0.8 M",
+    "0.05 M",
+    "0.5 M"
+   ],
+   "answer": 3,
+   "hint": "M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>: 0.2 × 250 = M<sub>2</sub> × 1000, so M<sub>2</sub> = 0.05 M."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The molarity of pure water (density 1 g mL<sup>−1</sup>) is about",
+   "options": [
+    "1 M",
+    "55.5 M",
+    "5.55 M",
+    "18 M"
+   ],
+   "answer": 2,
+   "hint": "1000 g in 1 L = 1000 / 18 = 55.5 mol L<sup>−1</sup>."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The mass of glucose (180 g mol<sup>−1</sup>) needed to prepare 500 mL of 0.1 M solution is",
+   "options": [
+    "90 g",
+    "18 g",
+    "4.5 g",
+    "9 g"
+   ],
+   "answer": 4,
+   "hint": "n = 0.1 × 0.5 = 0.05 mol; 0.05 × 180 = 9 g."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "numerical",
+   "stem": "The sum 12.11 + 18.0 + 1.012, reported to the correct significant figures, is",
+   "options": [
+    "31.122",
+    "31.12",
+    "31.1",
+    "31"
+   ],
+   "answer": 3,
+   "hint": "In addition, keep the fewest decimal places (one, from 18.0): 31.122 → 31.1."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "The number of significant figures in 0.00480 is",
+   "options": [
+    "5",
+    "3",
+    "6",
+    "2"
+   ],
+   "answer": 2,
+   "hint": "Leading zeros do not count; 4, 8 and the trailing 0 after the decimal do."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "232.508 in standard scientific notation is",
+   "options": [
+    "0.232508 × 10<sup>3</sup>",
+    "2.32508 × 10<sup>2</sup>",
+    "2.32508 × 10<sup>3</sup>",
+    "23.2508 × 10<sup>1</sup>"
+   ],
+   "answer": 2,
+   "hint": "N must be between 1 and 10: move the decimal two places left, n = 2."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "The temperature at which the Celsius and Fahrenheit scales show the same reading is",
+   "options": [
+    "−40°",
+    "0°",
+    "40°",
+    "−32°"
+   ],
+   "answer": 1,
+   "hint": "Put °F = °C = t in °F = (9/5)°C + 32: t = 1.8t + 32, so t = −40."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "A body temperature of 98.6 °F corresponds to",
+   "options": [
+    "310 °C",
+    "37 °C",
+    "38.6 °C",
+    "36 °C"
+   ],
+   "answer": 2,
+   "hint": "°C = (98.6 − 32) × 5/9 = 37 °C."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "A liquid of density 1.2 g mL<sup>−1</sup> has a volume of 250 mL. Its mass is",
+   "options": [
+    "250 g",
+    "30 g",
+    "300 g",
+    "208 g"
+   ],
+   "answer": 3,
+   "hint": "Mass = density × volume = 1.2 × 250 = 300 g."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "numerical",
+   "stem": "Two oxides of carbon contain 42.9% and 27.3% carbon by mass. The masses of oxygen combining with a fixed mass of carbon are in the ratio",
+   "options": [
+    "3 : 2",
+    "1 : 1",
+    "2 : 1",
+    "1 : 2"
+   ],
+   "answer": 4,
+   "hint": "Per gram of C: 57.1/42.9 = 1.33 g O and 72.7/27.3 = 2.66 g O, a ratio of 1 : 2 (law of multiple proportions)."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "numerical",
+   "stem": "10 g of CaCO<sub>3</sub> on heating leaves 5.6 g of CaO. By the law of conservation of mass, the CO<sub>2</sub> evolved is",
+   "options": [
+    "15.6 g",
+    "5.6 g",
+    "2.2 g",
+    "4.4 g"
+   ],
+   "answer": 4,
+   "hint": "10 − 5.6 = 4.4 g."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "A pure compound prepared by different methods always has the same composition by mass. This is the law of",
+   "options": [
+    "gaseous volumes",
+    "multiple proportions",
+    "definite proportions",
+    "conservation of mass"
+   ],
+   "answer": 3,
+   "hint": "This is Proust's law of definite (constant) composition."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "numerical",
+   "stem": "At the same temperature and pressure, the volume of ammonia formed from 3 L of hydrogen and excess nitrogen is",
+   "options": [
+    "2 L",
+    "1 L",
+    "6 L",
+    "3 L"
+   ],
+   "answer": 1,
+   "hint": "N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>: 3 volumes H<sub>2</sub> give 2 volumes NH<sub>3</sub>."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "mcq",
+   "stem": "The isotope used as the reference standard for atomic masses is",
+   "options": [
+    "carbon-14",
+    "oxygen-16",
+    "hydrogen-1",
+    "carbon-12"
+   ],
+   "answer": 4,
+   "hint": "One carbon-12 atom is assigned exactly 12 u."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "Avogadro's number is the number of atoms present in exactly",
+   "options": [
+    "1 g of carbon-12",
+    "12 g of carbon-12",
+    "1 u of carbon-12",
+    "1 g of hydrogen"
+   ],
+   "answer": 2,
+   "hint": "A mole is defined by the number of atoms in exactly 12 g of carbon-12."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. One mole of electrons weighs about 0.55 mg.\nB. 1 mol of H<sub>2</sub>O contains 6.022 × 10<sup>23</sup> oxygen atoms.\nC. 1 mol of NaCl contains 6.022 × 10<sup>23</sup> molecules of NaCl.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and C only",
+    "A, B and C",
+    "A and B only",
+    "B and C only"
+   ],
+   "answer": 3,
+   "hint": "A: 9.11 × 10<sup>−31</sup> kg × 6.022 × 10<sup>23</sup> ≈ 0.55 mg. C is wrong: NaCl is ionic and has formula units, not molecules."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. Molarity changes with temperature.\nB. Mole fraction has no unit.\nC. Molality is moles of solute per litre of solvent.\nWhich of the statements given above are correct?",
+   "options": [
+    "A, B and C",
+    "A and B only",
+    "A and C only",
+    "B and C only"
+   ],
+   "answer": 2,
+   "hint": "C is wrong: molality is moles of solute per kilogram of solvent."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "matching",
+   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) Molarity | (1) mol kg<sup>−1</sup>\n(B) Molality | (2) mol L<sup>−1</sup>\n(C) Mole fraction | (3) g of solute per 100 g of solution\n(D) Mass per cent | (4) No unit",
+   "options": [
+    "A–4, B–1, C–2, D–3",
+    "A–2, B–1, C–3, D–4",
+    "A–2, B–1, C–4, D–3",
+    "A–1, B–2, C–4, D–3"
+   ],
+   "answer": 3,
+   "hint": "Molarity mol L<sup>−1</sup>; molality mol kg<sup>−1</sup>; mole fraction has no unit; mass per cent is g per 100 g of solution."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "matching",
+   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) Mass | (1) kelvin\n(B) Temperature | (2) mole\n(C) Amount of substance | (3) kilogram\n(D) Luminous intensity | (4) candela",
+   "options": [
+    "A–2, B–1, C–3, D–4",
+    "A–3, B–1, C–2, D–4",
+    "A–1, B–3, C–2, D–4",
+    "A–3, B–2, C–1, D–4"
+   ],
+   "answer": 2,
+   "hint": "SI base units: mass kg, temperature K, amount mol, luminous intensity cd."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): In a reaction, the reactant present in the smaller number of moles is always the limiting reagent.\nReason (R): The limiting reagent is consumed completely in the reaction.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 4,
+   "hint": "A is false: the limiting reagent depends on the mole ratio in the balanced equation, not just on the smaller amount. R is true."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The molarity of an aqueous solution decreases on heating.\nReason (R): The volume of a solution increases with rise in temperature.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true; the larger volume lowers moles per litre."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): 1 mol of O<sub>2</sub> and 1 mol of O<sub>3</sub> have the same mass.\nReason (R): 1 mol of O<sub>2</sub> and 1 mol of O<sub>3</sub> contain the same number of molecules.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 4,
+   "hint": "A is false (32 g vs 48 g); R is true."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The molecular mass of a molecule is the sum of the atomic masses of its atoms.\nReason (R): Atomic masses are expressed in grams.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 3,
+   "hint": "A is true; R is false because atomic masses are expressed in u."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The mass of AgCl precipitated when 0.1 mol of NaCl reacts with excess AgNO<sub>3</sub> (AgCl = 143.5 g mol<sup>−1</sup>) is",
+   "options": [
+    "7.18 g",
+    "28.7 g",
+    "143.5 g",
+    "14.35 g"
+   ],
+   "answer": 4,
+   "hint": "NaCl + AgNO<sub>3</sub> → AgCl + NaNO<sub>3</sub>: 0.1 mol AgCl = 14.35 g."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "mcq",
+   "stem": "Which pair of compounds has the same empirical formula?",
+   "options": [
+    "CO and CO<sub>2</sub>",
+    "C<sub>2</sub>H<sub>2</sub> and C<sub>6</sub>H<sub>6</sub>",
+    "CH<sub>4</sub> and C<sub>2</sub>H<sub>6</sub>",
+    "H<sub>2</sub>O and H<sub>2</sub>O<sub>2</sub>"
+   ],
+   "answer": 2,
+   "hint": "Both C<sub>2</sub>H<sub>2</sub> and C<sub>6</sub>H<sub>6</sub> reduce to CH."
+  }
+ ]
+}

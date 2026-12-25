@@ -42,12 +42,12 @@ class PaperDetails(forms.Form):
 def builder(request):
     published = Question.objects.filter(active=True)
     chapters = list(Chapter.objects.filter(
-        Exists(published.filter(subtopic__chapter_id=OuterRef("pk")))
+        Exists(published.filter(subtopic__chapter_id=OuterRef("pk"))), track=""
     ).values("id", "subject", "level", "name"))
     from question_bank.chapter_order import order_chapters
     chapters = order_chapters(chapters)
     topics = list(Subtopic.objects.filter(
-        Exists(published.filter(subtopic_id=OuterRef("pk")))
+        Exists(published.filter(subtopic_id=OuterRef("pk"))), chapter__track=""
     ).values("id", "chapter_id", "name"))
     return render(request, "paper_builder/index.html", {
         "question_types": QUESTION_TYPES,

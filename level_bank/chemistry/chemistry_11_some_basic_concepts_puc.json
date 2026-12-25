@@ -1,0 +1,762 @@
+{
+ "subject": "chemistry",
+ "class": 11,
+ "track": "puc",
+ "chapter": "Some Basic Concepts of Chemistry",
+ "questions": [
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "The SI unit of amount of substance is",
+   "options": [
+    "gram (g)",
+    "mole (mol)",
+    "litre (L)",
+    "kilogram (kg)"
+   ],
+   "answer": 2,
+   "hint": "The mole is one of the seven SI base units and measures the amount of substance."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "The SI unit of temperature is",
+   "options": [
+    "degree Fahrenheit (°F)",
+    "degree Celsius (°C)",
+    "calorie (cal)",
+    "kelvin (K)"
+   ],
+   "answer": 4,
+   "hint": "Kelvin is the SI base unit of thermodynamic temperature."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "A temperature of 25 °C expressed on the kelvin scale is",
+   "options": [
+    "298.15 K",
+    "323.15 K",
+    "248.15 K",
+    "273.15 K"
+   ],
+   "answer": 1,
+   "hint": "K = °C + 273.15 = 25 + 273.15 = 298.15 K."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "20 g of a liquid occupies 25 mL. Its density is",
+   "options": [
+    "0.8 g mL<sup>−1</sup>",
+    "1.25 g mL<sup>−1</sup>",
+    "8.0 g mL<sup>−1</sup>",
+    "0.08 g mL<sup>−1</sup>"
+   ],
+   "answer": 1,
+   "hint": "Density = mass / volume = 20 g / 25 mL = 0.8 g mL<sup>−1</sup>."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "One litre is equal to",
+   "options": [
+    "1 dm<sup>3</sup>",
+    "1 cm<sup>3</sup>",
+    "100 cm<sup>3</sup>",
+    "1 m<sup>3</sup>"
+   ],
+   "answer": 1,
+   "hint": "1 L = 1000 cm<sup>3</sup> = 1 dm<sup>3</sup> = 10<sup>−3</sup> m<sup>3</sup>."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "The SI unit of density is",
+   "options": [
+    "g L<sup>−1</sup>",
+    "g cm<sup>−3</sup>",
+    "kg L<sup>−1</sup>",
+    "kg m<sup>−3</sup>"
+   ],
+   "answer": 4,
+   "hint": "Density is a derived unit built from the SI base units of mass (kg) and length (m)."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "Which of the following is a homogeneous mixture?",
+   "options": [
+    "Oil and water",
+    "Air",
+    "Iron filings and sulphur powder",
+    "Sand and water"
+   ],
+   "answer": 2,
+   "hint": "In a homogeneous mixture the composition is uniform throughout; air is a uniform mixture of gases."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "Which of the following is a compound?",
+   "options": [
+    "Ozone",
+    "Air",
+    "Water",
+    "Brass"
+   ],
+   "answer": 3,
+   "hint": "Water has hydrogen and oxygen combined in a fixed ratio by mass; brass and air are mixtures and ozone is an element."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "Which state of matter has a definite volume but no definite shape?",
+   "options": [
+    "Solid",
+    "Both solid and gas",
+    "Liquid",
+    "Gas"
+   ],
+   "answer": 3,
+   "hint": "Liquid particles are close together but can move past one another, so liquids take the shape of the container."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "Which of the following is an element?",
+   "options": [
+    "Diamond",
+    "Ammonia",
+    "Glucose",
+    "Sodium chloride"
+   ],
+   "answer": 1,
+   "hint": "Diamond is a form of carbon and contains only one kind of atom."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "The components of a mixture can be separated by",
+   "options": [
+    "no known method",
+    "physical methods such as filtration, distillation and chromatography",
+    "chemical reactions only",
+    "nuclear reactions"
+   ],
+   "answer": 2,
+   "hint": "The components of a mixture keep their own properties, so physical methods separate them."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. A pure substance has a fixed composition.\nB. Elements and compounds are pure substances.\nC. The constituents of a compound can be separated by simple physical methods.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and C only",
+    "A and B only",
+    "B and C only",
+    "A, B and C"
+   ],
+   "answer": 2,
+   "hint": "C is wrong: the constituents of a compound can be separated only by chemical methods."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "The number of significant figures in 0.0025 is",
+   "options": [
+    "5",
+    "3",
+    "4",
+    "2"
+   ],
+   "answer": 4,
+   "hint": "Zeros to the left of the first non-zero digit are not significant; only 2 and 5 count."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "The number of significant figures in 2.500 is",
+   "options": [
+    "3",
+    "1",
+    "4",
+    "2"
+   ],
+   "answer": 3,
+   "hint": "Zeros at the right end of a number after the decimal point are significant."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "The number of significant figures in 6.022 × 10<sup>23</sup> is",
+   "options": [
+    "4",
+    "26",
+    "23",
+    "3"
+   ],
+   "answer": 1,
+   "hint": "In scientific notation only the digits of N count: 6, 0, 2 and 2."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "0.00016 written in standard scientific notation (N × 10<sup>n</sup> with 1 ≤ N < 10) is",
+   "options": [
+    "16 × 10<sup>−5</sup>",
+    "0.16 × 10<sup>−3</sup>",
+    "1.6 × 10<sup>−3</sup>",
+    "1.6 × 10<sup>−4</sup>"
+   ],
+   "answer": 4,
+   "hint": "Move the decimal four places to the right to get N = 1.6, so n = −4."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "Precision refers to",
+   "options": [
+    "the number of digits after the decimal point",
+    "the least count of the measuring instrument",
+    "closeness of various measurements of the same quantity to each other",
+    "closeness of a measurement to the true value"
+   ],
+   "answer": 3,
+   "hint": "Precision is about agreement among repeated measurements; accuracy is about agreement with the true value."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "Accuracy of a measurement means",
+   "options": [
+    "a large number of significant figures",
+    "use of SI units",
+    "agreement of repeated readings among themselves",
+    "agreement of the measured value with the true value"
+   ],
+   "answer": 4,
+   "hint": "Accuracy compares a result with the true or accepted value."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "numerical",
+   "stem": "2.3456 rounded off to three significant figures is",
+   "options": [
+    "2.35",
+    "2.34",
+    "2.30",
+    "2.346"
+   ],
+   "answer": 1,
+   "hint": "The digit after 2.34 is 5 followed by 6, so the last retained digit is increased by one: 2.35."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "numerical",
+   "stem": "The product 2.5 × 1.25, reported to the correct number of significant figures, is",
+   "options": [
+    "3.1",
+    "3.12",
+    "3.13",
+    "3.125"
+   ],
+   "answer": 1,
+   "hint": "2.5 × 1.25 = 3.125. The result keeps the least number of significant figures (two, from 2.5): 3.1."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "Dimensional analysis (the factor-label method) is mainly used to",
+   "options": [
+    "balance chemical equations",
+    "count significant figures",
+    "convert units from one system to another",
+    "find the true value of a quantity"
+   ],
+   "answer": 3,
+   "hint": "Unit factors such as 1 in = 2.54 cm are multiplied in so that units cancel."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "The law of conservation of mass was put forward by",
+   "options": [
+    "Joseph Proust",
+    "John Dalton",
+    "Amedeo Avogadro",
+    "Antoine Lavoisier"
+   ],
+   "answer": 4,
+   "hint": "Lavoisier showed that in physical and chemical changes there is no net change in mass."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "The law of definite proportions was given by",
+   "options": [
+    "Antoine Lavoisier",
+    "John Dalton",
+    "Joseph Proust",
+    "Joseph Gay Lussac"
+   ],
+   "answer": 3,
+   "hint": "Proust found that a compound always contains exactly the same proportion of elements by mass."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "Water (H<sub>2</sub>O) and hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>) together illustrate the law of",
+   "options": [
+    "gaseous volumes",
+    "definite proportions",
+    "multiple proportions",
+    "conservation of mass"
+   ],
+   "answer": 3,
+   "hint": "With a fixed mass of hydrogen, the masses of oxygen in the two compounds are in the simple ratio 1 : 2."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "In H<sub>2</sub>(g) + Cl<sub>2</sub>(g) → 2HCl(g), the ratio of volumes of H<sub>2</sub> : Cl<sub>2</sub> : HCl at the same temperature and pressure is",
+   "options": [
+    "1 : 1 : 2",
+    "1 : 2 : 2",
+    "1 : 1 : 1",
+    "2 : 1 : 1"
+   ],
+   "answer": 1,
+   "hint": "Gay Lussac's law: gases combine in simple whole-number volume ratios; here 1 volume + 1 volume gives 2 volumes."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "Avogadro's law states that equal volumes of all gases at the same temperature and pressure contain equal numbers of",
+   "options": [
+    "grams",
+    "molecules",
+    "protons",
+    "atoms only"
+   ],
+   "answer": 2,
+   "hint": "Avogadro proposed that equal volumes of gases at the same T and P have the same number of molecules."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. Gay Lussac's law deals with the volumes of reacting gases.\nB. The law of definite proportions says a given compound always contains the same elements in the same proportion by mass.\nC. The law of multiple proportions applies to a single compound.\nWhich of the statements given above are correct?",
+   "options": [
+    "B and C only",
+    "A and B only",
+    "A and C only",
+    "A, B and C"
+   ],
+   "answer": 2,
+   "hint": "C is wrong: the law of multiple proportions compares two or more compounds of the same elements."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "matching",
+   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) Lavoisier | (1) Law of definite proportions\n(B) Proust | (2) Law of gaseous volumes\n(C) Gay Lussac | (3) Law of conservation of mass\n(D) Avogadro | (4) Equal volumes contain equal numbers of molecules",
+   "options": [
+    "A–3, B–2, C–1, D–4",
+    "A–4, B–1, C–2, D–3",
+    "A–1, B–3, C–2, D–4",
+    "A–3, B–1, C–2, D–4"
+   ],
+   "answer": 4,
+   "hint": "Lavoisier: conservation of mass; Proust: definite proportions; Gay Lussac: gaseous volumes; Avogadro: equal volumes, equal molecules."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "mcq",
+   "stem": "Which postulate of Dalton's atomic theory does not hold in the modern view?",
+   "options": [
+    "Atoms are neither created nor destroyed in a chemical reaction",
+    "Atoms are indivisible",
+    "Chemical reactions involve reorganisation of atoms",
+    "Compounds form when atoms of different elements combine in a fixed ratio"
+   ],
+   "answer": 2,
+   "hint": "Atoms are made of electrons, protons and neutrons, so they are divisible."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "mcq",
+   "stem": "One atomic mass unit (1 u) is defined as",
+   "options": [
+    "one-sixteenth of the mass of one oxygen atom",
+    "the mass of one hydrogen atom",
+    "the mass of one proton",
+    "one-twelfth of the mass of one carbon-12 atom"
+   ],
+   "answer": 4,
+   "hint": "Atomic masses are measured relative to carbon-12, whose atom is assigned exactly 12 u."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "The mass of 1 u expressed in grams is",
+   "options": [
+    "6.022 × 10<sup>−23</sup> g",
+    "1.66056 × 10<sup>−24</sup> g",
+    "9.109 × 10<sup>−28</sup> g",
+    "1.66056 × 10<sup>−27</sup> g"
+   ],
+   "answer": 2,
+   "hint": "1 u = 1.66056 × 10<sup>−24</sup> g (= 1.66056 × 10<sup>−27</sup> kg)."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "Chlorine has two isotopes, <sup>35</sup>Cl (75%) and <sup>37</sup>Cl (25%). Its average atomic mass is",
+   "options": [
+    "36.5 u",
+    "35.0 u",
+    "36.0 u",
+    "35.5 u"
+   ],
+   "answer": 4,
+   "hint": "0.75 × 35 + 0.25 × 37 = 26.25 + 9.25 = 35.5 u."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "The molecular mass of glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (C = 12 u, H = 1 u, O = 16 u), is",
+   "options": [
+    "180 u",
+    "174 u",
+    "162 u",
+    "186 u"
+   ],
+   "answer": 1,
+   "hint": "6 × 12 + 12 × 1 + 6 × 16 = 72 + 12 + 96 = 180 u."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "mcq",
+   "stem": "For an ionic compound such as NaCl, the term used in place of molecular mass is",
+   "options": [
+    "formula mass",
+    "atomic mass",
+    "isotopic mass",
+    "relative density"
+   ],
+   "answer": 1,
+   "hint": "Ionic solids have no discrete molecules, so the mass of one formula unit (formula mass) is used."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "The formula mass of sodium chloride (Na = 23 u, Cl = 35.5 u) is",
+   "options": [
+    "57.5 u",
+    "46.5 u",
+    "58.5 u",
+    "59.5 u"
+   ],
+   "answer": 3,
+   "hint": "23 + 35.5 = 58.5 u."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "One mole of any substance contains",
+   "options": [
+    "3.011 × 10<sup>23</sup> elementary entities",
+    "1.66 × 10<sup>−24</sup> elementary entities",
+    "6.022 × 10<sup>23</sup> elementary entities",
+    "6.022 × 10<sup>22</sup> elementary entities"
+   ],
+   "answer": 3,
+   "hint": "This number is the Avogadro constant, N<sub>A</sub> = 6.022 × 10<sup>23</sup> mol<sup>−1</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "The mass of one mole of a substance expressed in grams is called its",
+   "options": [
+    "formula unit",
+    "molar mass",
+    "density",
+    "atomic mass unit"
+   ],
+   "answer": 2,
+   "hint": "Molar mass in g mol<sup>−1</sup> is numerically equal to the atomic, molecular or formula mass in u."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of moles in 36 g of water (H<sub>2</sub>O = 18 g mol<sup>−1</sup>) is",
+   "options": [
+    "1",
+    "0.5",
+    "2",
+    "3"
+   ],
+   "answer": 3,
+   "hint": "n = mass / molar mass = 36 / 18 = 2 mol."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of molecules in 0.5 mol of CO<sub>2</sub> is",
+   "options": [
+    "6.022 × 10<sup>22</sup>",
+    "1.204 × 10<sup>24</sup>",
+    "3.011 × 10<sup>23</sup>",
+    "6.022 × 10<sup>23</sup>"
+   ],
+   "answer": 3,
+   "hint": "N = n × N<sub>A</sub> = 0.5 × 6.022 × 10<sup>23</sup> = 3.011 × 10<sup>23</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The mass of 2 mol of ammonia, NH<sub>3</sub> (N = 14, H = 1), is",
+   "options": [
+    "17 g",
+    "34 g",
+    "8.5 g",
+    "68 g"
+   ],
+   "answer": 2,
+   "hint": "Molar mass of NH<sub>3</sub> = 17 g mol<sup>−1</sup>; mass = 2 × 17 = 34 g."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of oxygen atoms in 1 mol of O<sub>2</sub> molecules is",
+   "options": [
+    "2.4088 × 10<sup>24</sup>",
+    "1.2044 × 10<sup>24</sup>",
+    "3.011 × 10<sup>23</sup>",
+    "6.022 × 10<sup>23</sup>"
+   ],
+   "answer": 2,
+   "hint": "Each O<sub>2</sub> molecule has 2 atoms: 2 × 6.022 × 10<sup>23</sup> = 1.2044 × 10<sup>24</sup>."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "The mass per cent of hydrogen in water (H = 1, O = 16) is",
+   "options": [
+    "5.55%",
+    "88.89%",
+    "16.67%",
+    "11.11%"
+   ],
+   "answer": 4,
+   "hint": "(2 / 18) × 100 = 11.11%."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "The mass per cent of carbon in carbon dioxide (C = 12, O = 16) is",
+   "options": [
+    "12.00%",
+    "27.27%",
+    "72.73%",
+    "42.86%"
+   ],
+   "answer": 2,
+   "hint": "(12 / 44) × 100 = 27.27%."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "mcq",
+   "stem": "An empirical formula represents",
+   "options": [
+    "the arrangement of atoms in a molecule",
+    "the exact number of atoms of each element in a molecule",
+    "the simplest whole-number ratio of atoms of the elements in a compound",
+    "the mass of one molecule"
+   ],
+   "answer": 3,
+   "hint": "The molecular formula gives the exact numbers; the empirical formula gives only the simplest ratio."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "mcq",
+   "stem": "The empirical formula of glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, is",
+   "options": [
+    "CHO",
+    "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>",
+    "CH<sub>2</sub>O",
+    "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>"
+   ],
+   "answer": 3,
+   "hint": "Divide 6 : 12 : 6 by 6 to get 1 : 2 : 1."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "A compound has the empirical formula CH<sub>2</sub> and molar mass 42 g mol<sup>−1</sup>. Its molecular formula is",
+   "options": [
+    "C<sub>4</sub>H<sub>8</sub>",
+    "C<sub>2</sub>H<sub>4</sub>",
+    "CH<sub>2</sub>",
+    "C<sub>3</sub>H<sub>6</sub>"
+   ],
+   "answer": 4,
+   "hint": "Empirical formula mass = 14; n = 42 / 14 = 3, so (CH<sub>2</sub>)<sub>3</sub> = C<sub>3</sub>H<sub>6</sub>."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "mcq",
+   "stem": "The reactant that is used up first and so limits the amount of product formed is called the",
+   "options": [
+    "limiting reagent",
+    "catalyst",
+    "excess reagent",
+    "solvent"
+   ],
+   "answer": 1,
+   "hint": "The reaction stops when the limiting reagent is consumed; the other reactant is left in excess."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, the amount of water formed from 4 mol of H<sub>2</sub> with excess oxygen is",
+   "options": [
+    "8 mol",
+    "1 mol",
+    "4 mol",
+    "2 mol"
+   ],
+   "answer": 3,
+   "hint": "2 mol H<sub>2</sub> give 2 mol H<sub>2</sub>O, so 4 mol H<sub>2</sub> give 4 mol H<sub>2</sub>O."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "In C + O<sub>2</sub> → CO<sub>2</sub>, the mass of CO<sub>2</sub> obtained by burning 12 g of carbon completely is",
+   "options": [
+    "44 g",
+    "32 g",
+    "22 g",
+    "88 g"
+   ],
+   "answer": 1,
+   "hint": "1 mol C (12 g) gives 1 mol CO<sub>2</sub> (44 g)."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "mcq",
+   "stem": "Molarity of a solution is the number of moles of solute dissolved in",
+   "options": [
+    "1 kg of solution",
+    "1 kg of solvent",
+    "1 L of solvent",
+    "1 L of solution"
+   ],
+   "answer": 4,
+   "hint": "M = moles of solute / volume of solution in litres."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "mcq",
+   "stem": "Which concentration term does not change with temperature?",
+   "options": [
+    "Molality",
+    "Mass per volume",
+    "Molarity",
+    "Volume per cent"
+   ],
+   "answer": 1,
+   "hint": "Molality uses the mass of solvent, and mass does not change with temperature."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "4 g of NaOH (40 g mol<sup>−1</sup>) is dissolved to make 250 mL of solution. The molarity is",
+   "options": [
+    "1.6 M",
+    "0.4 M",
+    "0.04 M",
+    "0.1 M"
+   ],
+   "answer": 2,
+   "hint": "n = 4 / 40 = 0.1 mol; M = 0.1 / 0.250 = 0.4 M."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "2 g of a solute is dissolved in 18 g of water. The mass per cent of the solute is",
+   "options": [
+    "10%",
+    "20%",
+    "2%",
+    "11.1%"
+   ],
+   "answer": 1,
+   "hint": "Mass of solution = 20 g; (2 / 20) × 100 = 10%."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "mcq",
+   "stem": "The sum of the mole fractions of all the components of a solution is",
+   "options": [
+    "equal to the number of components",
+    "100",
+    "0",
+    "1"
+   ],
+   "answer": 4,
+   "hint": "x<sub>A</sub> + x<sub>B</sub> + … = 1 because each is a fraction of the total moles."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): One mole of oxygen gas and one mole of hydrogen gas contain the same number of molecules.\nReason (R): One mole of any substance contains 6.022 × 10<sup>23</sup> elementary entities.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true, and the definition of the mole is exactly why the numbers are equal."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The molality of a solution does not change with temperature.\nReason (R): Molality is expressed using the mass of the solvent, and mass does not change with temperature.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true and R explains A."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The atomic mass of chlorine is taken as 35.5 u.\nReason (R): Chlorine is a mixture of isotopes, and its atomic mass is their weighted average.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true; the isotopic average explains the fractional value."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): Dalton's atomic theory explains the law of gaseous volumes.\nReason (R): Dalton's theory regards atoms as indivisible.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 4,
+   "hint": "Dalton's theory could not explain Gay Lussac's law (A is false); R is a true statement of the theory."
+  }
+ ]
+}

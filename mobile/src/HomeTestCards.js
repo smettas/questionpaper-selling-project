@@ -25,6 +25,22 @@ function Tile({item,disabled,onPress}){
  </Pressable>;
 }
 
+const {LEVEL_TRACKS}=require('./levels.cjs');
+// The High level question bank: four exam levels, each a separate section.
+export function LevelBank({onOpen,disabled}){
+ return <View style={{marginTop:22}}>
+  <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1,color:colors.muted}}>HIGH LEVEL QUESTION BANK</Text>
+  <Text style={{fontSize:12,color:colors.muted,marginTop:4,marginBottom:10}}>Separate questions for each exam level · latest NCERT</Text>
+  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10}}>{LEVEL_TRACKS.map(t=><Pressable key={t.id} accessibilityRole="button" accessibilityLabel={t.title} accessibilityHint={t.line} disabled={disabled} onPress={()=>onOpen('level:'+t.id)} style={({pressed})=>({width:'48.5%',borderRadius:18,overflow:'hidden',opacity:disabled?.5:pressed?.88:1,transform:[{scale:pressed?.985:1}]})}>
+   <LinearGradient colors={t.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:14,minHeight:142}}>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{fontSize:10,fontWeight:'800',letterSpacing:1,color:'#ffffffcc'}}>{t.tag}</Text><View style={{flexDirection:'row',gap:3}}>{[1,2,3,4].map(i=><View key={i} style={{width:6,height:6+i*3,borderRadius:2,backgroundColor:i<=t.n?'#fff':'#ffffff44',alignSelf:'flex-end'}}/>)}</View></View>
+    <Text style={{fontSize:17,fontWeight:'800',color:'#fff',marginTop:10,letterSpacing:-.3}}>{t.title}</Text>
+    <Text numberOfLines={3} style={{fontSize:11,lineHeight:15,color:'#ffffffe0',marginTop:4}}>{t.line}</Text>
+   </LinearGradient>
+  </Pressable>)}</View>
+ </View>;
+}
+
 export function HomeTestCards({onChoose,onPatterns,patternCount=0,disabled=false}){
  const cards=[
  {id:'neet',code:'NEET',title:'NEET papers',description:'Grand, cumulative and custom · PCB',color:'#087e67',soft:'#e0f5eb'},

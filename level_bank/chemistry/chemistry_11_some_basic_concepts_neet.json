@@ -1,0 +1,658 @@
+{
+ "subject": "chemistry",
+ "class": 11,
+ "track": "neet",
+ "chapter": "Some Basic Concepts of Chemistry",
+ "questions": [
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of oxygen atoms in 4.4 g of CO<sub>2</sub> is approximately",
+   "options": [
+    "1.2 × 10<sup>23</sup>",
+    "6 × 10<sup>22</sup>",
+    "6 × 10<sup>23</sup>",
+    "12 × 10<sup>23</sup>"
+   ],
+   "answer": 1,
+   "hint": "0.1 mol CO<sub>2</sub> has 0.2 mol O atoms = 0.2 × 6.022 × 10<sup>23</sup> ≈ 1.2 × 10<sup>23</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "Which of the following has the maximum number of molecules?",
+   "options": [
+    "16 g of O<sub>2</sub>",
+    "7 g of N<sub>2</sub>",
+    "2 g of H<sub>2</sub>",
+    "16 g of NO<sub>2</sub>"
+   ],
+   "answer": 3,
+   "hint": "Moles: H<sub>2</sub> 1, N<sub>2</sub> 0.25, NO<sub>2</sub> 0.35, O<sub>2</sub> 0.5."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The mass of one carbon-12 atom is",
+   "options": [
+    "12 g",
+    "1.66 × 10<sup>−24</sup> g",
+    "2.0 × 10<sup>−22</sup> g",
+    "1.99 × 10<sup>−23</sup> g"
+   ],
+   "answer": 4,
+   "hint": "12 g / 6.022 × 10<sup>23</sup> = 1.99 × 10<sup>−23</sup> g."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The total number of protons in 10 g of calcium carbonate (CaCO<sub>3</sub>, 100 g mol<sup>−1</sup>) is",
+   "options": [
+    "3.01 × 10<sup>24</sup>",
+    "2.01 × 10<sup>24</sup>",
+    "6.02 × 10<sup>23</sup>",
+    "1.51 × 10<sup>23</sup>"
+   ],
+   "answer": 1,
+   "hint": "Protons per CaCO<sub>3</sub> = 20 + 6 + 3 × 8 = 50; 0.1 mol × 50 = 5 mol = 3.01 × 10<sup>24</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The number of water molecules in 1 mL of water (density 1 g mL<sup>−1</sup>) is about",
+   "options": [
+    "3.34 × 10<sup>22</sup>",
+    "1.8 × 10<sup>22</sup>",
+    "6.02 × 10<sup>23</sup>",
+    "5.55 × 10<sup>22</sup>"
+   ],
+   "answer": 1,
+   "hint": "1 g / 18 g mol<sup>−1</sup> × 6.022 × 10<sup>23</sup> = 3.34 × 10<sup>22</sup>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "If the Avogadro constant were 1 × 10<sup>23</sup> mol<sup>−1</sup> and the mass of each atom stayed the same, the mass of one mole of carbon-12 atoms would be",
+   "options": [
+    "72 g",
+    "6.022 g",
+    "about 1.99 g",
+    "12 g"
+   ],
+   "answer": 3,
+   "hint": "Mass of one atom = 1.99 × 10<sup>−23</sup> g; × 1 × 10<sup>23</sup> = 1.99 g."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "numerical",
+   "stem": "Argon contains <sup>36</sup>Ar (0.337%), <sup>38</sup>Ar (0.063%) and <sup>40</sup>Ar (99.600%). Taking isotopic masses as 36, 38 and 40 u, its average atomic mass is closest to",
+   "options": [
+    "38.00 u",
+    "40.50 u",
+    "39.98 u",
+    "39.00 u"
+   ],
+   "answer": 3,
+   "hint": "36 × 0.00337 + 38 × 0.00063 + 40 × 0.996 = 0.121 + 0.024 + 39.840 = 39.985 u."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. The atomic mass of carbon is 12.011 u because of its isotopes <sup>12</sup>C, <sup>13</sup>C and <sup>14</sup>C.\nB. The mass of one carbon-12 atom is exactly 12 u.\nC. 1 u equals 1.66056 × 10<sup>−24</sup> kg.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and B only",
+    "A, B and C",
+    "B and C only",
+    "A and C only"
+   ],
+   "answer": 1,
+   "hint": "C is wrong: 1 u = 1.66056 × 10<sup>−24</sup> g, not kg."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "A compound contains 4.07% hydrogen, 24.27% carbon and 71.65% chlorine, and its molar mass is 98.96 g mol<sup>−1</sup>. Its molecular formula is",
+   "options": [
+    "C<sub>2</sub>H<sub>2</sub>Cl<sub>2</sub>",
+    "C<sub>3</sub>H<sub>6</sub>Cl<sub>3</sub>",
+    "CH<sub>2</sub>Cl",
+    "C<sub>2</sub>H<sub>4</sub>Cl<sub>2</sub>"
+   ],
+   "answer": 4,
+   "hint": "Moles H 4.04, C 2.02, Cl 2.02 → CH<sub>2</sub>Cl (49.48); 98.96 / 49.48 = 2 → C<sub>2</sub>H<sub>4</sub>Cl<sub>2</sub>."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "An oxide of iron contains 69.9% iron by mass (Fe = 55.85, O = 16). Its empirical formula is",
+   "options": [
+    "FeO",
+    "FeO<sub>2</sub>",
+    "Fe<sub>2</sub>O<sub>3</sub>",
+    "Fe<sub>3</sub>O<sub>4</sub>"
+   ],
+   "answer": 3,
+   "hint": "Fe 69.9/55.85 = 1.25; O 30.1/16 = 1.88; ratio 1 : 1.5 = 2 : 3."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "numerical",
+   "stem": "The mass per cent of oxygen in ethanol, C<sub>2</sub>H<sub>5</sub>OH, is",
+   "options": [
+    "13.04%",
+    "34.78%",
+    "65.22%",
+    "52.17%"
+   ],
+   "answer": 2,
+   "hint": "(16 / 46) × 100 = 34.78% (C 52.17%, H 13.04%)."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "mcq",
+   "stem": "Which compound has the highest mass percentage of hydrogen?",
+   "options": [
+    "C<sub>2</sub>H<sub>6</sub>",
+    "CH<sub>4</sub>",
+    "NH<sub>3</sub>",
+    "H<sub>2</sub>O"
+   ],
+   "answer": 2,
+   "hint": "H %: CH<sub>4</sub> 25, C<sub>2</sub>H<sub>6</sub> 20, NH<sub>3</sub> 17.6, H<sub>2</sub>O 11.1."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The mass of CO<sub>2</sub> produced when 1 mol of carbon is burnt in 16 g of dioxygen is",
+   "options": [
+    "44 g",
+    "22 g",
+    "32 g",
+    "11 g"
+   ],
+   "answer": 2,
+   "hint": "16 g O<sub>2</sub> = 0.5 mol is limiting, giving 0.5 mol CO<sub>2</sub> = 22 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "3.0 g of H<sub>2</sub> reacts with 29.0 g of O<sub>2</sub> to form water. The limiting reagent and the mass of water formed are",
+   "options": [
+    "O<sub>2</sub>; 32.6 g",
+    "H<sub>2</sub>; 27 g",
+    "O<sub>2</sub>; 27 g",
+    "H<sub>2</sub>; 54 g"
+   ],
+   "answer": 2,
+   "hint": "1.5 mol H<sub>2</sub> needs 0.75 mol (24 g) O<sub>2</sub>; 29 g is more, so H<sub>2</sub> is limiting: 1.5 mol H<sub>2</sub>O = 27 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "In 2Al + Fe<sub>2</sub>O<sub>3</sub> → Al<sub>2</sub>O<sub>3</sub> + 2Fe, the mass of iron obtained from 54 g of aluminium with excess Fe<sub>2</sub>O<sub>3</sub> (Al = 27, Fe = 56) is",
+   "options": [
+    "112 g",
+    "56 g",
+    "28 g",
+    "168 g"
+   ],
+   "answer": 1,
+   "hint": "2 mol Al give 2 mol Fe = 112 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The volume of O<sub>2</sub> needed to burn 2 L of propane (C<sub>3</sub>H<sub>8</sub>) completely, both at STP, is",
+   "options": [
+    "2 L",
+    "20 L",
+    "10 L",
+    "5 L"
+   ],
+   "answer": 3,
+   "hint": "C<sub>3</sub>H<sub>8</sub> + 5O<sub>2</sub> → 3CO<sub>2</sub> + 4H<sub>2</sub>O; 2 L × 5 = 10 L."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "The mass of 70% pure H<sub>2</sub>SO<sub>4</sub> needed to neutralise 1 mol of NaOH is",
+   "options": [
+    "49 g",
+    "35 g",
+    "98 g",
+    "70 g"
+   ],
+   "answer": 4,
+   "hint": "H<sub>2</sub>SO<sub>4</sub> + 2NaOH: 0.5 mol acid = 49 g pure; 49 / 0.70 = 70 g."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "2KClO<sub>3</sub> → 2KCl + 3O<sub>2</sub>. The moles of KClO<sub>3</sub> that must be heated to give 3 mol of O<sub>2</sub> are",
+   "options": [
+    "3",
+    "4.5",
+    "1.5",
+    "2"
+   ],
+   "answer": 4,
+   "hint": "From the equation, 2 mol KClO<sub>3</sub> give 3 mol O<sub>2</sub>."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "10 g of 90% pure CaCO<sub>3</sub> is heated strongly. The mass of CO<sub>2</sub> obtained is",
+   "options": [
+    "5.04 g",
+    "3.60 g",
+    "4.40 g",
+    "3.96 g"
+   ],
+   "answer": 4,
+   "hint": "Pure CaCO<sub>3</sub> = 9 g = 0.09 mol, giving 0.09 × 44 = 3.96 g CO<sub>2</sub>."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The molality of 1 M aqueous NaOH (density 1.04 g mL<sup>−1</sup>, 40 g mol<sup>−1</sup>) is",
+   "options": [
+    "1.25 m",
+    "1.04 m",
+    "0.96 m",
+    "1.0 m"
+   ],
+   "answer": 4,
+   "hint": "1 L weighs 1040 g; solute 40 g, so solvent 1000 g; m = 1 / 1 = 1.0 m."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "A 10% (w/w) aqueous glucose solution (180 g mol<sup>−1</sup>) has a molality of about",
+   "options": [
+    "0.56 m",
+    "1.0 m",
+    "0.62 m",
+    "0.10 m"
+   ],
+   "answer": 3,
+   "hint": "10 g glucose in 90 g water: 0.0556 mol / 0.090 kg = 0.62 m."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The mole fraction of the solute in a 1 molal aqueous solution is",
+   "options": [
+    "0.0177",
+    "0.0555",
+    "0.0180",
+    "0.982"
+   ],
+   "answer": 1,
+   "hint": "1 mol solute with 1000/18 = 55.5 mol water: 1 / 56.5 = 0.0177."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "The volume of 10 M HCl needed to prepare 500 mL of 0.2 M HCl is",
+   "options": [
+    "25 mL",
+    "10 mL",
+    "1 mL",
+    "100 mL"
+   ],
+   "answer": 2,
+   "hint": "M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>: V<sub>1</sub> = 0.2 × 500 / 10 = 10 mL."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "Laboratory nitric acid is 68% HNO<sub>3</sub> by mass with density 1.504 g mL<sup>−1</sup>. Its molarity is about",
+   "options": [
+    "23.9 M",
+    "16.2 M",
+    "6.8 M",
+    "10.8 M"
+   ],
+   "answer": 2,
+   "hint": "1 L = 1504 g, of which 68% = 1022.7 g HNO<sub>3</sub>; 1022.7 / 63 = 16.2 M."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "200 mL of 0.1 M HCl is mixed with 300 mL of 0.2 M HCl. The molarity of the mixture is",
+   "options": [
+    "0.15 M",
+    "0.30 M",
+    "0.12 M",
+    "0.16 M"
+   ],
+   "answer": 4,
+   "hint": "(0.02 + 0.06) mol / 0.5 L = 0.16 M."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. 0.0025 has two significant figures.\nB. 500.0 has four significant figures.\nC. Exact numbers obtained by counting have an infinite number of significant figures.\nD. 2.005 has three significant figures.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and B only",
+    "A, B and C only",
+    "A, B, C and D",
+    "B, C and D only"
+   ],
+   "answer": 2,
+   "hint": "D is wrong: zeros between non-zero digits are significant, so 2.005 has four."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "numerical",
+   "stem": "The value of (29.2 − 20.2)(1.79 × 10<sup>5</sup>) / 1.37 with the correct number of significant figures is",
+   "options": [
+    "1.18 × 10<sup>6</sup>",
+    "1 × 10<sup>6</sup>",
+    "1.176 × 10<sup>6</sup>",
+    "1.2 × 10<sup>6</sup>"
+   ],
+   "answer": 4,
+   "hint": "29.2 − 20.2 = 9.0 (two significant figures); 9.0 × 1.79 × 10<sup>5</sup> / 1.37 = 1.18 × 10<sup>6</sup> → 1.2 × 10<sup>6</sup>."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "mcq",
+   "stem": "Three students weigh a 2.00 g sample twice. Student X: 1.95 g, 1.93 g. Student Y: 1.94 g, 2.05 g. Student Z: 2.01 g, 1.99 g. Which statement is correct?",
+   "options": [
+    "X is accurate but not precise",
+    "Z is both precise and accurate",
+    "X is neither precise nor accurate",
+    "Y is precise and accurate"
+   ],
+   "answer": 2,
+   "hint": "X: readings agree (precise) but are far from 2.00 (not accurate). Y: neither. Z: close to each other and to 2.00."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "numerical",
+   "stem": "The number of seconds in 2 days, found by dimensional analysis, is",
+   "options": [
+    "8.64 × 10<sup>4</sup> s",
+    "2.88 × 10<sup>3</sup> s",
+    "1.44 × 10<sup>5</sup> s",
+    "1.728 × 10<sup>5</sup> s"
+   ],
+   "answer": 4,
+   "hint": "2 day × 24 h/day × 60 min/h × 60 s/min = 172800 s."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "One nanometre is equal to",
+   "options": [
+    "10<sup>−9</sup> m",
+    "10<sup>−12</sup> m",
+    "10<sup>−6</sup> m",
+    "10<sup>−10</sup> m"
+   ],
+   "answer": 1,
+   "hint": "The prefix nano means 10<sup>−9</sup>."
+  },
+  {
+   "topic": "Properties of matter and SI units",
+   "type": "mcq",
+   "stem": "The SI prefix pico (p) stands for",
+   "options": [
+    "10<sup>−9</sup>",
+    "10<sup>−12</sup>",
+    "10<sup>12</sup>",
+    "10<sup>−15</sup>"
+   ],
+   "answer": 2,
+   "hint": "pico = 10<sup>−12</sup>; femto = 10<sup>−15</sup>; tera = 10<sup>12</sup>."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. In a closed vessel the total mass stays the same during a chemical change.\nB. Avogadro's idea of molecules explained Gay Lussac's law of gaseous volumes.\nC. Dalton's atomic theory explains the law of multiple proportions.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and C only",
+    "A and B only",
+    "A, B and C",
+    "B and C only"
+   ],
+   "answer": 3,
+   "hint": "All three are correct statements from NCERT."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "numerical",
+   "stem": "Two oxides of a metal contain 27.6% and 30.0% oxygen by mass. If the first is M<sub>3</sub>O<sub>4</sub>, the second is",
+   "options": [
+    "MO<sub>2</sub>",
+    "M<sub>2</sub>O<sub>5</sub>",
+    "MO",
+    "M<sub>2</sub>O<sub>3</sub>"
+   ],
+   "answer": 4,
+   "hint": "From M<sub>3</sub>O<sub>4</sub>: 3M/64 = 72.4/27.6 gives M ≈ 56. Second oxide: 70/56 : 30/16 = 1.25 : 1.875 = 2 : 3."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "mcq",
+   "stem": "2 g of hydrogen combines with 16 g of oxygen to form water, and 2 g of hydrogen combines with 32 g of oxygen to form hydrogen peroxide. This illustrates",
+   "options": [
+    "the law of multiple proportions",
+    "the law of definite proportions",
+    "the law of conservation of mass",
+    "Avogadro's law"
+   ],
+   "answer": 1,
+   "hint": "For fixed hydrogen, the oxygen masses are 16 : 32 = 1 : 2, a simple whole-number ratio."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "matching",
+   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) 1 mol of H<sub>2</sub>O | (1) 6.022 × 10<sup>23</sup> atoms\n(B) 1 mol of Na | (2) 18 g\n(C) 1 mol of O<sub>2</sub> | (3) 1.2044 × 10<sup>24</sup> atoms\n(D) 1 mol of CO<sub>2</sub> | (4) 44 g",
+   "options": [
+    "A–1, B–2, C–3, D–4",
+    "A–2, B–3, C–1, D–4",
+    "A–2, B–1, C–3, D–4",
+    "A–4, B–1, C–3, D–2"
+   ],
+   "answer": 3,
+   "hint": "H<sub>2</sub>O 18 g; Na 6.022 × 10<sup>23</sup> atoms; O<sub>2</sub> 2 × 6.022 × 10<sup>23</sup> atoms; CO<sub>2</sub> 44 g."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. The molar mass of a substance in g mol<sup>−1</sup> is numerically equal to its atomic or molecular mass in u.\nB. 1 mol of NH<sub>3</sub> contains 4 mol of atoms.\nC. 1 mol of CH<sub>4</sub> contains 6.022 × 10<sup>23</sup> hydrogen atoms.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and B only",
+    "A and C only",
+    "B and C only",
+    "A, B and C"
+   ],
+   "answer": 1,
+   "hint": "C is wrong: 1 mol CH<sub>4</sub> has 4 × 6.022 × 10<sup>23</sup> hydrogen atoms."
+  },
+  {
+   "topic": "Percentage composition and formulae",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The empirical and molecular formulas of benzene are the same.\nReason (R): The molecular formula is a whole-number multiple of the empirical formula.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 4,
+   "hint": "A is false: benzene is C<sub>6</sub>H<sub>6</sub>, empirical formula CH. R is true."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The amount of product formed in a reaction depends on the limiting reagent.\nReason (R): The limiting reagent is used up first and the reaction stops when it is consumed.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true and R explains A."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The mole fraction of a component of a solution does not depend on temperature.\nReason (R): Mole fraction depends only on numbers of moles, which do not change with temperature.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true and R explains A."
+  },
+  {
+   "topic": "Uncertainty in measurement",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): A reading of 1.000 g is more precise than a reading of 1 g.\nReason (R): Zeros at the end of a number after the decimal point are significant.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 1,
+   "hint": "Both are true; the extra significant figures show the finer measurement."
+  },
+  {
+   "topic": "Dalton's theory, atomic and molecular masses",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): The atomic mass of every element is a whole number.\nReason (R): Atomic masses are measured relative to carbon-12.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 4,
+   "hint": "A is false: most atomic masses are fractional because they are isotopic averages. R is true."
+  },
+  {
+   "topic": "Laws of chemical combination",
+   "type": "assertion-reason",
+   "stem": "Assertion (A): CO and CO<sub>2</sub> each obey the law of definite proportions.\nReason (R): The masses of oxygen combining with a fixed mass of carbon in CO and CO<sub>2</sub> are in the ratio 1 : 2.\nIn the light of the above statements, choose the correct answer from the options given below.",
+   "options": [
+    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+    "Both A and R are true but R is NOT the correct explanation of A",
+    "A is true but R is false",
+    "A is false but R is true"
+   ],
+   "answer": 2,
+   "hint": "Both are true, but R is the law of multiple proportions; it does not explain A."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "statement",
+   "stem": "Consider the following statements:\nA. Air is a homogeneous mixture.\nB. A sugar solution has the same composition throughout.\nC. A mixture of salt and sand is heterogeneous.\nD. Iron is a compound.\nWhich of the statements given above are correct?",
+   "options": [
+    "A and B only",
+    "B, C and D only",
+    "A, B, C and D",
+    "A, B and C only"
+   ],
+   "answer": 4,
+   "hint": "D is wrong: iron is an element."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "mcq",
+   "stem": "Which of the following is a pure substance?",
+   "options": [
+    "Brass",
+    "Copper sulphate crystals",
+    "Sea water",
+    "Milk"
+   ],
+   "answer": 2,
+   "hint": "Copper sulphate crystals have a fixed composition; the others are mixtures."
+  },
+  {
+   "topic": "Nature of matter",
+   "type": "matching",
+   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) Element | (1) Salt solution\n(B) Compound | (2) Mercury\n(C) Homogeneous mixture | (3) Carbon dioxide\n(D) Heterogeneous mixture | (4) Muddy water",
+   "options": [
+    "A–3, B–2, C–1, D–4",
+    "A–1, B–3, C–2, D–4",
+    "A–2, B–3, C–1, D–4",
+    "A–2, B–3, C–4, D–1"
+   ],
+   "answer": 3,
+   "hint": "Mercury is an element, CO<sub>2</sub> a compound, salt solution homogeneous and muddy water heterogeneous."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "mcq",
+   "stem": "0.1 mol of a gas has a mass of 4.4 g. The gas could be",
+   "options": [
+    "NO<sub>2</sub>",
+    "CO<sub>2</sub>",
+    "CO",
+    "SO<sub>2</sub>"
+   ],
+   "answer": 2,
+   "hint": "Molar mass = 4.4 / 0.1 = 44 g mol<sup>−1</sup>, which is CO<sub>2</sub>."
+  },
+  {
+   "topic": "Mole concept and molar mass",
+   "type": "numerical",
+   "stem": "The ratio of the number of molecules in 1 g of H<sub>2</sub> to that in 1 g of O<sub>2</sub> is",
+   "options": [
+    "8 : 1",
+    "1 : 16",
+    "16 : 1",
+    "1 : 1"
+   ],
+   "answer": 3,
+   "hint": "(1/2) : (1/32) = 16 : 1."
+  },
+  {
+   "topic": "Stoichiometry and limiting reagent",
+   "type": "numerical",
+   "stem": "10 g of hydrogen and 64 g of oxygen are exploded in a steel vessel. The mass of water formed is",
+   "options": [
+    "36 g",
+    "72 g",
+    "74 g",
+    "90 g"
+   ],
+   "answer": 2,
+   "hint": "H<sub>2</sub> 5 mol, O<sub>2</sub> 2 mol; O<sub>2</sub> is limiting and gives 4 mol H<sub>2</sub>O = 72 g."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "A 2 molal aqueous solution of urea (60 g mol<sup>−1</sup>) contains, per kilogram of water, a mass of urea of",
+   "options": [
+    "240 g",
+    "30 g",
+    "120 g",
+    "60 g"
+   ],
+   "answer": 3,
+   "hint": "2 mol × 60 g mol<sup>−1</sup> = 120 g per kg of water."
+  },
+  {
+   "topic": "Concentration of solutions",
+   "type": "numerical",
+   "stem": "18 g of glucose (180 g mol<sup>−1</sup>) is dissolved in 1 kg of water. The molality is",
+   "options": [
+    "0.1 m",
+    "0.01 m",
+    "1.0 m",
+    "0.18 m"
+   ],
+   "answer": 1,
+   "hint": "0.1 mol / 1 kg = 0.1 m."
+  }
+ ]
+}

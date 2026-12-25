@@ -14,7 +14,7 @@ import * as ImagePicker from 'expo-image-picker';
 import {Button,Field,Choice,Fold,Segments,styles,colors} from './ui';
 import {SyllabusPicker} from './StudioParts';
 import {InternalStudioCard} from './InternalStudioCard';
-import {HomeTestCards,HomeStart} from './HomeTestCards';
+import {HomeTestCards,HomeStart,LevelBank} from './HomeTestCards';
 import {Question} from './Question';
 import {InlinePaper} from './InlinePaper';
 import {saveFiles,listFiles,shareFile,saveCopy} from './files';
@@ -84,6 +84,7 @@ export function FacultyHub({name,accountId,onBuilder,onLogout}){
  {draft&&<View style={{marginBottom:12}}><ActionRow title="Continue your draft" subtitle={draft.name+' · '+draft.question_ids.length+' questions'} onPress={()=>go('review')}/></View>}
  <InternalStudioCard key={accountId}/>
  <HomeTestCards onChoose={onBuilder} patternCount={patterns.length} disabled={busy} onPatterns={()=>{setEditing(false);go('pattern');}}/>
+ <LevelBank onOpen={onBuilder} disabled={busy}/>
  </>}
  {tab==='papers'&&<PaperLibrary files={savedFiles} busy={busy} onDownload={paper=>run(()=>openAccountPaper(paper))} onShare={file=>run(()=>shareFile(file))} onSaveCopy={file=>run(()=>saveCopy(file))}/>}
  {tab==='pattern'&&!editing&&<><Button title="‹ Home" compact quiet onPress={()=>go('home')}/><Heading title="Saved patterns" subtitle="Save a question sequence and use it again."/><Button title="+ New pattern" primary disabled={busy} onPress={newPattern}/><ActionRow title="Continue current setup" subtitle={title+' · '+total+' questions'} onPress={()=>{setEditing(true);setStep(0);}}/>{patterns.map(p=><View key={p.id} style={box}><Text style={styles.title}>{p.name}</Text><Text style={styles.muted}>{p.spec.sections.reduce((n,s)=>n+s.slots.length,0)} questions · {p.spec.sections.map(s=>s.label).join(', ')}</Text><View style={[styles.row,{marginTop:12}]}><Button title="Use pattern" compact onPress={()=>openPattern(p.id,true)}/><Button title="Edit" compact quiet onPress={()=>openPattern(p.id)}/><Button title="Delete" compact quiet danger disabled={busy} onPress={()=>run(async()=>{if(await ask('Delete pattern?','Downloaded papers remain available.')){await call('pattern-delete',{id:p.id});setPatterns(old=>old.filter(x=>x.id!==p.id));if(patternId===p.id)setPatternId(null);}})}/></View></View>)}{!patterns.length&&<Text style={[styles.muted,{marginTop:22}]}>No saved patterns yet. Create one, or continue your current setup.</Text>}</>}

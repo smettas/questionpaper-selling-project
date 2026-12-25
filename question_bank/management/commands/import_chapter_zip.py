@@ -43,7 +43,7 @@ class Command(BaseCommand):
         created = updated = unchanged = 0
         with transaction.atomic():
             chapter = reuse_named_entry(Chapter, manifest["chapter"],
-                                        subject=manifest["subject"], level=manifest["level"])
+                                        subject=manifest["subject"], level=manifest["level"], track="")
             topics = {topic: reuse_named_entry(Subtopic, topic, chapter=chapter) for topic, _ in counts}
             for uid, topic, difficulty, answer, content in records:
                 fingerprint = sha256(f"structured-v1:{manifest['subject']}:{manifest['level']}:{uid}".encode()).hexdigest()

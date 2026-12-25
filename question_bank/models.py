@@ -11,13 +11,24 @@ class Chapter(models.Model):
     subject = models.CharField(max_length=16, choices=Subject.choices)
     level = models.PositiveSmallIntegerField(choices=[(11, "Class 11"), (12, "Class 12")])
     name = models.CharField(max_length=150)
+    # Exam-level sections (PUC, KCET, NEET, JEE) are separate chapters with
+    # their own questions; the regular bank is track "".
+    class Track(models.TextChoices):
+        BANK = "", "Question bank"
+        PUC = "puc", "PUC level"
+        KCET = "kcet", "KCET level"
+        NEET = "neet", "NEET level"
+        JEE = "jee", "JEE Main level"
+
+    track = models.CharField(max_length=8, blank=True, default="", choices=Track.choices, db_index=True)
 
     class Meta:
         ordering = ["subject", "level", "name"]
-        unique_together = [("subject", "level", "name")]
+        unique_together = [("subject", "level", "track", "name")]
 
     def __str__(self):
-        return f"{self.get_subject_display()} · Class {self.level} · {self.name}"
+        label = f"{self.get_subject_display()} · Class {self.level} · {self.name}"
+        return f"{label} · {self.get_track_display()}" if self.track else label
 
 
 class Subtopic(models.Model):

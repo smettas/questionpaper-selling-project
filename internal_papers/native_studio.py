@@ -43,7 +43,7 @@ def assignment_data(a):
 
 
 def catalog(a):
-    return {'chapters':list(Chapter.objects.filter(subject=a.subject).values('id','name','level').annotate(total=Count('subtopic__question',filter=Q(subtopic__question__active=True))).order_by('level','name')),'topics':list(Subtopic.objects.filter(chapter__subject=a.subject).values('id','chapter_id','name').annotate(total=Count('question',filter=Q(question__active=True))).order_by('name'))}
+    return {'chapters':list(Chapter.objects.filter(subject=a.subject,track='').values('id','name','level').annotate(total=Count('subtopic__question',filter=Q(subtopic__question__active=True))).order_by('level','name')),'topics':list(Subtopic.objects.filter(chapter__subject=a.subject,chapter__track='').values('id','chapter_id','name').annotate(total=Count('question',filter=Q(question__active=True))).order_by('name'))}
 
 
 def preview(q):

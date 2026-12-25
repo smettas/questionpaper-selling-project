@@ -96,7 +96,7 @@ class Command(BaseCommand):
         try:
             with transaction.atomic():
                 chapter = reuse_named_entry(
-                    Chapter, options["chapter"], subject=options["subject"], level=options["level"],
+                    Chapter, options["chapter"], subject=options["subject"], level=options["level"], track="",
                 )
                 subtopic = reuse_named_entry(Subtopic, options["subtopic"], chapter=chapter)
                 for answer, image, fingerprint, needs_review, hint_image, is_aligned in prepared:

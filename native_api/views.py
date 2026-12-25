@@ -139,7 +139,15 @@ def endpoint(request,action):
     if request.method!=methods[action]:return fail('Method not allowed.',405)
     try:
         if action=='me':return JsonResponse({'name':request.user.get_full_name() or request.user.get_username(),'account_id':request.user.pk})
-        if action=='catalog':return delegate(request,patterns.catalog)
+        if action=='catalog':
+            track=request.GET.get('track','')
+            if not track:return delegate(request,patterns.catalog)
+            # Exam-level sections: their own chapters, never mixed with the bank.
+            from question_bank.models import Chapter as _Chapter
+            if track not in _Chapter.Track.values:raise ValueError('Choose a valid level.')
+            from question_bank.bank_stats import catalog as _level_catalog
+            chapters,topics=_level_catalog(track)
+            return JsonResponse({'chapters':chapters,'topics':topics,'missing':{},'track':track})
         if action=='counts':return delegate(request,syllabus.counts)
         if action=='stats':
             # One small table per subject; the app sums it locally, so filters cost no requests.

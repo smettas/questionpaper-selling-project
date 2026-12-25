@@ -82,3 +82,64 @@ class BankStatsTests(TestCase):
         self.assertEqual(chapter["types"], {"mcq": 3, "numerical": 2, "statement": 4, "diagram": 1})
         topic = next(t for t in r["topics"] if t["id"] == self.t1.pk)
         self.assertEqual(topic["difficulty"], {"easy": 3, "hard": 2})
+
+
+@override_settings(BANK_STATS_TTL=600)
+class LevelTrackTests(TestCase):
+    """High level sections are separate chapters that never show in the regular bank."""
+
+    def setUp(self):
+        bank_stats.invalidate()
+        self.user = get_user_model().objects.create_user("levels", password="test-password-long")
+        self.client = Client()
+        token = self.client.post("/api/mobile/v1/login/", json.dumps({"username": "levels", "password": "test-password-long"}),
+                                 content_type="application/json").json()["token"]
+        self.auth = {"HTTP_AUTHORIZATION": "Bearer " + token}
+
+    def write(self, rows, track="kcet"):
+        import tempfile, os
+        handle, path = tempfile.mkstemp(suffix=".json")
+        os.close(handle)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"subject": "chemistry", "class": 11, "track": track, "chapter": "Some Basic Concepts of Chemistry", "questions": rows}, f)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def row(self, stem, answer=2, kind="mcq"):
+        return {"topic": "Mole concept", "type": kind, "stem": stem, "options": ["1 mol", "2 mol", "3 mol", "4 mol"], "answer": answer,
+                "hint": "Moles = mass divided by molar mass."}
+
+    def test_import_and_separation(self):
+        from django.core.management import call_command
+        bank = Chapter.objects.create(subject="chemistry", level=11, name="Some Basic Concepts of Chemistry")
+        make(Subtopic.objects.create(chapter=bank, name="Mole concept"), 2)
+        rows = [self.row("How many moles are present in 36 g of water, molar mass 18 g per mol?"),
+                self.row("How many moles of oxygen atoms are present in one mole of carbon dioxide gas?", 2)]
+        call_command("import_level_bank", self.write(rows), "--publish", stdout=__import__("io").StringIO())
+        level = Chapter.objects.get(track="kcet")
+        self.assertEqual(level.name, bank.name)  # same name, separate section
+        q = Question.objects.get(subtopic__chapter=level, structured__stem__startswith="How many moles are present")
+        self.assertEqual((q.correct_option, q.difficulty, q.active), (2, "moderate", True))
+        self.assertTrue(q.structured["hint"].startswith("(2) 2 mol."))
+        regular = self.client.get("/api/mobile/v1/catalog/", **self.auth).json()
+        self.assertEqual([c["id"] for c in regular["chapters"]], [bank.pk])
+        kcet = self.client.get("/api/mobile/v1/catalog/?track=kcet", **self.auth).json()
+        self.assertEqual([c["id"] for c in kcet["chapters"]], [level.pk])
+        self.assertEqual(kcet["chapters"][0]["available"], 2)
+        self.assertEqual(self.client.get("/api/mobile/v1/catalog/?track=board", **self.auth).status_code, 400)
+        # A paper from the level section samples only its own questions.
+        topic = Subtopic.objects.get(chapter=level)
+        r = self.client.post("/api/mobile/v1/sample/", json.dumps({"subject": "chemistry", "chapters": [level.pk], "topics": [topic.pk], "count": 2, "difficulty": ""}),
+                             content_type="application/json", **self.auth).json()
+        self.assertEqual({x["chapter_id"] for x in r["questions"]}, {level.pk})
+
+    def test_import_rejects_repeats_and_bad_rows(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        stem = "How many moles are present in 36 g of water, molar mass 18 g per mol?"
+        with self.assertRaisesMessage(CommandError, "repeats an earlier question"):
+            call_command("import_level_bank", self.write([self.row(stem), self.row(stem)]), "--dry-run")
+        bad = self.row("How many moles of oxygen atoms are present in one mole of carbon dioxide?")
+        bad["options"] = ["1", "1", "2", "3"]
+        with self.assertRaisesMessage(CommandError, "options repeat"):
+            call_command("import_level_bank", self.write([bad]), "--dry-run")
