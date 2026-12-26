@@ -118,6 +118,9 @@ class Command(BaseCommand):
         parser.add_argument("--publish", action="store_true")
         parser.add_argument("--update", action="store_true",
                             help="Refresh explanation, difficulty and metadata of questions already imported.")
+        parser.add_argument("--replace", action="store_true",
+                            help="Make this file the chapter's whole set: refresh questions already imported and "
+                                 "hide (not delete) the chapter's other questions, so saved papers keep them.")
 
     def handle(self, *args, **options):
         try:
@@ -127,9 +130,16 @@ class Command(BaseCommand):
             raise CommandError(str(exc)) from exc
         existing = Question.objects.filter(subtopic__chapter__subject=subject, subtopic__chapter__level=level,
                                            subtopic__chapter__track=track, subtopic__chapter__name=chapter_name)
+        prints = [fingerprint_of(subject, level, track, q) for q in rows]
+        retired = existing.none()
+        if options["replace"]:
+            options["update"] = True
+            # Questions this file replaces leave the bank, so new ones are not compared with them.
+            retired = existing.exclude(fingerprint__in=prints)
+            existing = existing.filter(fingerprint__in=prints)
         if options["update"]:
             # Questions already imported are refreshed, not compared with themselves.
-            existing = existing.exclude(fingerprint__in=[fingerprint_of(subject, level, track, q) for q in rows])
+            existing = existing.exclude(fingerprint__in=prints)
         stems = [q.structured.get("stem", "") for q in existing.only("structured") if isinstance(q.structured, dict)]
         seen = {norm(s) for s in stems}
         guard = Guard(stems)
@@ -159,6 +169,8 @@ class Command(BaseCommand):
         self.stdout.write("Answer key spread: " + ", ".join(f"({k}) {answers[k]}" for k in range(1, 5)))
         for topic, n in sorted(Counter(q["topic"] for q in rows).items()):
             self.stdout.write(f"  {topic}: {n}")
+        if options["replace"]:
+            self.stdout.write(f"Replaces {retired.filter(active=True).count()} published questions of this chapter.")
         if options["dry_run"]:
             return
         created = updated = 0
@@ -196,7 +208,10 @@ class Command(BaseCommand):
                     # The setter's estimate, not the generic rubric's, for these questions.
                     Question.objects.filter(pk=row.pk).update(solve_seconds=q["seconds"])
                 created += new
+            hidden = retired.filter(active=True).update(active=False)
         if updated:
             self.stdout.write(f"Refreshed {updated} questions already imported.")
+        if options["replace"]:
+            self.stdout.write(f"Hid {hidden} questions this file replaces.")
         self.stdout.write(self.style.SUCCESS(f"Imported {created} new questions into {chapter}"
                                              f" ({'published' if options['publish'] else 'not published'})."))

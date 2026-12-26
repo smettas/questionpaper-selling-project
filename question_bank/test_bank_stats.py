@@ -144,6 +144,30 @@ class LevelTrackTests(TestCase):
         with self.assertRaisesMessage(CommandError, "options repeat"):
             call_command("import_level_bank", self.write([bad]), "--dry-run")
 
+    def test_replace_hides_old_set_and_allows_rewording(self):
+        from io import StringIO
+        from django.core.management import call_command
+        kept = "How many moles are present in 36 g of water, molar mass 18 g per mol?"
+        old = "How many moles of oxygen atoms are present in one mole of carbon dioxide gas?"
+        call_command("import_level_bank", self.write([self.row(kept), self.row(old)]), "--publish", stdout=StringIO())
+        level = Chapter.objects.get(track="kcet")
+        retired = Question.objects.get(subtopic__chapter=level, structured__stem=old)
+        # A close rewording of the old question is refused while the old one is in the bank...
+        new = "How many moles of oxygen atoms are present in one mole of carbon dioxide?"
+        rows = [self.row(kept, 3), self.row(new)]
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command("import_level_bank", self.write(rows), "--dry-run", "--update")
+        # ...but --replace takes the file as the whole set.
+        out = StringIO()
+        call_command("import_level_bank", self.write(rows), "--publish", "--replace", stdout=out)
+        self.assertIn("Hid 1 questions", out.getvalue())
+        live = Question.objects.filter(subtopic__chapter=level, active=True)
+        self.assertEqual(sorted(q.structured["stem"] for q in live), sorted([kept, new]))
+        self.assertEqual(live.get(structured__stem=kept).correct_option, 3)  # refreshed, not duplicated
+        retired.refresh_from_db()
+        self.assertFalse(retired.active)  # hidden, not deleted
+
     def test_import_rejects_number_only_twins(self):
         from django.core.management import call_command
         from django.core.management.base import CommandError
