@@ -12,6 +12,16 @@ File shape:
 Every question is checked before anything is saved: four distinct options,
 an answer from 1 to 4, a worked hint, valid maths, and no repeated or
 reworded question within the level chapter.
+
+Version 2 files ("version": 2, the OJAS ONE four-level brief) also give, for
+every question: "subtopic", "kp" (key-point ids from the chapter map file),
+"cognitive", "difficulty", "seconds" (estimated solving time of an average
+student), "steps" (reasoning steps) and "key_point" (the learning point,
+shown after the explanation). All questions are original practice questions
+("source": "original"); no previous-year reference is claimed.
+
+    python manage.py import_level_bank file.json --publish --update
+refreshes the explanation and metadata of questions already imported.
 """
 import json
 from collections import Counter
@@ -30,6 +40,25 @@ from .import_paper import reuse_named_entry
 TRACKS = ("puc", "kcet", "neet", "jee")
 DIFFICULTY = {"puc": "easy", "kcet": "moderate", "neet": "hard", "jee": "hard"}
 TYPES = ("mcq", "numerical", "statement", "assertion-reason", "matching")
+COGNITIVE = ("recall", "understanding", "application", "analysis", "problem-solving")
+LEVELS = ("easy", "moderate", "hard")
+
+
+def check_v2(q):
+    """Metadata the four-level brief asks for on every question."""
+    for key in ("subtopic", "key_point"):
+        if not isinstance(q.get(key), str) or len(q[key].strip()) < 3:
+            raise ValueError(f"missing {key}")
+    if not isinstance(q.get("kp"), list) or not q["kp"] or not all(isinstance(k, str) and k for k in q["kp"]):
+        raise ValueError("kp must list key-point ids")
+    if q.get("cognitive") not in COGNITIVE:
+        raise ValueError(f"cognitive must be one of {', '.join(COGNITIVE)}")
+    if q.get("difficulty") not in LEVELS:
+        raise ValueError("difficulty must be easy, moderate or hard")
+    if type(q.get("seconds")) is not int or not 10 <= q["seconds"] <= 600:
+        raise ValueError("seconds must be a whole number from 10 to 600")
+    if type(q.get("steps")) is not int or not 1 <= q["steps"] <= 12:
+        raise ValueError("steps must be a whole number from 1 to 12")
 
 
 def norm(text):
@@ -67,11 +96,17 @@ def check(data):
             if type(q.get("answer")) is not int or not 1 <= q["answer"] <= 4:
                 raise ValueError("answer must be 1 to 4")
             validate_content({"stem": q["stem"], "options": options, "hint": q["hint"]})
+            if data.get("version") == 2:
+                check_v2(q)
         except (ValueError, RuntimeError) as exc:
             problems.append(f"{where}: {exc}")
     if problems:
         raise ValueError("\n".join(problems[:40]))
     return subject, level, track, " ".join(chapter.split()), rows
+
+
+def fingerprint_of(subject, level, track, q):
+    return sha256(f"level-v1:{subject}:{level}:{track}:{norm(q['stem'])}".encode()).hexdigest()
 
 
 class Command(BaseCommand):
@@ -81,6 +116,8 @@ class Command(BaseCommand):
         parser.add_argument("file", type=Path)
         parser.add_argument("--dry-run", action="store_true")
         parser.add_argument("--publish", action="store_true")
+        parser.add_argument("--update", action="store_true",
+                            help="Refresh explanation, difficulty and metadata of questions already imported.")
 
     def handle(self, *args, **options):
         try:
@@ -90,6 +127,9 @@ class Command(BaseCommand):
             raise CommandError(str(exc)) from exc
         existing = Question.objects.filter(subtopic__chapter__subject=subject, subtopic__chapter__level=level,
                                            subtopic__chapter__track=track, subtopic__chapter__name=chapter_name)
+        if options["update"]:
+            # Questions already imported are refreshed, not compared with themselves.
+            existing = existing.exclude(fingerprint__in=[fingerprint_of(subject, level, track, q) for q in rows])
         stems = [q.structured.get("stem", "") for q in existing.only("structured") if isinstance(q.structured, dict)]
         seen = {norm(s) for s in stems}
         guard = Guard(stems)
@@ -121,7 +161,7 @@ class Command(BaseCommand):
             self.stdout.write(f"  {topic}: {n}")
         if options["dry_run"]:
             return
-        created = 0
+        created = updated = 0
         with transaction.atomic():
             chapter = reuse_named_entry(Chapter, chapter_name, subject=subject, level=level, track=track)
             topics = {}
@@ -132,14 +172,31 @@ class Command(BaseCommand):
                 hint = q["hint"].strip()
                 if not hint.startswith(f"({q['answer']})"):
                     hint = f"({q['answer']}) {q['options'][q['answer'] - 1]}. {hint}"
+                if q.get("key_point"):
+                    hint = f"{hint} Key point: {q['key_point'].strip()}"
                 content = {"stem": q["stem"].strip(), "options": [o.strip() for o in q["options"]], "hint": hint,
                            "diagrams": [], "type": q["type"]}
+                if data.get("version") == 2:
+                    content["meta"] = {"subtopic": " ".join(q["subtopic"].split()), "kp": q["kp"],
+                                       "cognitive": q["cognitive"], "steps": q["steps"],
+                                       "seconds": q["seconds"], "source": "original"}
                 kind, visual = classify_question(content, q["type"], subject)
-                fingerprint = sha256(f"level-v1:{subject}:{level}:{track}:{norm(q['stem'])}".encode()).hexdigest()
-                _, new = Question.objects.get_or_create(fingerprint=fingerprint, defaults=dict(
-                    subtopic=topics[name], difficulty=DIFFICULTY[track], question_kind=kind,
+                difficulty = q.get("difficulty") or DIFFICULTY[track]
+                fingerprint = fingerprint_of(subject, level, track, q)
+                row, new = Question.objects.get_or_create(fingerprint=fingerprint, defaults=dict(
+                    subtopic=topics[name], difficulty=difficulty, question_kind=kind,
                     question_visual=visual, correct_option=q["answer"], structured=content,
                     active=options["publish"]))
+                if not new and options["update"]:
+                    row.subtopic, row.difficulty, row.correct_option = topics[name], difficulty, q["answer"]
+                    row.structured, row.question_kind, row.question_visual = content, kind, visual
+                    row.save()
+                    updated += 1
+                if q.get("seconds"):
+                    # The setter's estimate, not the generic rubric's, for these questions.
+                    Question.objects.filter(pk=row.pk).update(solve_seconds=q["seconds"])
                 created += new
+        if updated:
+            self.stdout.write(f"Refreshed {updated} questions already imported.")
         self.stdout.write(self.style.SUCCESS(f"Imported {created} new questions into {chapter}"
                                              f" ({'published' if options['publish'] else 'not published'})."))
