@@ -96,6 +96,7 @@ def reuse(user, pk):
         ch = q.subtopic.chapter
         questions.append({"id": q.pk, "subject": ch.get_subject_display(), "chapter": ch.name, "chapter_id": ch.pk,
                           "level": ch.level, "subtopic": q.subtopic.name, "topic_id": q.subtopic_id,
-                          "difficulty": q.difficulty, "kind": q.question_kind, "visual": q.question_visual})
+                          "difficulty": q.difficulty, "kind": q.question_kind, "visual": q.question_visual,
+                          "solve_seconds": q.solve_seconds})
     return JsonResponse({"title": row.title, "institution": row.institution, "questions": questions,
                          "missing": len(row.question_ids) - len(questions)})

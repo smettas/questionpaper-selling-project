@@ -90,7 +90,7 @@ def blocks(text):
 
 def serialize(row):
     c=row.structured if isinstance(row.structured,dict) else {}
-    result={'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'answer':row.correct_option,'level':row.subtopic.chapter.level,'stem_blocks':blocks(c.get('stem','')),'options':[tokens(o) for o in c.get('options',[])],'hint_blocks':blocks(c.get('hint','')),'diagrams':[]}
+    result={'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'solve_seconds':getattr(row,'solve_seconds',None),'answer':row.correct_option,'level':row.subtopic.chapter.level,'stem_blocks':blocks(c.get('stem','')),'options':[tokens(o) for o in c.get('options',[])],'hint_blocks':blocks(c.get('hint','')),'diagrams':[]}
     for d in c.get('diagrams',[]):
         if isinstance(d,dict) and isinstance(d.get('png'),str):
             try:
@@ -167,7 +167,7 @@ def endpoint(request,action):
             page, raw_count = diverse_page(query, request, int(size))
             questions=[]
             for row in page:
-                questions.append({'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'level':row.subtopic.chapter.level})
+                questions.append({'id':row.pk,'subject':row.subtopic.chapter.get_subject_display(),'chapter':row.subtopic.chapter.name,'chapter_id':row.subtopic.chapter_id,'topic_id':row.subtopic_id,'subtopic':row.subtopic.name,'difficulty':row.difficulty,'kind':row.question_kind,'visual':row.question_visual,'solve_seconds':getattr(row,'solve_seconds',None),'level':row.subtopic.chapter.level})
             return JsonResponse({'questions':questions,'page':page.number,'pages':page.paginator.num_pages,'count':page.paginator.count,'raw_count':raw_count,'page_size':int(size)})
         from . import premium
         if action=='history':return premium.history(request.user)

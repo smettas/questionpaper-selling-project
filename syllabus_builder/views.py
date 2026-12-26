@@ -244,12 +244,15 @@ def sample(request):
         topic_ids = {row[2] for row in picked}
         chapter_map = {x.pk: x for x in Chapter.objects.filter(pk__in=chapter_ids)}
         topic_map = dict(Subtopic.objects.filter(pk__in=topic_ids).values_list("id", "name"))
+        # Small heap column only: never touches the large structured JSON.
+        seconds = dict(Question.objects.filter(pk__in=[row[0] for row in picked]).values_list("pk", "solve_seconds"))
         questions = []
         for pk, chapter, topic, difficulty, kind, visual in picked:
             ch = chapter_map[chapter]
             questions.append({"id": pk, "subject": ch.get_subject_display(), "chapter": ch.name,
                               "chapter_id": chapter, "level": ch.level, "subtopic": topic_map[topic],
-                              "topic_id": topic, "difficulty": difficulty, "kind": kind, "visual": visual})
+                              "topic_id": topic, "difficulty": difficulty, "kind": kind, "visual": visual,
+                              "solve_seconds": seconds.get(pk)})
         return JsonResponse({"questions": questions, "count": len(questions)})
     except ValueError as exc:
         return error(str(exc))
@@ -260,7 +263,7 @@ def serialize(row):
     return {"id": row.pk, "subject": row.subtopic.chapter.get_subject_display(),
             "chapter": row.subtopic.chapter.name, "level": row.subtopic.chapter.level,
             "subtopic": row.subtopic.name, "difficulty": row.difficulty,
-            "kind": row.question_kind, "visual": row.question_visual,
+            "kind": row.question_kind, "visual": row.question_visual, "solve_seconds": getattr(row, "solve_seconds", None),
             "answer": row.correct_option, "preview": inline_preview(row.structured),
             "image": reverse("question-asset", args=[row.pk, "question"]),
             "hint": reverse("question-asset", args=[row.pk, "hint"]) if row.hint or row.structured else None}

@@ -64,6 +64,15 @@ class Question(models.Model):
     # computed (the readers then fall back to the stem); "" = unique question.
     family = models.CharField(max_length=64, null=True, blank=True, editable=False)
     wording = models.CharField(max_length=32, blank=True, default="", editable=False)
+    # Difficulty rubric (question_bank/difficulty_rubric.py): estimated seconds an
+    # average, adequately prepared student needs; NULL = not estimated or flagged.
+    solve_seconds = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
+    # The label the question had before the rubric reclassified it ("" = never
+    # reclassified), so a reclassification can always be undone.
+    original_difficulty = models.CharField(max_length=8, blank=True, default="", editable=False)
+    # Set when the rubric found the question incomplete (no stem, missing or
+    # repeated options) and left its difficulty as it was.
+    review_flag = models.CharField(max_length=24, blank=True, default="")
 
     class Meta:
         indexes = [
@@ -79,11 +88,17 @@ class Question(models.Model):
         stem = self.structured.get("stem") if isinstance(self.structured, dict) else None
         self.family, self.wording = stored_keys(self.subtopic.chapter.subject, stem, self.question_visual)
 
+    def refresh_estimate(self):
+        from .difficulty_rubric import analyse
+        result = analyse(self.structured, self.question_kind, self.question_visual, self.subtopic.chapter.subject)
+        self.solve_seconds = result["seconds"]
+
     def save(self, *args, **kwargs):
         self.refresh_keys()
+        self.refresh_estimate()
         fields = kwargs.get("update_fields")
         if fields is not None:
-            kwargs["update_fields"] = {*fields, "family", "wording"}
+            kwargs["update_fields"] = {*fields, "family", "wording", "solve_seconds"}
         super().save(*args, **kwargs)
 
     def __str__(self):
