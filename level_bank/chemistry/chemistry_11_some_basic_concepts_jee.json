@@ -1,658 +1,103 @@
-{
- "subject": "chemistry",
- "class": 11,
- "track": "jee",
- "chapter": "Some Basic Concepts of Chemistry",
- "questions": [
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of atoms in 0.1 mol of a triatomic gas is",
-   "options": [
-    "3.600 × 10<sup>23</sup>",
-    "1.806 × 10<sup>23</sup>",
-    "6.022 × 10<sup>22</sup>",
-    "1.800 × 10<sup>22</sup>"
-   ],
-   "answer": 2,
-   "hint": "0.1 × 3 × 6.022 × 10<sup>23</sup> = 1.806 × 10<sup>23</sup>."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of neutrons in 7 mg of <sup>14</sup>C is",
-   "options": [
-    "2.41 × 10<sup>21</sup>",
-    "1.81 × 10<sup>21</sup>",
-    "3.01 × 10<sup>20</sup>",
-    "4.82 × 10<sup>21</sup>"
-   ],
-   "answer": 1,
-   "hint": "7 × 10<sup>−3</sup> / 14 = 5 × 10<sup>−4</sup> mol; 8 neutrons each: 4 × 10<sup>−3</sup> mol = 2.41 × 10<sup>21</sup>."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "A gas mixture contains 56 g N<sub>2</sub>, 44 g CO<sub>2</sub> and 16 g CH<sub>4</sub>. The mole fraction of N<sub>2</sub> is",
-   "options": [
-    "0.25",
-    "0.33",
-    "0.48",
-    "0.50"
-   ],
-   "answer": 4,
-   "hint": "Moles 2, 1 and 1; x(N<sub>2</sub>) = 2 / 4 = 0.50."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The total number of valence electrons in 4.2 g of N<sup>3−</sup> ions is",
-   "options": [
-    "4.2 N<sub>A</sub>",
-    "2.4 N<sub>A</sub>",
-    "1.6 N<sub>A</sub>",
-    "3.2 N<sub>A</sub>"
-   ],
-   "answer": 2,
-   "hint": "4.2 / 14 = 0.3 mol; each N<sup>3−</sup> has 5 + 3 = 8 valence electrons: 2.4 mol."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The mass of one mole of electrons (m<sub>e</sub> = 9.11 × 10<sup>−31</sup> kg) is about",
-   "options": [
-    "5.48 × 10<sup>−7</sup> kg",
-    "1.66 × 10<sup>−27</sup> kg",
-    "9.11 × 10<sup>−31</sup> kg",
-    "5.48 × 10<sup>−4</sup> kg"
-   ],
-   "answer": 1,
-   "hint": "9.11 × 10<sup>−31</sup> × 6.022 × 10<sup>23</sup> = 5.48 × 10<sup>−7</sup> kg."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "mcq",
-   "stem": "The number of hydrogen atoms in 0.9 g of glucose (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) is the same as in",
-   "options": [
-    "0.8 g of CH<sub>4</sub>",
-    "0.48 g of N<sub>2</sub>H<sub>4</sub>",
-    "0.15 g of C<sub>2</sub>H<sub>6</sub>",
-    "0.17 g of NH<sub>3</sub>"
-   ],
-   "answer": 2,
-   "hint": "Glucose: 0.005 mol × 12 = 0.06 mol H. N<sub>2</sub>H<sub>4</sub>: 0.015 × 4 = 0.06; NH<sub>3</sub> 0.03; C<sub>2</sub>H<sub>6</sub> 0.03; CH<sub>4</sub> 0.2."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "An element has isotopes of mass 10 u and 11 u. If its average atomic mass is 10.8 u, the abundance of the heavier isotope is",
-   "options": [
-    "20%",
-    "92%",
-    "80%",
-    "8%"
-   ],
-   "answer": 3,
-   "hint": "10(1 − f) + 11f = 10.8 gives f = 0.8."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "Copper (average atomic mass 63.5 u) has isotopes <sup>63</sup>Cu and <sup>65</sup>Cu. The ratio of <sup>63</sup>Cu to <sup>65</sup>Cu atoms is",
-   "options": [
-    "2 : 1",
-    "1 : 3",
-    "1 : 1",
-    "3 : 1"
-   ],
-   "answer": 4,
-   "hint": "63 + 2f = 63.5 gives f(<sup>65</sup>Cu) = 0.25, so 0.75 : 0.25 = 3 : 1."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "0.2 g of an organic compound containing only C, H and O gives 0.44 g of CO<sub>2</sub> and 0.18 g of H<sub>2</sub>O on complete combustion. The mass per cent of oxygen in it is",
-   "options": [
-    "40%",
-    "60%",
-    "30%",
-    "10%"
-   ],
-   "answer": 3,
-   "hint": "C = 0.44 × 12/44 = 0.12 g; H = 0.18 × 2/18 = 0.02 g; O = 0.2 − 0.14 = 0.06 g = 30%."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "A compound contains 54.55% C, 9.09% H and 36.36% O, and its vapour density is 44. Its molecular formula is",
-   "options": [
-    "C<sub>3</sub>H<sub>4</sub>O<sub>3</sub>",
-    "C<sub>4</sub>H<sub>8</sub>O<sub>2</sub>",
-    "C<sub>5</sub>H<sub>12</sub>O",
-    "C<sub>2</sub>H<sub>4</sub>O"
-   ],
-   "answer": 2,
-   "hint": "Ratio C 4.55 : H 9.09 : O 2.27 = 2 : 4 : 1 → C<sub>2</sub>H<sub>4</sub>O (44). Molar mass = 2 × 44 = 88, so n = 2."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "A compound of X and Y has 75% X by mass. If the atomic mass of X is three times that of Y, the formula of the compound is",
-   "options": [
-    "XY",
-    "X<sub>2</sub>Y",
-    "XY<sub>3</sub>",
-    "X<sub>3</sub>Y"
-   ],
-   "answer": 1,
-   "hint": "Let Y = a, X = 3a: moles X = 75/3a = 25/a, moles Y = 25/a, ratio 1 : 1."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "Haemoglobin contains 0.34% iron by mass. If each molecule has 4 iron atoms (Fe = 56), its molar mass is about",
-   "options": [
-    "2.6 × 10<sup>5</sup> g mol<sup>−1</sup>",
-    "1.6 × 10<sup>4</sup> g mol<sup>−1</sup>",
-    "6.6 × 10<sup>4</sup> g mol<sup>−1</sup>",
-    "3.3 × 10<sup>4</sup> g mol<sup>−1</sup>"
-   ],
-   "answer": 3,
-   "hint": "M = 4 × 56 / 0.0034 = 6.59 × 10<sup>4</sup> g mol<sup>−1</sup>."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "mcq",
-   "stem": "For 4NH<sub>3</sub> + 5O<sub>2</sub> → 4NO + 6H<sub>2</sub>O, 1 mol of NH<sub>3</sub> and 1 mol of O<sub>2</sub> are mixed. Which statement is correct?",
-   "options": [
-    "1.5 mol of H<sub>2</sub>O is formed",
-    "All the O<sub>2</sub> is consumed",
-    "All the NH<sub>3</sub> is consumed",
-    "1.0 mol of NO is formed"
-   ],
-   "answer": 2,
-   "hint": "1 mol NH<sub>3</sub> needs 1.25 mol O<sub>2</sub>, so O<sub>2</sub> is limiting: NO = 0.8 mol, H<sub>2</sub>O = 1.2 mol, 0.2 mol NH<sub>3</sub> left."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "The mass of 80% pure CaCO<sub>3</sub> that reacts completely with 50 mL of 0.5 M HCl (CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub>) is",
-   "options": [
-    "1.25 g",
-    "1.00 g",
-    "1.56 g",
-    "2.50 g"
-   ],
-   "answer": 3,
-   "hint": "HCl = 0.025 mol, so CaCO<sub>3</sub> = 0.0125 mol = 1.25 g pure; 1.25 / 0.80 = 1.56 g."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "1.84 g of a mixture of CaCO<sub>3</sub> and MgCO<sub>3</sub> on strong heating leaves 0.96 g of CaO and MgO. The mass of CaCO<sub>3</sub> in the mixture is",
-   "options": [
-    "1.20 g",
-    "0.50 g",
-    "1.00 g",
-    "0.84 g"
-   ],
-   "answer": 3,
-   "hint": "x + y = 1.84 and (56/100)x + (40/84)y = 0.96 give x = 1.00 g CaCO<sub>3</sub>."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "The volume of 0.1 M AgNO<sub>3</sub> needed to precipitate all the chloride from 50 mL of 0.2 M BaCl<sub>2</sub> is",
-   "options": [
-    "50 mL",
-    "100 mL",
-    "400 mL",
-    "200 mL"
-   ],
-   "answer": 4,
-   "hint": "Cl<sup>−</sup> = 2 × 0.2 × 0.05 = 0.02 mol; V = 0.02 / 0.1 = 0.2 L."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "1 g of Mg (24 g mol<sup>−1</sup>) is burnt in a closed vessel containing 0.5 g of O<sub>2</sub>. The reactant left over and its mass are",
-   "options": [
-    "O<sub>2</sub>, 0.25 g",
-    "O<sub>2</sub>, 0.16 g",
-    "Mg, 0.75 g",
-    "Mg, 0.25 g"
-   ],
-   "answer": 4,
-   "hint": "2Mg + O<sub>2</sub> → 2MgO. 0.5 g O<sub>2</sub> (0.0156 mol) uses 0.03125 mol Mg = 0.75 g, leaving 0.25 g Mg."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "The volume of air (20% O<sub>2</sub> by volume) needed to burn 1 L of methane completely, at the same T and P, is",
-   "options": [
-    "10 L",
-    "2 L",
-    "5 L",
-    "20 L"
-   ],
-   "answer": 1,
-   "hint": "CH<sub>4</sub> + 2O<sub>2</sub>: 2 L O<sub>2</sub> needed, which is in 2 / 0.20 = 10 L of air."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "4 g of a metal M (atomic mass 40) reacts with excess HCl to form MCl<sub>2</sub>. The volume of H<sub>2</sub> released at STP (22.4 L mol<sup>−1</sup>) is",
-   "options": [
-    "2.24 L",
-    "4.48 L",
-    "22.4 L",
-    "1.12 L"
-   ],
-   "answer": 1,
-   "hint": "M + 2HCl → MCl<sub>2</sub> + H<sub>2</sub>: 0.1 mol M gives 0.1 mol H<sub>2</sub> = 2.24 L."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "A 2 m aqueous NaOH solution (40 g mol<sup>−1</sup>) has density 1.08 g mL<sup>−1</sup>. Its molarity is",
-   "options": [
-    "2.16 M",
-    "1.08 M",
-    "1.85 M",
-    "2.0 M"
-   ],
-   "answer": 4,
-   "hint": "1000 g water + 80 g NaOH = 1080 g = 1000 mL of solution, so 2 mol per litre."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "The molality of 3 M aqueous NaCl (density 1.25 g mL<sup>−1</sup>, 58.5 g mol<sup>−1</sup>) is",
-   "options": [
-    "3.00 m",
-    "2.40 m",
-    "3.85 m",
-    "2.79 m"
-   ],
-   "answer": 4,
-   "hint": "1 L = 1250 g; NaCl = 175.5 g; water = 1074.5 g; m = 3 / 1.0745 = 2.79 m."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "The mole fraction of urea in an aqueous solution is 0.05. Its molality is",
-   "options": [
-    "0.05 m",
-    "2.92 m",
-    "2.78 m",
-    "5.26 m"
-   ],
-   "answer": 2,
-   "hint": "0.05 mol urea per 0.95 mol water = 17.1 g; m = 0.05 / 0.0171 = 2.92 m."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "100 mL of 0.3 M HCl is mixed with 200 mL of 0.15 M H<sub>2</sub>SO<sub>4</sub>. Assuming complete ionisation, the concentration of H<sup>+</sup> in the mixture is",
-   "options": [
-    "0.30 M",
-    "0.15 M",
-    "0.20 M",
-    "0.45 M"
-   ],
-   "answer": 1,
-   "hint": "H<sup>+</sup> = 0.03 + 2 × 0.03 = 0.09 mol in 0.3 L = 0.30 M."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "The mass of water to be added to 100 g of 20% (w/w) NaOH solution to make it 5% (w/w) is",
-   "options": [
-    "100 g",
-    "200 g",
-    "400 g",
-    "300 g"
-   ],
-   "answer": 4,
-   "hint": "20 g NaOH must be 5% of the final mass, 400 g; add 400 − 100 = 300 g."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "2.05 M aqueous acetic acid (60 g mol<sup>−1</sup>) has density 1.02 g mL<sup>−1</sup>. Its molality is about",
-   "options": [
-    "3.28 m",
-    "2.29 m",
-    "2.05 m",
-    "1.14 m"
-   ],
-   "answer": 2,
-   "hint": "1 L = 1020 g; acid = 123 g; water = 897 g; m = 2.05 / 0.897 = 2.29 m."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "A measured length of 0.002340 m written in scientific notation with the correct significant figures is",
-   "options": [
-    "2.3400 × 10<sup>−3</sup> m",
-    "2.340 × 10<sup>−3</sup> m",
-    "2.34 × 10<sup>−3</sup> m",
-    "0.234 × 10<sup>−2</sup> m"
-   ],
-   "answer": 2,
-   "hint": "0.002340 has four significant figures (2, 3, 4 and the final 0), so 2.340 × 10<sup>−3</sup>."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "numerical",
-   "stem": "A cube of edge 1.50 cm has a mass of 10.2 g. Its density with the correct significant figures is",
-   "options": [
-    "6.80 g cm<sup>−3</sup>",
-    "3.02 g cm<sup>−3</sup>",
-    "3.022 g cm<sup>−3</sup>",
-    "3.0 g cm<sup>−3</sup>"
-   ],
-   "answer": 2,
-   "hint": "V = 1.50<sup>3</sup> = 3.375 cm<sup>3</sup>; d = 10.2 / 3.375 = 3.022 → three significant figures: 3.02."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "numerical",
-   "stem": "On a new scale °X, water freezes at 20 °X and boils at 220 °X. A temperature of 50 °C on this scale is",
-   "options": [
-    "100 °X",
-    "145 °X",
-    "70 °X",
-    "120 °X"
-   ],
-   "answer": 4,
-   "hint": "200 °X span = 100 °C, so X = 20 + 2 × 50 = 120 °X."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "numerical",
-   "stem": "A cube of a metal of density 2.70 g cm<sup>−3</sup> has a mass of 270 g. Its edge length is about",
-   "options": [
-    "5.00 cm",
-    "3.00 cm",
-    "10.0 cm",
-    "4.64 cm"
-   ],
-   "answer": 4,
-   "hint": "V = 270 / 2.70 = 100 cm<sup>3</sup>; edge = 100<sup>1/3</sup> = 4.64 cm."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "1.375 g of cupric oxide gives 1.098 g of copper on reduction. In another experiment 1.179 g of copper gives 1.476 g of cupric oxide. These results illustrate the law of",
-   "options": [
-    "multiple proportions",
-    "conservation of mass",
-    "definite proportions",
-    "gaseous volumes"
-   ],
-   "answer": 3,
-   "hint": "Copper is 79.85% and 79.88% of the oxide in the two experiments: the same composition."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "numerical",
-   "stem": "Nitrogen forms N<sub>2</sub>O, NO, N<sub>2</sub>O<sub>3</sub> and NO<sub>2</sub>. The masses of oxygen combining with 28 g of nitrogen in these oxides are in the ratio",
-   "options": [
-    "1 : 2 : 3 : 5",
-    "2 : 1 : 3 : 4",
-    "1 : 2 : 3 : 4",
-    "1 : 1 : 2 : 2"
-   ],
-   "answer": 3,
-   "hint": "Per 28 g N: 16, 32, 48 and 64 g O, i.e. 1 : 2 : 3 : 4."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "numerical",
-   "stem": "At constant T and P, 10 mL of a gaseous hydrocarbon needs 30 mL of O<sub>2</sub> for complete combustion and gives 20 mL of CO<sub>2</sub>. The hydrocarbon is",
-   "options": [
-    "C<sub>2</sub>H<sub>4</sub>",
-    "C<sub>2</sub>H<sub>6</sub>",
-    "CH<sub>4</sub>",
-    "C<sub>2</sub>H<sub>2</sub>"
-   ],
-   "answer": 1,
-   "hint": "C<sub>x</sub>H<sub>y</sub> + (x + y/4)O<sub>2</sub>: x = 2, x + y/4 = 3 so y = 4."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "numerical",
-   "stem": "20 mL of CO and 30 mL of O<sub>2</sub> are exploded and cooled to the original conditions. The total volume of gas left is",
-   "options": [
-    "50 mL",
-    "40 mL",
-    "20 mL",
-    "30 mL"
-   ],
-   "answer": 2,
-   "hint": "2CO + O<sub>2</sub> → 2CO<sub>2</sub>: 20 mL CO uses 10 mL O<sub>2</sub>, forms 20 mL CO<sub>2</sub>; 20 mL O<sub>2</sub> is left. Total 40 mL."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "statement",
-   "stem": "Consider the following statements:\nA. The molecular mass of SO<sub>2</sub> is 64.1 u (S = 32.1, O = 16.0).\nB. The average atomic mass of an element depends on the natural abundance of its isotopes.\nC. The mass of one <sup>12</sup>C atom is 1.9926 × 10<sup>−23</sup> g.\nD. Molecular mass is the correct term for the ionic lattice of NaCl.\nWhich of the statements given above are correct?",
-   "options": [
-    "A and B only",
-    "A, B and C only",
-    "A, B, C and D",
-    "B, C and D only"
-   ],
-   "answer": 2,
-   "hint": "D is wrong: NaCl has formula units, so formula mass is used."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "statement",
-   "stem": "Consider the following statements:\nA. 22 g of CO<sub>2</sub> and 16 g of O<sub>2</sub> contain the same number of molecules.\nB. 1 mol of H<sub>2</sub>O and 1 mol of NH<sub>3</sub> contain the same number of hydrogen atoms.\nC. 2 g of H<sub>2</sub> and 32 g of O<sub>2</sub> contain the same number of atoms.\nWhich of the statements given above are correct?",
-   "options": [
-    "A, B and C",
-    "B and C only",
-    "A and B only",
-    "A and C only"
-   ],
-   "answer": 4,
-   "hint": "A: 0.5 mol each. B: 2 mol vs 3 mol of H atoms, wrong. C: 2 mol of atoms each."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "statement",
-   "stem": "For 2SO<sub>2</sub> + O<sub>2</sub> → 2SO<sub>3</sub>, starting with 2 mol of SO<sub>2</sub> and 2 mol of O<sub>2</sub>:\nA. SO<sub>2</sub> is the limiting reagent.\nB. 2 mol of SO<sub>3</sub> are formed.\nC. 1 mol of O<sub>2</sub> remains unreacted.\nD. The total amount of gas at the end is 4 mol.\nWhich of the statements given above are correct?",
-   "options": [
-    "A, B and C only",
-    "A, B, C and D",
-    "A and B only",
-    "B, C and D only"
-   ],
-   "answer": 1,
-   "hint": "At the end: 2 mol SO<sub>3</sub> + 1 mol O<sub>2</sub> = 3 mol, so D is wrong."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "statement",
-   "stem": "Consider the following statements:\nA. Molality m and molarity M are related by m = 1000M / (1000d − M × M<sub>B</sub>), where d is density in g mL<sup>−1</sup> and M<sub>B</sub> is the molar mass of the solute.\nB. The mole fraction of the solvent decreases as the molality increases.\nC. For dilute aqueous solutions, molality and molarity are nearly equal.\nWhich of the statements given above are correct?",
-   "options": [
-    "B and C only",
-    "A and C only",
-    "A, B and C",
-    "A and B only"
-   ],
-   "answer": 3,
-   "hint": "All three are correct; for dilute water solutions 1 L of solution has close to 1 kg of water."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): The theoretical yield of a reaction is calculated from the limiting reagent.\nReason (R): The percentage yield of a correctly measured reaction cannot exceed 100%.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 2,
-   "hint": "Both are true, but R does not explain why the limiting reagent fixes the theoretical yield."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): On dilution, the number of moles of solute stays the same.\nReason (R): M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub> holds for dilution.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 2,
-   "hint": "Both are true; R is a consequence of A, not its explanation."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): Equal masses of O<sub>2</sub> and O<sub>3</sub> contain the same number of oxygen atoms.\nReason (R): O<sub>2</sub> and O<sub>3</sub> are both made up only of oxygen atoms.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 1,
-   "hint": "Both are true; since both contain only oxygen, equal mass means equal moles of O atoms."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): Glucose and acetic acid have the same percentage composition.\nReason (R): Glucose and acetic acid both have the empirical formula CH<sub>2</sub>O.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 1,
-   "hint": "Both are true and the common empirical formula explains the equal composition."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): Carbon-12 is chosen as the standard for atomic masses.\nReason (R): Carbon-12 has the highest natural abundance of all isotopes.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 3,
-   "hint": "A is true; R is false. Carbon-12 was chosen by international agreement, not for being the most abundant isotope."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "matching",
-   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) 22 g of CO<sub>2</sub> | (1) 2 mol\n(B) 8 g of O<sub>2</sub> | (2) 0.25 mol\n(C) 4 g of H<sub>2</sub> | (3) 1 mol\n(D) 17 g of NH<sub>3</sub> | (4) 0.5 mol",
-   "options": [
-    "A–1, B–2, C–4, D–3",
-    "A–4, B–2, C–1, D–3",
-    "A–4, B–2, C–3, D–1",
-    "A–2, B–4, C–1, D–3"
-   ],
-   "answer": 2,
-   "hint": "22/44 = 0.5; 8/32 = 0.25; 4/2 = 2; 17/17 = 1."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "matching",
-   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) 12 g of C burnt completely | (1) 36 g of H<sub>2</sub>O\n(B) 4 g of H<sub>2</sub> burnt completely | (2) 64 g of SO<sub>2</sub>\n(C) 32 g of S burnt completely | (3) 40 g of MgO\n(D) 24 g of Mg burnt completely | (4) 44 g of CO<sub>2</sub>",
-   "options": [
-    "A–1, B–4, C–2, D–3",
-    "A–3, B–1, C–2, D–4",
-    "A–4, B–1, C–2, D–3",
-    "A–4, B–2, C–1, D–3"
-   ],
-   "answer": 3,
-   "hint": "1 mol C → 44 g CO<sub>2</sub>; 2 mol H<sub>2</sub> → 36 g H<sub>2</sub>O; 1 mol S → 64 g SO<sub>2</sub>; 1 mol Mg → 40 g MgO."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of moles of oxygen atoms in 24 g of ozone (O<sub>3</sub>) is",
-   "options": [
-    "0.75",
-    "0.5",
-    "1.5",
-    "3.0"
-   ],
-   "answer": 3,
-   "hint": "24 / 48 = 0.5 mol O<sub>3</sub> = 1.5 mol O atoms."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "2.76 g of silver carbonate (Ag<sub>2</sub>CO<sub>3</sub>, 276 g mol<sup>−1</sup>) is heated strongly. The mass of the residue (Ag = 108) is",
-   "options": [
-    "2.16 g",
-    "2.64 g",
-    "2.48 g",
-    "2.32 g"
-   ],
-   "answer": 1,
-   "hint": "Ag<sub>2</sub>CO<sub>3</sub> → 2Ag + CO<sub>2</sub> + ½O<sub>2</sub>; 0.01 mol gives 0.02 mol Ag = 2.16 g."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "10 g of CaCO<sub>3</sub> is decomposed with a percentage yield of 80%. The mass of CaO obtained is",
-   "options": [
-    "5.60 g",
-    "4.40 g",
-    "3.52 g",
-    "4.48 g"
-   ],
-   "answer": 4,
-   "hint": "Theoretical CaO = 5.6 g; 80% of 5.6 = 4.48 g."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "10 mL of H<sub>2</sub>SO<sub>4</sub> solution is exactly neutralised by 20 mL of 0.1 M NaOH. The molarity of the acid is",
-   "options": [
-    "0.05 M",
-    "0.40 M",
-    "0.20 M",
-    "0.10 M"
-   ],
-   "answer": 4,
-   "hint": "NaOH = 0.002 mol; acid = 0.001 mol in 0.010 L = 0.10 M."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "A hydrate of Na<sub>2</sub>SO<sub>4</sub> (anhydrous 142 g mol<sup>−1</sup>) loses 55.9% of its mass on heating to the anhydrous salt. The number of water molecules per formula unit is",
-   "options": [
-    "10",
-    "5",
-    "7",
-    "12"
-   ],
-   "answer": 1,
-   "hint": "Hydrate mass = 142 / 0.441 = 322; water = 180 g = 10 H<sub>2</sub>O."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of moles of Cl<sup>−</sup> ions in 2.22 g of CaCl<sub>2</sub> (111 g mol<sup>−1</sup>) is",
-   "options": [
-    "0.02",
-    "0.01",
-    "0.04",
-    "0.08"
-   ],
-   "answer": 3,
-   "hint": "2.22 / 111 = 0.02 mol CaCl<sub>2</sub>, giving 0.04 mol Cl<sup>−</sup>."
-  }
- ]
-}
+{"version": 2, "subject": "chemistry", "class": 11, "track": "jee", "chapter": "Some Basic Concepts of Chemistry", "source": "original",
+"questions": [
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1", "KP15"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "10 g of a mixture of common salt and sand is shaken with water and filtered; the dried residue weighs 3.5 g. The mass percent of salt in the mixture is", "options": ["35%", "53.8%", "6.5%", "65%"], "answer": 4, "hint": "Salt dissolves: 10 − 3.5 = 6.5 g.", "key_point": "Separating a mixture by solubility."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 85, "steps": 3, "stem": "A white solid melts sharply at a fixed temperature, and on strong heating gives two gases in a fixed mass ratio every time. The solid is best described as", "options": ["A homogeneous mixture", "A compound", "An element", "A heterogeneous mixture"], "answer": 2, "hint": "Fixed composition and chemical decomposition indicate a compound.", "key_point": "Identifying compounds."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "statement", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Consider the statements:\nI. A homogeneous mixture can have variable composition.\nII. All solutions are homogeneous mixtures.\nIII. A compound has properties different from those of its elements.\nIV. An element can be broken into simpler substances by chemical means.\nHow many statements are correct?", "options": ["One", "Two", "Three", "Four"], "answer": 3, "hint": "IV is false.", "key_point": "Properties of matter types."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "A new temperature scale X reads 20 °X at the freezing point and 220 °X at the boiling point of water. A temperature of 50 °C on this scale is", "options": ["100 °X", "70 °X", "140 °X", "120 °X"], "answer": 4, "hint": "200 °X spans 100 °C, so 2 °X per °C: 20 + 100.", "key_point": "Linear scale conversion."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "On a scale X, ice melts at −10 °X and water boils at 140 °X. The reading on scale X that corresponds to 300 K is about", "options": ["40.3 °X", "30.3 °X", "26.9 °X", "50.0 °X"], "answer": 2, "hint": "26.85 °C × 1.5 − 10 ≈ 30.3.", "key_point": "Linear scale conversion."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 95, "steps": 4, "stem": "The volume of a cube of edge 100 pm, expressed in cm³, is", "options": ["1 × 10⁻²⁰ cm³", "1 × 10⁻²⁴ cm³", "1 × 10⁻⁶ cm³", "1 × 10⁻³⁰ cm³"], "answer": 2, "hint": "100 pm = 10⁻⁸ cm; cube it.", "key_point": "Prefix conversions with powers."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The density of SO₂ gas at STP in g L⁻¹ is about", "options": ["1.43", "0.64", "64", "2.86"], "answer": 4, "hint": "64 g occupies 22.4 L.", "key_point": "Gas density from molar volume."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "A metal sphere of radius 1.0 cm weighs 33 g. Its density is about", "options": ["10.5 g cm⁻³", "33 g cm⁻³", "7.9 g cm⁻³", "4.2 g cm⁻³"], "answer": 3, "hint": "Volume = 4/3 π r³ = 4.19 cm³.", "key_point": "Density of a regular solid."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "numerical", "cognitive": "application", "difficulty": "hard", "seconds": 90, "steps": 4, "stem": "The value of (0.0236 × 4.12)/(2.0 × 10) reported to the correct number of significant figures is", "options": ["4.86 × 10⁻³", "5 × 10⁻³", "4.9 × 10⁻³", "4.862 × 10⁻³"], "answer": 3, "hint": "2.0 has two significant figures; 0.09723/20 = 0.004862.", "key_point": "Least significant figures in division."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "numerical", "cognitive": "application", "difficulty": "hard", "seconds": 90, "steps": 4, "stem": "The mass of a beaker is 25.36 g and with liquid 42.7 g. The mass of liquid, correctly reported, is", "options": ["17 g", "17.3 g", "17.34 g", "17.340 g"], "answer": 2, "hint": "Subtraction keeps one decimal place.", "key_point": "Least decimal places."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "statement", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Consider the statements:\nI. 0.00500 has three significant figures.\nII. 5.00 × 10⁻³ and 0.00500 have the same number of significant figures.\nIII. 500 has three significant figures without doubt.\nIV. 5.0 × 10² has two significant figures.\nHow many statements are correct?", "options": ["One", "Two", "Three", "Four"], "answer": 3, "hint": "500 written without a decimal point is ambiguous.", "key_point": "Ambiguity of trailing zeros."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Which pair has the same number of significant figures?", "options": ["0.050 and 0.0500", "2.30 and 2.3", "500.0 and 5.0 × 10²", "0.0050 and 5.0 × 10⁻³"], "answer": 4, "hint": "Both have two significant figures.", "key_point": "Comparing sig figs."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Three students report the mass of a 2.000 g sample as A: 1.95, 1.94, 1.96; B: 2.01, 1.99, 2.00; C: 2.10, 1.90, 2.00. The ranking for accuracy of the mean and precision is", "options": ["C best on both", "B best on both; C accurate mean but least precise; A precise but inaccurate", "All equally good", "A best on both"], "answer": 2, "hint": "Compare spread and deviation of the mean.", "key_point": "Accuracy and precision."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The density 1 g cm⁻³ expressed in pound per cubic foot (1 lb = 453.6 g, 1 ft = 30.48 cm) is about", "options": ["453.6", "28.3", "62.4", "1.00"], "answer": 3, "hint": "1 ft³ = 28317 cm³; 28317/453.6 ≈ 62.4.", "key_point": "Multi-step dimensional analysis."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "1.375 g of cupric oxide was reduced by H₂ to give 1.098 g Cu. In another experiment 1.179 g Cu dissolved in HNO₃ and ignited gave 1.476 g CuO. The percentages of Cu in the two samples are about", "options": ["79.9% and 80.9%", "80% and 75%", "72% and 80%", "79.9% and 79.9%"], "answer": 4, "hint": "1.098/1.375 and 1.179/1.476.", "key_point": "Verifying definite proportions."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "Two oxides of a metal contain 22.2% and 30.0% oxygen. If the first oxide is MO, the formula of the second is", "options": ["MO₂", "M₂O₃", "M₂O", "M₃O₄"], "answer": 2, "hint": "O per g metal: 0.2853 and 0.4286, ratio 2 : 3.", "key_point": "Multiple proportions to formulae."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "Elements A and B form compounds with 0.15 g and 0.30 g of A combining with 1 g of B. In a third compound 0.45 g A combines with 1 g B. These data illustrate", "options": ["Reciprocal proportions", "Gaseous volumes", "Definite proportions", "Multiple proportions"], "answer": 4, "hint": "0.15 : 0.30 : 0.45 = 1 : 2 : 3.", "key_point": "Multiple proportions."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "1.0 g of magnesium is burnt in a closed vessel containing 0.5 g of oxygen. The total mass inside the vessel after reaction is", "options": ["1.67 g", "0.83 g", "1.5 g", "1.25 g"], "answer": 3, "hint": "Mass is conserved in a closed vessel.", "key_point": "Conservation in a closed system."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "In the reaction, 6.3 g of NaHCO₃ is added to 15 g of acetic acid solution; the residue weighs 18 g. The mass of CO₂ released is", "options": ["3.3 g", "0.3 g", "2.7 g", "21.3 g"], "answer": 1, "hint": "21.3 − 18 = 3.3 g.", "key_point": "Mass lost as gas."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "10 mL of a gaseous hydrocarbon is burnt with excess O₂. Contraction on cooling is 25 mL and a further 30 mL is absorbed by KOH. The hydrocarbon is", "options": ["C₂H₆", "C₃H₄", "C₃H₈", "C₃H₆"], "answer": 4, "hint": "CO₂ = 30 mL gives x = 3; 10(1 + y/4) = 25 gives y = 6.", "key_point": "Eudiometry."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "20 mL of a mixture of CH₄ and C₂H₄ needs 50 mL of O₂ for complete combustion. The volume percent of CH₄ in the mixture is", "options": ["75%", "50%", "40%", "25%"], "answer": 2, "hint": "2a + 3(20 − a) = 50 gives a = 10.", "key_point": "Mixture analysis by volumes."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "100 mL of O₂ is passed through an ozoniser and the volume becomes 90 mL. The volume of ozone formed is", "options": ["30 mL", "10 mL", "20 mL", "15 mL"], "answer": 3, "hint": "3O₂ → 2O₃; contraction 1 per 2 O₃.", "key_point": "Volume change in ozonisation."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "15 mL of a gaseous hydrocarbon needs 45 mL O₂ for complete combustion and gives 30 mL CO₂. Its formula is", "options": ["C₂H₆", "C₂H₂", "C₂H₄", "C₃H₆"], "answer": 3, "hint": "x = 2; x + y/4 = 3 gives y = 4.", "key_point": "Formula from combustion volumes."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "40 mL of CO is mixed with 30 mL of O₂ and sparked. The total volume of gas left (same T, P) is", "options": ["70 mL", "40 mL", "60 mL", "50 mL"], "answer": 4, "hint": "40 mL CO uses 20 mL O₂: 40 CO₂ + 10 O₂.", "key_point": "Gas reaction with excess."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Assertion (A): 1 volume of H₂ and 1 volume of Cl₂ give 2 volumes of HCl.\nReason (R): Hydrogen and chlorine exist as diatomic molecules.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "Without splitting H₂ and Cl₂ into atoms, two volumes of HCl cannot form.", "key_point": "Avogadro's explanation."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Assertion (A): Dalton's theory is consistent with the law of multiple proportions.\nReason (R): Atoms combine only in simple whole-number ratios according to Dalton.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "Whole atoms give whole-number mass ratios.", "key_point": "Dalton explains multiple proportions."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Assertion (A): According to modern views, all atoms of an element are not identical in mass.\nReason (R): Isotopes have the same number of protons but different numbers of neutrons.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "Isotopes differ in mass.", "key_point": "Modification of Dalton's theory."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "statement", "cognitive": "analysis", "difficulty": "hard", "seconds": 95, "steps": 3, "stem": "Consider the statements:\nI. Dalton's theory treats atoms as indivisible.\nII. Dalton's theory explains why atoms combine.\nIII. Dalton's theory explains Gay-Lussac's law.\nIV. Dalton's theory explains the law of definite proportions.\nHow many statements are correct?", "options": ["One", "Two", "Three", "Four"], "answer": 2, "hint": "II and III are limitations.", "key_point": "Scope of Dalton's theory."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "Argon has ³⁶Ar (35.968 u, 0.337%), ³⁸Ar (37.963 u, 0.063%) and ⁴⁰Ar (39.962 u, 99.600%). Its average atomic mass is about", "options": ["38.00 u", "39.95 u", "37.96 u", "39.00 u"], "answer": 2, "hint": "Weighted sum of the three.", "key_point": "NCERT average atomic mass."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The mass of one ¹²C atom in grams is", "options": ["1.993 × 10⁻²³ g", "1.66 × 10⁻²⁴ g", "2.0 × 10⁻²² g", "12 g"], "answer": 1, "hint": "12/6.022 × 10²³.", "key_point": "Mass of a single atom."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "An element X has isotopes of mass 63 u and 65 u and average atomic mass 63.5 u. The ratio of the lighter to the heavier isotope is", "options": ["1 : 3", "2 : 1", "1 : 1", "3 : 1"], "answer": 4, "hint": "63x + 65(1 − x) = 63.5 gives x = 0.75.", "key_point": "Abundance ratio."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "If the atomic mass unit were defined as 1/6 of the mass of a ¹²C atom, the molar mass of water would become", "options": ["9 g mol⁻¹", "18 g mol⁻¹", "36 g mol⁻¹", "3 g mol⁻¹"], "answer": 1, "hint": "The new unit is twice as large, so numbers halve.", "key_point": "Changing the reference scale."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "If Avogadro's number were 1 × 10²⁴ instead of 6.022 × 10²³, the mass of one mole of ¹²C would be about", "options": ["12 g", "19.9 g", "6 g", "7.2 g"], "answer": 2, "hint": "Mass of one atom stays 1.993 × 10⁻²³ g.", "key_point": "Mass of a mole depends on N_A."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "0.5 g of a gas occupies 280 mL at STP. Its molar mass is", "options": ["14 g mol⁻¹", "20 g mol⁻¹", "40 g mol⁻¹", "80 g mol⁻¹"], "answer": 3, "hint": "280 mL = 0.0125 mol.", "key_point": "Molar mass from STP volume."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The formula mass of K₄[Fe(CN)₆]·3H₂O (K = 39, Fe = 56) is", "options": ["386 u", "422 u", "368 u", "404 u"], "answer": 2, "hint": "156 + 56 + 156 + 54 = 422.", "key_point": "Formula mass of complexes."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The number of water molecules in one drop (0.05 mL, density 1 g mL⁻¹) is about", "options": ["3.0 × 10²²", "1.67 × 10²³", "1.67 × 10²¹", "6.02 × 10²³"], "answer": 3, "hint": "0.05/18 mol × N_A.", "key_point": "Counting molecules."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "The number of oxygen atoms in 0.1 mol of CuSO₄·5H₂O is", "options": ["5.42 × 10²³", "2.41 × 10²³", "3.01 × 10²³", "6.02 × 10²²"], "answer": 1, "hint": "9 O per formula unit: 0.9 mol.", "key_point": "Atoms in hydrates."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The ratio of the number of molecules in 1 g of H₂ to that in 1 g of O₂ is", "options": ["1 : 1", "1 : 16", "8 : 1", "16 : 1"], "answer": 4, "hint": "0.5 mol versus 1/32 mol.", "key_point": "Ratio of moles."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The number of neutrons in 3.4 g of NH₃ (N-14, H-1) is", "options": ["6.02 × 10²³", "2.0 × 10²⁴", "8.43 × 10²³", "1.4 × 10²⁴"], "answer": 3, "hint": "0.2 mol × 7 neutrons × N_A.", "key_point": "Subatomic particles per mole."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The number of valence electrons in 4.2 g of N³⁻ ion (N = 14) is", "options": ["3.2 N_A", "2.4 N_A", "1.6 N_A", "4.2 N_A"], "answer": 2, "hint": "0.3 mol × 8 valence electrons.", "key_point": "Electrons in ions."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "Which has the maximum number of molecules?", "options": ["16 g O₂", "16 g NO₂", "7 g N₂", "2 g H₂"], "answer": 4, "hint": "Moles: 0.25, 1, 0.35, 0.5.", "key_point": "Compare moles."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "Equal masses of O₂, H₂ and CH₄ are taken in a container. The ratio of their moles is", "options": ["1 : 16 : 2", "16 : 1 : 2", "1 : 2 : 16", "2 : 16 : 1"], "answer": 1, "hint": "Divide 1 by 32, 2 and 16.", "key_point": "Moles from equal masses."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "One mole of an ideal gas at 273.15 K and 1 bar (the IUPAC standard since 1982) occupies", "options": ["24.8 L", "22.4 L", "11.35 L", "22.7 L"], "answer": 4, "hint": "Molar volume at 1 bar and 0 °C is 22.7 L.", "key_point": "Molar volume at 1 bar."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "0.30 g of an organic compound (C, H, O) on combustion gives 0.44 g CO₂ and 0.18 g H₂O. The percentage of oxygen in it is about", "options": ["6.7%", "46.7%", "53.3%", "40%"], "answer": 3, "hint": "C = 0.12 g, H = 0.02 g, O = 0.16 g.", "key_point": "Combustion analysis."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The percentage of nitrogen in a compound is 28%. If each molecule has one N atom, its minimum molar mass is", "options": ["50 g mol⁻¹", "28 g mol⁻¹", "14 g mol⁻¹", "100 g mol⁻¹"], "answer": 1, "hint": "Working: 14/0.28.", "key_point": "Minimum molar mass."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "Insulin contains 3.4% sulphur by mass. Its minimum molar mass is about", "options": ["1882 g mol⁻¹", "941 g mol⁻¹", "3200 g mol⁻¹", "340 g mol⁻¹"], "answer": 2, "hint": "One S atom: 32/0.034.", "key_point": "Minimum molar mass."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The percentage of water in Na₂CO₃·10H₂O (Na₂CO₃ = 106) is about", "options": ["10%", "45%", "37.1%", "62.9%"], "answer": 4, "hint": "180/286 × 100.", "key_point": "Water of crystallisation."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "Which pair of compounds has the same percentage of carbon?", "options": ["C₂H₄ and C₃H₆", "CH₄ and C₂H₆", "C₂H₂ and C₂H₄", "CO and CO₂"], "answer": 1, "hint": "Both have empirical formula CH₂.", "key_point": "Same empirical formula, same composition."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "0.30 g of a compound (C, H, O) gives 0.44 g CO₂ and 0.18 g H₂O; its vapour density is 30. Its molecular formula is", "options": ["C₂H₄O", "CH₂O", "C₂H₄O₂", "C₃H₆O₃"], "answer": 3, "hint": "Empirical CH₂O (30); M = 60.", "key_point": "Formula from combustion data."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "An iron oxide contains 72.4% iron (Fe = 56). Its empirical formula is", "options": ["Fe₂O", "Fe₃O₄", "Fe₂O₃", "FeO"], "answer": 2, "hint": "1.293 : 1.725 = 3 : 4.", "key_point": "Empirical formula of an oxide."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "2.50 g of hydrated copper sulphate CuSO₄·xH₂O gives 1.595 g of anhydrous salt on heating. The value of x is", "options": ["5", "7", "3", "4"], "answer": 1, "hint": "Water 0.905 g = 0.05 mol; CuSO₄ 0.01 mol.", "key_point": "Formula of a hydrate."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "A compound contains 26.6% K, 35.4% Cr and 38.0% O (K = 39, Cr = 52). Its empirical formula is", "options": ["K₂Cr₃O₁₀", "K₂CrO₄", "K₂Cr₂O₇", "KCrO₂"], "answer": 3, "hint": "0.682 : 0.681 : 2.375 = 2 : 2 : 7.", "key_point": "Empirical formula."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "A hydrocarbon needs 3 times its volume of O₂ and gives twice its volume of CO₂. Its molecular formula is", "options": ["C₂H₆", "C₂H₄", "C₂H₂", "C₃H₆"], "answer": 2, "hint": "x = 2; x + y/4 = 3 gives y = 4.", "key_point": "Formula from gas ratios."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "A compound has C 40%, H 6.7% and O 53.3%. 0.18 g of it in vapour occupies 22.4 mL at STP. Its molecular formula is", "options": ["C₂H₄O₂", "CH₂O", "C₃H₆O₃", "C₆H₁₂O₆"], "answer": 4, "hint": "M = 0.18/0.001 = 180; n = 6.", "key_point": "Molar mass from gas volume."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "A compound with empirical formula C₃H₄O has molar mass 112 g mol⁻¹. The value of n is", "options": ["2", "3", "1", "4"], "answer": 1, "hint": "Empirical mass 56; 112/56 = 2.", "key_point": "Finding n."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The mass of KClO₃ (122.5) needed to supply the oxygen for complete combustion of 1.2 g of carbon is about", "options": ["12.25 g", "24.5 g", "4.08 g", "8.17 g"], "answer": 4, "hint": "0.1 mol O₂ needs 0.0667 mol KClO₃.", "key_point": "Linked reactions."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "A 9.2 g mixture of CaCO₃ and MgCO₃ on complete heating gives 2.24 L of CO₂ at STP. The mass of CaCO₃ in the mixture is", "options": ["6.0 g", "5.0 g", "4.2 g", "4.6 g"], "answer": 2, "hint": "x/100 + (9.2 − x)/84 = 0.1 gives x = 5.0.", "key_point": "Mixture stoichiometry."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The volume of Cl₂ at STP from 8.7 g of MnO₂ with excess HCl (MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O) is", "options": ["4.48 L", "8.96 L", "2.24 L", "1.12 L"], "answer": 3, "hint": "0.1 mol MnO₂ → 0.1 mol Cl₂.", "key_point": "Gas from a solid reactant."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "16.8 g of NaHCO₃ is heated strongly (2NaHCO₃ → Na₂CO₃ + H₂O + CO₂). The mass of the residue is", "options": ["8.4 g", "6.2 g", "12.4 g", "10.6 g"], "answer": 4, "hint": "0.2 mol NaHCO₃ → 0.1 mol Na₂CO₃.", "key_point": "Residue mass."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The volume of O₂ at STP needed to burn 58 g of butane (C₄H₁₀) completely is", "options": ["145.6 L", "72.8 L", "112 L", "291.2 L"], "answer": 1, "hint": "1 mol butane needs 6.5 mol O₂.", "key_point": "Combustion stoichiometry."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The mass of O₂ needed to burn 9 g of glucose completely is", "options": ["19.2 g", "4.8 g", "9.6 g", "32 g"], "answer": 3, "hint": "0.05 mol glucose × 6 O₂.", "key_point": "Respiration stoichiometry."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "10.7 g NH₄Cl is heated with excess slaked lime. The volume of NH₃ evolved at STP is", "options": ["2.24 L", "4.48 L", "1.12 L", "6.72 L"], "answer": 2, "hint": "0.2 mol NH₄Cl → 0.2 mol NH₃.", "key_point": "Gas preparation stoichiometry."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "Sulphur is burnt to SO₂ which is oxidised to SO₃ and absorbed in water to form H₂SO₄. The mass of H₂SO₄ obtainable from 3.2 g of sulphur is", "options": ["4.9 g", "19.6 g", "9.8 g", "3.2 g"], "answer": 3, "hint": "One S atom gives one H₂SO₄.", "key_point": "Multi-step conservation of atoms."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "The mass of 90% pure zinc needed to give 4.48 L of H₂ at STP with excess acid is about", "options": ["14.4 g", "13 g", "11.7 g", "6.5 g"], "answer": 1, "hint": "0.2 mol Zn = 13 g; 13/0.9 = 14.4 g.", "key_point": "Stoichiometry with purity."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "4 g H₂ and 32 g O₂ react and 27 g of water is actually obtained. The percentage yield is", "options": ["84%", "100%", "67%", "75%"], "answer": 4, "hint": "O₂ limits: theoretical 36 g.", "key_point": "Percentage yield."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "100 g of CaCO₃ is treated with 1.5 mol of HCl. The volume of CO₂ at STP is", "options": ["33.6 L", "16.8 L", "22.4 L", "11.2 L"], "answer": 2, "hint": "HCl limits: 0.75 mol CO₂.", "key_point": "Limiting reagent."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "20.8 g of BaCl₂ is mixed with 14.2 g of Na₂SO₄ in solution. The mass of BaSO₄ (233) precipitated is", "options": ["11.65 g", "23.3 g", "35 g", "46.6 g"], "answer": 2, "hint": "Both are 0.1 mol; 1 : 1 reaction.", "key_point": "Exact stoichiometric mixture."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "5.6 g of iron is heated with 4.0 g of sulphur to form FeS. The mass of FeS formed and of excess reagent left are", "options": ["4.4 g FeS and 2 g S", "9.6 g FeS and none", "8.8 g FeS and 0.8 g S", "8.8 g FeS and 0.8 g Fe"], "answer": 3, "hint": "Fe 0.1 mol, S 0.125 mol.", "key_point": "Limiting reagent with masses."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "1 mol of N₂ and 4 mol of H₂ react to completion to form NH₃. The total moles of gas at the end are", "options": ["2", "5", "4", "3"], "answer": 4, "hint": "1 mol N₂ uses 3 mol H₂, leaving 2 mol NH₃ and 1 mol H₂.", "key_point": "Moles after reaction."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "2 mol of SO₂ and 2 mol of O₂ are taken for 2SO₂ + O₂ → 2SO₃. At completion the mole fraction of SO₃ is", "options": ["0.67", "1.0", "0.33", "0.5"], "answer": 1, "hint": "2 mol SO₃ and 1 mol O₂ remain.", "key_point": "Composition after reaction."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "6.0 g of carbon is burnt in 8.0 g of oxygen and both are used up completely. The product is", "options": ["0.25 mol CO and 0.25 mol CO₂", "0.5 mol CO only", "0.25 mol CO₂ only", "0.5 mol CO₂ only"], "answer": 2, "hint": "a + b = 0.5 (C); a/2 + b = 0.25 (O₂) gives a = 0.5, b = 0.", "key_point": "Mixed products from limited oxygen."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "mcq", "cognitive": "analysis", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "For A + 2B → C, equal masses of A (molar mass 20) and B (molar mass 10) are mixed. Which statement is true?", "options": ["A is limiting", "No reaction can occur", "Both are used up completely", "B is limiting"], "answer": 3, "hint": "Equal mass: moles of B are double those of A, matching 1 : 2.", "key_point": "Mole ratio decides limiting reagent."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "An aqueous solution of ethanol has mole fraction of ethanol 0.2. Its molality is about", "options": ["13.9 m", "0.2 m", "2.5 m", "11.1 m"], "answer": 1, "hint": "0.2 mol per 0.8 × 18 = 14.4 g water.", "key_point": "Mole fraction to molality."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The mole fraction of solute in a 1 molal aqueous solution is about", "options": ["0.1", "0.5", "0.18", "0.0177"], "answer": 4, "hint": "1/(1 + 55.5).", "key_point": "Molality to mole fraction."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "25 g of a 20% (w/w) solution is mixed with 75 g of a 10% (w/w) solution of the same solute. The mass percent of the mixture is", "options": ["15%", "30%", "7.5%", "12.5%"], "answer": 4, "hint": "(5 + 7.5)/100.", "key_point": "Mixing percent solutions."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "4.9 g of H₂SO₄ is dissolved to make 500 mL solution. 25 mL of it is diluted to 100 mL. The molarity of the diluted solution is", "options": ["0.0125 M", "0.1 M", "0.025 M", "0.05 M"], "answer": 3, "hint": "0.1 M diluted 4 times.", "key_point": "Serial dilution."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The molarity of pure water (density 1 g mL⁻¹) is about", "options": ["1 M", "55.5 M", "100 M", "18 M"], "answer": 2, "hint": "Working: 1000/18.", "key_point": "Molarity of a pure liquid."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The mass of Na₂CO₃ (106) needed to prepare 250 mL of 0.1 M solution is", "options": ["2.65 g", "5.3 g", "10.6 g", "1.06 g"], "answer": 1, "hint": "0.025 mol × 106.", "key_point": "Preparing a standard solution."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "50 mL of 0.2 M NaOH is mixed with 50 mL of 0.1 M H₂SO₄. The resulting solution is", "options": ["Acidic with 0.05 M H⁺", "Basic with 0.05 M OH⁻", "Basic with 0.1 M OH⁻", "Neutral"], "answer": 4, "hint": "0.01 mol NaOH reacts with 0.005 mol H₂SO₄ exactly.", "key_point": "Neutralisation by molarity."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "100 mL of 0.5 M NaOH is mixed with 100 mL of 0.3 M HCl. The molarity of NaOH left in the mixture is", "options": ["0.05 M", "0.2 M", "0.1 M", "0.4 M"], "answer": 3, "hint": "0.02 mol excess in 0.2 L.", "key_point": "Excess after neutralisation."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "The volume of 0.1 M AgNO₃ needed to precipitate all chloride from 50 mL of 0.2 M BaCl₂ is", "options": ["200 mL", "100 mL", "50 mL", "400 mL"], "answer": 1, "hint": "0.02 mol Cl⁻ needs 0.02 mol Ag⁺.", "key_point": "Precipitation volume."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "The concentration of Cl⁻ ions after mixing 100 mL of 0.1 M NaCl with 100 mL of 0.1 M CaCl₂ is", "options": ["0.2 M", "0.15 M", "0.1 M", "0.3 M"], "answer": 2, "hint": "0.01 + 0.02 mol in 0.2 L.", "key_point": "Ion concentration after mixing."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "2.05 M acetic acid solution has density 1.02 g mL⁻¹. Its molality is about", "options": ["2.28 m", "2.05 m", "2.01 m", "1.85 m"], "answer": 1, "hint": "1020 g solution − 123 g solute = 897 g water.", "key_point": "Molarity to molality."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The molality of a 20% (w/w) aqueous NaOH solution is", "options": ["5 m", "20 m", "4 m", "6.25 m"], "answer": 4, "hint": "20 g (0.5 mol) in 80 g water.", "key_point": "Percent to molality."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 110, "steps": 5, "stem": "The mass of water needed to dissolve 11.7 g of NaCl to make a 0.25 m solution is", "options": ["200 g", "800 g", "500 g", "1000 g"], "answer": 2, "hint": "0.2 mol / 0.25 m = 0.8 kg.", "key_point": "Solvent mass from molality."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "500 g of 0.2 m aqueous urea is mixed with 500 g of 0.4 m aqueous urea. The molality of the mixture is about", "options": ["0.35 m", "0.6 m", "0.3 m", "0.25 m"], "answer": 3, "hint": "Water ≈ 494 g and 488 g; moles 0.0988 + 0.1953; 0.294/0.982.", "key_point": "Mixing molal solutions."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "A 20% (w/w) NaOH solution has density 1.2 g mL⁻¹. Its molarity is", "options": ["2 M", "6 M", "4.8 M", "5 M"], "answer": 2, "hint": "1200 × 0.2 / 40.", "key_point": "Percent and density to molarity."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "A 3.0 M NaCl solution has density 1.25 g mL⁻¹. Its mass percent is about", "options": ["3.0%", "17.6%", "11.7%", "14.0%"], "answer": 4, "hint": "175.5/1250 × 100.", "key_point": "Molarity to mass percent."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "18.4 M H₂SO₄ (98% w/w) needed to prepare 1 L of 0.92 M acid has volume", "options": ["50 mL", "25 mL", "92 mL", "18.4 mL"], "answer": 1, "hint": "0.92/18.4 L.", "key_point": "Dilution of concentrated acid."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "An aqueous glucose solution is 1.0 M and has density 1.2 g mL⁻¹. Its molality is about", "options": ["1.0 m", "0.83 m", "0.98 m", "1.2 m"], "answer": 3, "hint": "1200 − 180 = 1020 g water.", "key_point": "Molarity to molality."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "problem-solving", "difficulty": "hard", "seconds": 115, "steps": 5, "stem": "For a solution of molarity M, density d (g mL⁻¹) and solute molar mass M₂, the molality is", "options": ["1000d/(M M₂)", "M/d", "M d/1000", "1000M/(1000d − M M₂)"], "answer": 4, "hint": "Solvent mass per litre = 1000d − M M₂.", "key_point": "General conversion."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "statement", "cognitive": "analysis", "difficulty": "hard", "seconds": 100, "steps": 4, "stem": "Consider the statements:\nI. Molality changes when the solution is heated.\nII. Molarity changes when the solution is heated.\nIII. Mole fraction changes when the solution is heated.\nIV. Mass percent changes when the solution is heated.\nHow many statements are correct?", "options": ["One", "Two", "Three", "Four"], "answer": 1, "hint": "Only molarity involves volume.", "key_point": "Temperature dependence."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3", "KP10"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 90, "steps": 3, "stem": "Assertion (A): 6.022 × 10²³ has four significant figures.\nReason (R): The power of 10 does not affect the number of significant figures.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "Only 6, 0, 2, 2 count.", "key_point": "Sig figs in notation."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 95, "steps": 4, "stem": "Assertion (A): 1 mol of H₂O and 1 mol of CO₂ at STP occupy the same volume.\nReason (R): Equal moles of gases at the same T and P occupy equal volumes.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 4, "hint": "Water is a liquid at STP.", "key_point": "Molar volume is for gases only."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 95, "steps": 4, "stem": "Assertion (A): The total mass of products equals that of reactants even when gases are evolved.\nReason (R): The law of conservation of mass is valid in an open system where gas escapes.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 3, "hint": "Mass is conserved only if all products are collected.", "key_point": "Open versus closed systems."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16", "KP17"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 95, "steps": 4, "stem": "Assertion (A): For a dilute aqueous solution at 4 °C molarity and molality are nearly equal.\nReason (R): Water has density close to 1 g mL⁻¹, so 1 L of solution contains nearly 1 kg of water.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "Hence moles per litre ≈ moles per kg.", "key_point": "Dilute solution approximation."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "assertion-reason", "cognitive": "analysis", "difficulty": "hard", "seconds": 95, "steps": 4, "stem": "Assertion (A): Two different compounds can have the same empirical formula.\nReason (R): Empirical formula gives only the simplest ratio of atoms.", "options": ["Both A and R are true and R is the correct explanation of A.", "Both A and R are true but R is not the correct explanation of A.", "A is true but R is false.", "A is false but R is true."], "answer": 1, "hint": "C₂H₂ and C₆H₆ both are CH.", "key_point": "Empirical formula limitation."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11", "KP12"], "type": "matching", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 4, "stem": "Match the compound with its mass percent of carbon.\nList I | List II\nA. CH₄ | I. 92.3%\nB. C₂H₂ | II. 75%\nC. CO₂ | III. 27.3%\nD. C₂H₅OH | IV. 52.2%", "options": ["A-II, B-III, C-I, D-IV", "A-I, B-II, C-III, D-IV", "A-II, B-I, C-III, D-IV", "A-II, B-I, C-IV, D-III"], "answer": 3, "hint": "12/16, 24/26, 12/44 and 24/46.", "key_point": "Mass percent of carbon."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15", "KP16", "KP17"], "type": "matching", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 4, "stem": "Match the solution with its concentration.\nList I | List II\nA. 4 g NaOH in 500 mL solution | I. 0.5 m\nB. 9 g glucose in 100 g water | II. 0.2 M\nC. 1 mol A with 4 mol B | III. 0.2 mole fraction\nD. 10 g solute in 50 g solution | IV. 20% w/w", "options": ["A-II, B-I, C-III, D-IV", "A-I, B-II, C-III, D-IV", "A-II, B-I, C-IV, D-III", "A-II, B-III, C-I, D-IV"], "answer": 1, "hint": "0.1/0.5; 0.05/0.1; 1/5; 10/50.", "key_point": "Concentration terms."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6", "KP13"], "type": "matching", "cognitive": "analysis", "difficulty": "hard", "seconds": 110, "steps": 4, "stem": "Match the gas reaction (10 mL of the first gas, excess O₂) with the O₂ volume used.\nList I | List II\nA. CH₄ | I. 35 mL\nB. C₂H₆ | II. 20 mL\nC. C₂H₂ | III. 25 mL\nD. CO | IV. 5 mL", "options": ["A-II, B-III, C-I, D-IV", "A-II, B-I, C-III, D-IV", "A-I, B-II, C-III, D-IV", "A-II, B-I, C-IV, D-III"], "answer": 2, "hint": "2, 3.5, 2.5 and 0.5 volumes of O₂.", "key_point": "Combustion volumes."}
+]}

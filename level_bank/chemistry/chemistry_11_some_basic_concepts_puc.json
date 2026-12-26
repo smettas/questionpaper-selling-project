@@ -1,762 +1,103 @@
-{
- "subject": "chemistry",
- "class": 11,
- "track": "puc",
- "chapter": "Some Basic Concepts of Chemistry",
- "questions": [
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "mcq",
-   "stem": "The SI unit of amount of substance is",
-   "options": [
-    "gram (g)",
-    "mole (mol)",
-    "litre (L)",
-    "kilogram (kg)"
-   ],
-   "answer": 2,
-   "hint": "The mole is one of the seven SI base units and measures the amount of substance."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "mcq",
-   "stem": "The SI unit of temperature is",
-   "options": [
-    "degree Fahrenheit (°F)",
-    "degree Celsius (°C)",
-    "calorie (cal)",
-    "kelvin (K)"
-   ],
-   "answer": 4,
-   "hint": "Kelvin is the SI base unit of thermodynamic temperature."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "numerical",
-   "stem": "A temperature of 25 °C expressed on the kelvin scale is",
-   "options": [
-    "298.15 K",
-    "323.15 K",
-    "248.15 K",
-    "273.15 K"
-   ],
-   "answer": 1,
-   "hint": "K = °C + 273.15 = 25 + 273.15 = 298.15 K."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "numerical",
-   "stem": "20 g of a liquid occupies 25 mL. Its density is",
-   "options": [
-    "0.8 g mL<sup>−1</sup>",
-    "1.25 g mL<sup>−1</sup>",
-    "8.0 g mL<sup>−1</sup>",
-    "0.08 g mL<sup>−1</sup>"
-   ],
-   "answer": 1,
-   "hint": "Density = mass / volume = 20 g / 25 mL = 0.8 g mL<sup>−1</sup>."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "mcq",
-   "stem": "One litre is equal to",
-   "options": [
-    "1 dm<sup>3</sup>",
-    "1 cm<sup>3</sup>",
-    "100 cm<sup>3</sup>",
-    "1 m<sup>3</sup>"
-   ],
-   "answer": 1,
-   "hint": "1 L = 1000 cm<sup>3</sup> = 1 dm<sup>3</sup> = 10<sup>−3</sup> m<sup>3</sup>."
-  },
-  {
-   "topic": "Properties of matter and SI units",
-   "type": "mcq",
-   "stem": "The SI unit of density is",
-   "options": [
-    "g L<sup>−1</sup>",
-    "g cm<sup>−3</sup>",
-    "kg L<sup>−1</sup>",
-    "kg m<sup>−3</sup>"
-   ],
-   "answer": 4,
-   "hint": "Density is a derived unit built from the SI base units of mass (kg) and length (m)."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "mcq",
-   "stem": "Which of the following is a homogeneous mixture?",
-   "options": [
-    "Oil and water",
-    "Air",
-    "Iron filings and sulphur powder",
-    "Sand and water"
-   ],
-   "answer": 2,
-   "hint": "In a homogeneous mixture the composition is uniform throughout; air is a uniform mixture of gases."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "mcq",
-   "stem": "Which of the following is a compound?",
-   "options": [
-    "Ozone",
-    "Air",
-    "Water",
-    "Brass"
-   ],
-   "answer": 3,
-   "hint": "Water has hydrogen and oxygen combined in a fixed ratio by mass; brass and air are mixtures and ozone is an element."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "mcq",
-   "stem": "Which state of matter has a definite volume but no definite shape?",
-   "options": [
-    "Solid",
-    "Both solid and gas",
-    "Liquid",
-    "Gas"
-   ],
-   "answer": 3,
-   "hint": "Liquid particles are close together but can move past one another, so liquids take the shape of the container."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "mcq",
-   "stem": "Which of the following is an element?",
-   "options": [
-    "Diamond",
-    "Ammonia",
-    "Glucose",
-    "Sodium chloride"
-   ],
-   "answer": 1,
-   "hint": "Diamond is a form of carbon and contains only one kind of atom."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "mcq",
-   "stem": "The components of a mixture can be separated by",
-   "options": [
-    "no known method",
-    "physical methods such as filtration, distillation and chromatography",
-    "chemical reactions only",
-    "nuclear reactions"
-   ],
-   "answer": 2,
-   "hint": "The components of a mixture keep their own properties, so physical methods separate them."
-  },
-  {
-   "topic": "Nature of matter",
-   "type": "statement",
-   "stem": "Consider the following statements:\nA. A pure substance has a fixed composition.\nB. Elements and compounds are pure substances.\nC. The constituents of a compound can be separated by simple physical methods.\nWhich of the statements given above are correct?",
-   "options": [
-    "A and C only",
-    "A and B only",
-    "B and C only",
-    "A, B and C"
-   ],
-   "answer": 2,
-   "hint": "C is wrong: the constituents of a compound can be separated only by chemical methods."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "The number of significant figures in 0.0025 is",
-   "options": [
-    "5",
-    "3",
-    "4",
-    "2"
-   ],
-   "answer": 4,
-   "hint": "Zeros to the left of the first non-zero digit are not significant; only 2 and 5 count."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "A student records the mass of a sample as 2.500 g. How many significant figures does this reading have?",
-   "options": [
-    "3",
-    "1",
-    "4",
-    "2"
-   ],
-   "answer": 3,
-   "hint": "Zeros at the right end of a number after the decimal point are significant."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "The number of significant figures in 6.022 × 10<sup>23</sup> is",
-   "options": [
-    "4",
-    "26",
-    "23",
-    "3"
-   ],
-   "answer": 1,
-   "hint": "In scientific notation only the digits of N count: 6, 0, 2 and 2."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "0.00016 written in standard scientific notation (N × 10<sup>n</sup> with 1 ≤ N < 10) is",
-   "options": [
-    "16 × 10<sup>−5</sup>",
-    "0.16 × 10<sup>−3</sup>",
-    "1.6 × 10<sup>−3</sup>",
-    "1.6 × 10<sup>−4</sup>"
-   ],
-   "answer": 4,
-   "hint": "Move the decimal four places to the right to get N = 1.6, so n = −4."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "Precision refers to",
-   "options": [
-    "the number of digits after the decimal point",
-    "the least count of the measuring instrument",
-    "closeness of various measurements of the same quantity to each other",
-    "closeness of a measurement to the true value"
-   ],
-   "answer": 3,
-   "hint": "Precision is about agreement among repeated measurements; accuracy is about agreement with the true value."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "Accuracy of a measurement means",
-   "options": [
-    "a large number of significant figures",
-    "use of SI units",
-    "agreement of repeated readings among themselves",
-    "agreement of the measured value with the true value"
-   ],
-   "answer": 4,
-   "hint": "Accuracy compares a result with the true or accepted value."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "numerical",
-   "stem": "2.3456 rounded off to three significant figures is",
-   "options": [
-    "2.35",
-    "2.34",
-    "2.30",
-    "2.346"
-   ],
-   "answer": 1,
-   "hint": "The digit after 2.34 is 5 followed by 6, so the last retained digit is increased by one: 2.35."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "numerical",
-   "stem": "The product 2.5 × 1.25, reported to the correct number of significant figures, is",
-   "options": [
-    "3.1",
-    "3.12",
-    "3.13",
-    "3.125"
-   ],
-   "answer": 1,
-   "hint": "2.5 × 1.25 = 3.125. The result keeps the least number of significant figures (two, from 2.5): 3.1."
-  },
-  {
-   "topic": "Uncertainty in measurement",
-   "type": "mcq",
-   "stem": "Dimensional analysis (the factor-label method) is mainly used to",
-   "options": [
-    "balance chemical equations",
-    "count significant figures",
-    "convert units from one system to another",
-    "find the true value of a quantity"
-   ],
-   "answer": 3,
-   "hint": "Unit factors such as 1 in = 2.54 cm are multiplied in so that units cancel."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "The law of conservation of mass was put forward by",
-   "options": [
-    "Joseph Proust",
-    "John Dalton",
-    "Amedeo Avogadro",
-    "Antoine Lavoisier"
-   ],
-   "answer": 4,
-   "hint": "Lavoisier showed that in physical and chemical changes there is no net change in mass."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "The law of definite proportions was given by",
-   "options": [
-    "Antoine Lavoisier",
-    "John Dalton",
-    "Joseph Proust",
-    "Joseph Gay Lussac"
-   ],
-   "answer": 3,
-   "hint": "Proust found that a compound always contains exactly the same proportion of elements by mass."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "Water (H<sub>2</sub>O) and hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>) together illustrate the law of",
-   "options": [
-    "gaseous volumes",
-    "definite proportions",
-    "multiple proportions",
-    "conservation of mass"
-   ],
-   "answer": 3,
-   "hint": "With a fixed mass of hydrogen, the masses of oxygen in the two compounds are in the simple ratio 1 : 2."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "In H<sub>2</sub>(g) + Cl<sub>2</sub>(g) → 2HCl(g), the ratio of volumes of H<sub>2</sub> : Cl<sub>2</sub> : HCl at the same temperature and pressure is",
-   "options": [
-    "1 : 1 : 2",
-    "1 : 2 : 2",
-    "1 : 1 : 1",
-    "2 : 1 : 1"
-   ],
-   "answer": 1,
-   "hint": "Gay Lussac's law: gases combine in simple whole-number volume ratios; here 1 volume + 1 volume gives 2 volumes."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "mcq",
-   "stem": "Avogadro's law states that equal volumes of all gases at the same temperature and pressure contain equal numbers of",
-   "options": [
-    "grams",
-    "molecules",
-    "protons",
-    "atoms only"
-   ],
-   "answer": 2,
-   "hint": "Avogadro proposed that equal volumes of gases at the same T and P have the same number of molecules."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "statement",
-   "stem": "Consider the following statements:\nA. Gay Lussac's law deals with the volumes of reacting gases.\nB. The law of definite proportions says a given compound always contains the same elements in the same proportion by mass.\nC. The law of multiple proportions applies to a single compound.\nWhich of the statements given above are correct?",
-   "options": [
-    "B and C only",
-    "A and B only",
-    "A and C only",
-    "A, B and C"
-   ],
-   "answer": 2,
-   "hint": "C is wrong: the law of multiple proportions compares two or more compounds of the same elements."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "matching",
-   "stem": "Match List I with List II and choose the correct option.\nList I | List II\n(A) Lavoisier | (1) Law of definite proportions\n(B) Proust | (2) Law of gaseous volumes\n(C) Gay Lussac | (3) Law of conservation of mass\n(D) Avogadro | (4) Equal volumes contain equal numbers of molecules",
-   "options": [
-    "A–3, B–2, C–1, D–4",
-    "A–4, B–1, C–2, D–3",
-    "A–1, B–3, C–2, D–4",
-    "A–3, B–1, C–2, D–4"
-   ],
-   "answer": 4,
-   "hint": "Lavoisier: conservation of mass; Proust: definite proportions; Gay Lussac: gaseous volumes; Avogadro: equal volumes, equal molecules."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "mcq",
-   "stem": "Which postulate of Dalton's atomic theory does not hold in the modern view?",
-   "options": [
-    "Atoms are neither created nor destroyed in a chemical reaction",
-    "Atoms are indivisible",
-    "Chemical reactions involve reorganisation of atoms",
-    "Compounds form when atoms of different elements combine in a fixed ratio"
-   ],
-   "answer": 2,
-   "hint": "Atoms are made of electrons, protons and neutrons, so they are divisible."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "mcq",
-   "stem": "One atomic mass unit (1 u) is defined as",
-   "options": [
-    "one-sixteenth of the mass of one oxygen atom",
-    "the mass of one hydrogen atom",
-    "the mass of one proton",
-    "one-twelfth of the mass of one carbon-12 atom"
-   ],
-   "answer": 4,
-   "hint": "Atomic masses are measured relative to carbon-12, whose atom is assigned exactly 12 u."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "The mass of 1 u expressed in grams is",
-   "options": [
-    "6.022 × 10<sup>−23</sup> g",
-    "1.66056 × 10<sup>−24</sup> g",
-    "9.109 × 10<sup>−28</sup> g",
-    "1.66056 × 10<sup>−27</sup> g"
-   ],
-   "answer": 2,
-   "hint": "1 u = 1.66056 × 10<sup>−24</sup> g (= 1.66056 × 10<sup>−27</sup> kg)."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "Chlorine has two isotopes, <sup>35</sup>Cl (75%) and <sup>37</sup>Cl (25%). Its average atomic mass is",
-   "options": [
-    "36.5 u",
-    "35.0 u",
-    "36.0 u",
-    "35.5 u"
-   ],
-   "answer": 4,
-   "hint": "0.75 × 35 + 0.25 × 37 = 26.25 + 9.25 = 35.5 u."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "The molecular mass of glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (C = 12 u, H = 1 u, O = 16 u), is",
-   "options": [
-    "180 u",
-    "174 u",
-    "162 u",
-    "186 u"
-   ],
-   "answer": 1,
-   "hint": "6 × 12 + 12 × 1 + 6 × 16 = 72 + 12 + 96 = 180 u."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "mcq",
-   "stem": "For an ionic compound such as NaCl, the term used in place of molecular mass is",
-   "options": [
-    "formula mass",
-    "atomic mass",
-    "isotopic mass",
-    "relative density"
-   ],
-   "answer": 1,
-   "hint": "Ionic solids have no discrete molecules, so the mass of one formula unit (formula mass) is used."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "numerical",
-   "stem": "The formula mass of sodium chloride (Na = 23 u, Cl = 35.5 u) is",
-   "options": [
-    "57.5 u",
-    "46.5 u",
-    "58.5 u",
-    "59.5 u"
-   ],
-   "answer": 3,
-   "hint": "23 + 35.5 = 58.5 u."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "mcq",
-   "stem": "One mole of any substance contains",
-   "options": [
-    "3.011 × 10<sup>23</sup> elementary entities",
-    "1.66 × 10<sup>−24</sup> elementary entities",
-    "6.022 × 10<sup>23</sup> elementary entities",
-    "6.022 × 10<sup>22</sup> elementary entities"
-   ],
-   "answer": 3,
-   "hint": "This number is the Avogadro constant, N<sub>A</sub> = 6.022 × 10<sup>23</sup> mol<sup>−1</sup>."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "mcq",
-   "stem": "The mass of one mole of a substance expressed in grams is called its",
-   "options": [
-    "formula unit",
-    "molar mass",
-    "density",
-    "atomic mass unit"
-   ],
-   "answer": 2,
-   "hint": "Molar mass in g mol<sup>−1</sup> is numerically equal to the atomic, molecular or formula mass in u."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of moles in 36 g of water (H<sub>2</sub>O = 18 g mol<sup>−1</sup>) is",
-   "options": [
-    "1",
-    "0.5",
-    "2",
-    "3"
-   ],
-   "answer": 3,
-   "hint": "n = mass / molar mass = 36 / 18 = 2 mol."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of molecules in 0.5 mol of CO<sub>2</sub> is",
-   "options": [
-    "6.022 × 10<sup>22</sup>",
-    "1.204 × 10<sup>24</sup>",
-    "3.011 × 10<sup>23</sup>",
-    "6.022 × 10<sup>23</sup>"
-   ],
-   "answer": 3,
-   "hint": "N = n × N<sub>A</sub> = 0.5 × 6.022 × 10<sup>23</sup> = 3.011 × 10<sup>23</sup>."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The mass of 2 mol of ammonia, NH<sub>3</sub> (N = 14, H = 1), is",
-   "options": [
-    "17 g",
-    "34 g",
-    "8.5 g",
-    "68 g"
-   ],
-   "answer": 2,
-   "hint": "Molar mass of NH<sub>3</sub> = 17 g mol<sup>−1</sup>; mass = 2 × 17 = 34 g."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "numerical",
-   "stem": "The number of oxygen atoms in 1 mol of O<sub>2</sub> molecules is",
-   "options": [
-    "2.4088 × 10<sup>24</sup>",
-    "1.2044 × 10<sup>24</sup>",
-    "3.011 × 10<sup>23</sup>",
-    "6.022 × 10<sup>23</sup>"
-   ],
-   "answer": 2,
-   "hint": "Each O<sub>2</sub> molecule has 2 atoms: 2 × 6.022 × 10<sup>23</sup> = 1.2044 × 10<sup>24</sup>."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "The mass per cent of hydrogen in water (H = 1, O = 16) is",
-   "options": [
-    "5.55%",
-    "88.89%",
-    "16.67%",
-    "11.11%"
-   ],
-   "answer": 4,
-   "hint": "(2 / 18) × 100 = 11.11%."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "The mass per cent of carbon in carbon dioxide (C = 12, O = 16) is",
-   "options": [
-    "12.00%",
-    "27.27%",
-    "72.73%",
-    "42.86%"
-   ],
-   "answer": 2,
-   "hint": "(12 / 44) × 100 = 27.27%."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "mcq",
-   "stem": "An empirical formula represents",
-   "options": [
-    "the arrangement of atoms in a molecule",
-    "the exact number of atoms of each element in a molecule",
-    "the simplest whole-number ratio of atoms of the elements in a compound",
-    "the mass of one molecule"
-   ],
-   "answer": 3,
-   "hint": "The molecular formula gives the exact numbers; the empirical formula gives only the simplest ratio."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "mcq",
-   "stem": "The empirical formula of glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, is",
-   "options": [
-    "CHO",
-    "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>",
-    "CH<sub>2</sub>O",
-    "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>"
-   ],
-   "answer": 3,
-   "hint": "Divide 6 : 12 : 6 by 6 to get 1 : 2 : 1."
-  },
-  {
-   "topic": "Percentage composition and formulae",
-   "type": "numerical",
-   "stem": "A compound has the empirical formula CH<sub>2</sub> and molar mass 42 g mol<sup>−1</sup>. Its molecular formula is",
-   "options": [
-    "C<sub>4</sub>H<sub>8</sub>",
-    "C<sub>2</sub>H<sub>4</sub>",
-    "CH<sub>2</sub>",
-    "C<sub>3</sub>H<sub>6</sub>"
-   ],
-   "answer": 4,
-   "hint": "Empirical formula mass = 14; n = 42 / 14 = 3, so (CH<sub>2</sub>)<sub>3</sub> = C<sub>3</sub>H<sub>6</sub>."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "mcq",
-   "stem": "The reactant that is used up first and so limits the amount of product formed is called the",
-   "options": [
-    "limiting reagent",
-    "catalyst",
-    "excess reagent",
-    "solvent"
-   ],
-   "answer": 1,
-   "hint": "The reaction stops when the limiting reagent is consumed; the other reactant is left in excess."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, the amount of water formed from 4 mol of H<sub>2</sub> with excess oxygen is",
-   "options": [
-    "8 mol",
-    "1 mol",
-    "4 mol",
-    "2 mol"
-   ],
-   "answer": 3,
-   "hint": "2 mol H<sub>2</sub> give 2 mol H<sub>2</sub>O, so 4 mol H<sub>2</sub> give 4 mol H<sub>2</sub>O."
-  },
-  {
-   "topic": "Stoichiometry and limiting reagent",
-   "type": "numerical",
-   "stem": "In C + O<sub>2</sub> → CO<sub>2</sub>, the mass of CO<sub>2</sub> obtained by burning 12 g of carbon completely is",
-   "options": [
-    "44 g",
-    "32 g",
-    "22 g",
-    "88 g"
-   ],
-   "answer": 1,
-   "hint": "1 mol C (12 g) gives 1 mol CO<sub>2</sub> (44 g)."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "mcq",
-   "stem": "Molarity of a solution is the number of moles of solute dissolved in",
-   "options": [
-    "1 kg of solution",
-    "1 kg of solvent",
-    "1 L of solvent",
-    "1 L of solution"
-   ],
-   "answer": 4,
-   "hint": "M = moles of solute / volume of solution in litres."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "mcq",
-   "stem": "Which concentration term does not change with temperature?",
-   "options": [
-    "Molality",
-    "Mass per volume",
-    "Molarity",
-    "Volume per cent"
-   ],
-   "answer": 1,
-   "hint": "Molality uses the mass of solvent, and mass does not change with temperature."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "4 g of NaOH (40 g mol<sup>−1</sup>) is dissolved to make 250 mL of solution. The molarity is",
-   "options": [
-    "1.6 M",
-    "0.4 M",
-    "0.04 M",
-    "0.1 M"
-   ],
-   "answer": 2,
-   "hint": "n = 4 / 40 = 0.1 mol; M = 0.1 / 0.250 = 0.4 M."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "numerical",
-   "stem": "2 g of a solute is dissolved in 18 g of water. The mass per cent of the solute is",
-   "options": [
-    "10%",
-    "20%",
-    "2%",
-    "11.1%"
-   ],
-   "answer": 1,
-   "hint": "Mass of solution = 20 g; (2 / 20) × 100 = 10%."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "mcq",
-   "stem": "The sum of the mole fractions of all the components of a solution is",
-   "options": [
-    "equal to the number of components",
-    "100",
-    "0",
-    "1"
-   ],
-   "answer": 4,
-   "hint": "x<sub>A</sub> + x<sub>B</sub> + … = 1 because each is a fraction of the total moles."
-  },
-  {
-   "topic": "Mole concept and molar mass",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): One mole of oxygen gas and one mole of hydrogen gas contain the same number of molecules.\nReason (R): One mole of any substance contains 6.022 × 10<sup>23</sup> elementary entities.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 1,
-   "hint": "Both are true, and the definition of the mole is exactly why the numbers are equal."
-  },
-  {
-   "topic": "Concentration of solutions",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): The molality of a solution does not change with temperature.\nReason (R): Molality is expressed using the mass of the solvent, and mass does not change with temperature.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 1,
-   "hint": "Both are true and R explains A."
-  },
-  {
-   "topic": "Dalton's theory, atomic and molecular masses",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): The atomic mass of chlorine is taken as 35.5 u.\nReason (R): Chlorine is a mixture of isotopes, and its atomic mass is their weighted average.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 1,
-   "hint": "Both are true; the isotopic average explains the fractional value."
-  },
-  {
-   "topic": "Laws of chemical combination",
-   "type": "assertion-reason",
-   "stem": "Assertion (A): Dalton's atomic theory explains the law of gaseous volumes.\nReason (R): Dalton's theory regards atoms as indivisible.\nIn the light of the above statements, choose the correct answer from the options given below.",
-   "options": [
-    "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
-    "Both A and R are true but R is NOT the correct explanation of A",
-    "A is true but R is false",
-    "A is false but R is true"
-   ],
-   "answer": 4,
-   "hint": "Dalton's theory could not explain Gay Lussac's law (A is false); R is a true statement of the theory."
-  }
- ]
-}
+{"version": 2, "subject": "chemistry", "class": 11, "track": "puc", "chapter": "Some Basic Concepts of Chemistry", "source": "original",
+"questions": [
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "A substance that has a definite volume but no definite shape is a", "options": ["Solid", "Plasma", "Liquid", "Gas"], "answer": 3, "hint": "Liquids take the shape of their container.", "key_point": "Liquids have fixed volume only."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Which state of matter has neither definite shape nor definite volume?", "options": ["Solid", "Gas", "Liquid", "Crystal"], "answer": 2, "hint": "Gas particles move freely and fill any container.", "key_point": "Gases fill their container."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Which of these is a homogeneous mixture?", "options": ["Oil and water", "Iron filings with sulphur", "Sand in water", "Sugar solution"], "answer": 4, "hint": "Its composition is uniform throughout.", "key_point": "Homogeneous mixtures are uniform."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Which of these is a heterogeneous mixture?", "options": ["Air", "Salt solution", "Brass", "Sand and salt"], "answer": 4, "hint": "Its components remain visibly separate.", "key_point": "Heterogeneous mixtures are non-uniform."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "A pure substance made of only one kind of atom is called", "options": ["An alloy", "An element", "A compound", "A mixture"], "answer": 2, "hint": "Copper, silver and gold are examples.", "key_point": "Elements have one type of atom."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Which of these is a compound?", "options": ["Oxygen", "Sea water", "Water", "Air"], "answer": 3, "hint": "Water contains H and O in a fixed mass ratio.", "key_point": "Compounds have fixed composition."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The components of a compound can be separated only by", "options": ["Chemical methods", "Filtration", "Hand picking", "Using a magnet"], "answer": 1, "hint": "The elements are chemically combined.", "key_point": "Compounds need chemical separation."},
+{"topic": "Nature of matter", "subtopic": "States of matter and classification", "kp": ["KP1"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Which of these is an element?", "options": ["Sugar solution", "Carbon dioxide", "Diamond", "Glucose"], "answer": 3, "hint": "Diamond is pure carbon.", "key_point": "Allotropes are elements."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The SI unit of mass is the", "options": ["Gram", "Milligram", "Pound", "Kilogram"], "answer": 4, "hint": "The kilogram is the base unit.", "key_point": "SI base unit of mass."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The SI unit of amount of substance is the", "options": ["Litre", "Mole", "Kilogram", "Gram"], "answer": 2, "hint": "The mole counts entities.", "key_point": "SI unit of amount."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The SI unit of temperature is the", "options": ["Kelvin", "Degree Celsius", "Degree Fahrenheit", "Joule"], "answer": 1, "hint": "Thermodynamic temperature is in K.", "key_point": "SI unit of temperature."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "How many base units are there in the SI system?", "options": ["7", "9", "6", "5"], "answer": 1, "hint": "Metre, kilogram, second, kelvin, ampere, mole, candela.", "key_point": "SI has seven base units."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The prefix \"nano\" stands for", "options": ["10⁻¹²", "10⁻³", "10⁻⁹", "10⁻⁶"], "answer": 3, "hint": "Nano is one billionth.", "key_point": "SI prefixes."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The prefix \"micro\" stands for", "options": ["10⁶", "10⁻⁶", "10⁻³", "10⁻⁹"], "answer": 2, "hint": "Micro is one millionth.", "key_point": "SI prefixes."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The prefix \"pico\" stands for", "options": ["10¹²", "10⁻⁹", "10⁻¹⁵", "10⁻¹²"], "answer": 4, "hint": "Pico is 10⁻¹².", "key_point": "SI prefixes."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "1 litre is equal to", "options": ["1000 cm³", "100 cm³", "10000 cm³", "10 cm³"], "answer": 1, "hint": "1 L = 1 dm³ = 1000 cm³.", "key_point": "Volume conversions."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "25 °C expressed in kelvin is", "options": ["325.15 K", "273.15 K", "298.15 K", "248.15 K"], "answer": 3, "hint": "K = °C + 273.15.", "key_point": "Celsius to kelvin."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "The temperature 100 °C on the Fahrenheit scale is", "options": ["100 °F", "212 °F", "180 °F", "373 °F"], "answer": 2, "hint": "°F = 9/5 × 100 + 32.", "key_point": "Celsius to Fahrenheit."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The quantity that remains the same everywhere is", "options": ["Weight", "Pressure", "Volume of a gas", "Mass"], "answer": 4, "hint": "Weight depends on gravity; mass does not.", "key_point": "Mass versus weight."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Density is defined as", "options": ["Mass × volume", "Weight per unit area", "Volume per unit mass", "Mass per unit volume"], "answer": 4, "hint": "Working: d = m/V.", "key_point": "Definition of density."},
+{"topic": "Measurement", "subtopic": "Physical quantities and SI units", "kp": ["KP2"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The density of a substance of mass 20 g and volume 4 cm³ is", "options": ["0.2 g cm⁻³", "5 g cm⁻³", "24 g cm⁻³", "80 g cm⁻³"], "answer": 2, "hint": "Working: 20/4 = 5.", "key_point": "Density = mass/volume."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "In scientific notation, 0.00016 is written as", "options": ["1.6 × 10⁻³", "16 × 10⁻⁵", "1.6 × 10⁻⁴", "0.16 × 10⁻³"], "answer": 3, "hint": "Move the decimal four places right.", "key_point": "N must be between 1 and 10."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The number of significant figures in 0.0025 is", "options": ["2", "4", "5", "3"], "answer": 1, "hint": "Leading zeros are not significant.", "key_point": "Leading zeros do not count."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "How many digits of the measured value 208 are significant?", "options": ["2", "3", "4", "1"], "answer": 2, "hint": "A zero between non-zero digits counts.", "key_point": "Sandwiched zeros count."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "A balance reads 5005 mg. The count of significant figures in this reading is", "options": ["4", "2", "1", "3"], "answer": 1, "hint": "Both zeros lie between non-zero digits.", "key_point": "Sandwiched zeros count."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "For a length of 2.0034 m, the significant figures number", "options": ["4", "3", "2", "5"], "answer": 4, "hint": "All digits including the middle zeros count.", "key_point": "Zeros between digits count."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The number of significant figures in 6.022 × 10²³ is", "options": ["26", "23", "4", "3"], "answer": 3, "hint": "Only the digits of N are counted.", "key_point": "Exponent does not change sig figs."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "A count of 20 students is an exact number. Its number of significant figures is", "options": ["Infinite", "0", "1", "2"], "answer": 1, "hint": "Counted numbers are exact.", "key_point": "Exact numbers have infinite sig figs."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "12.11 + 18.0 + 1.012 written to correct significant figures is", "options": ["31.12", "31.1", "31.122", "31"], "answer": 2, "hint": "Keep one decimal place, as in 18.0.", "key_point": "Addition keeps least decimal places."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "2.5 × 1.25 expressed to correct significant figures is", "options": ["3.125", "3.13", "3.1", "3"], "answer": 3, "hint": "2.5 has two significant figures.", "key_point": "Multiplication keeps least sig figs."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "1.386 rounded off to three significant figures is", "options": ["1.386", "1.38", "1.4", "1.39"], "answer": 4, "hint": "The dropped digit 6 is above 5, so round up.", "key_point": "Rounding up rule."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "A mass of 34.216 g, kept to three significant figures, becomes", "options": ["34", "34.3", "34.2", "34.21"], "answer": 3, "hint": "The dropped digit 1 is below 5.", "key_point": "Rounding down rule."},
+{"topic": "Uncertainty in measurement", "subtopic": "Scientific notation and significant figures", "kp": ["KP3"], "type": "mcq", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 1, "stem": "Using the even rule, 6.35 rounded to two significant figures is", "options": ["6.4", "6.0", "6.3", "6.5"], "answer": 1, "hint": "Dropped digit is exactly 5; 3 is odd, so it rises to 4.", "key_point": "Rounding with an exact 5."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Closeness of repeated measurements to one another is called", "options": ["Accuracy", "Precision", "Sensitivity", "Error"], "answer": 2, "hint": "Precision is about agreement among readings.", "key_point": "Definition of precision."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Closeness of a measured value to the true value is called", "options": ["Precision", "Uncertainty", "Range", "Accuracy"], "answer": 4, "hint": "Accuracy compares with the true value.", "key_point": "Definition of accuracy."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "A student's readings 1.94, 1.95, 1.93 g are all close to one another but the true mass is 2.00 g. The readings are", "options": ["Precise but not accurate", "Both precise and accurate", "Accurate but not precise", "Neither precise nor accurate"], "answer": 1, "hint": "They agree with each other but miss the true value.", "key_point": "Precision without accuracy."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The method of converting units using unit factors is called", "options": ["Extrapolation", "Interpolation", "Dimensional analysis", "Titration"], "answer": 3, "hint": "Also called the factor-label method.", "key_point": "Unit conversion method."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "Given 1 inch = 2.54 cm, the length 3 inch in cm is", "options": ["0.762 cm", "7.62 cm", "5.54 cm", "1.18 cm"], "answer": 2, "hint": "3 × 2.54 = 7.62.", "key_point": "Using a unit factor."},
+{"topic": "Uncertainty in measurement", "subtopic": "Accuracy, precision and dimensional analysis", "kp": ["KP4"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "3 m expressed in nanometres is", "options": ["3 × 10¹² nm", "3 × 10⁻⁹ nm", "3 × 10⁶ nm", "3 × 10⁹ nm"], "answer": 4, "hint": "1 m = 10⁹ nm.", "key_point": "Prefix conversion."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The law of conservation of mass was given by", "options": ["Antoine Lavoisier", "Avogadro", "Joseph Proust", "John Dalton"], "answer": 1, "hint": "Lavoisier proposed it in 1789.", "key_point": "Conservation of mass."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The law of definite proportions was given by", "options": ["Dalton", "Gay-Lussac", "Lavoisier", "Joseph Proust"], "answer": 4, "hint": "Proust analysed samples of copper carbonate.", "key_point": "Law of definite proportions."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "According to the law of conservation of mass, in a chemical reaction", "options": ["Volume is conserved", "Total mass of reactants equals total mass of products", "Mass of reactants is always more", "Mass of products is always more"], "answer": 2, "hint": "Matter is neither created nor destroyed.", "key_point": "Mass conservation."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "Pure water from any source contains H and O in the mass ratio 1 : 8. This illustrates the law of", "options": ["Multiple proportions", "Conservation of mass", "Definite proportions", "Gaseous volumes"], "answer": 3, "hint": "A compound always has the same composition.", "key_point": "Definite proportions."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "H₂O and H₂O₂ illustrate the law of", "options": ["Multiple proportions", "Gaseous volumes", "Conservation of mass", "Definite proportions"], "answer": 1, "hint": "Oxygen masses per 2 g H are 16 : 32 = 1 : 2.", "key_point": "Multiple proportions."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "In CO and CO₂, the masses of oxygen combining with 12 g of carbon are in the ratio", "options": ["1 : 1", "1 : 2", "2 : 1", "3 : 4"], "answer": 2, "hint": "16 g and 32 g.", "key_point": "Simple whole-number ratio."},
+{"topic": "Laws of chemical combination", "subtopic": "Conservation of mass, definite and multiple proportions", "kp": ["KP5"], "type": "mcq", "cognitive": "understanding", "difficulty": "moderate", "seconds": 35, "steps": 2, "stem": "When 10 g CaCO₃ is heated completely it gives 5.6 g CaO. The mass of CO₂ evolved is", "options": ["5.6 g", "15.6 g", "2.2 g", "4.4 g"], "answer": 4, "hint": "10 − 5.6 = 4.4 g by conservation of mass.", "key_point": "Applying conservation of mass."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The law of gaseous volumes was given by", "options": ["Dalton", "Boyle", "Gay-Lussac", "Avogadro"], "answer": 3, "hint": "Gay-Lussac proposed it in 1808.", "key_point": "Gay-Lussac's law."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "2 volumes of H₂ react with 1 volume of O₂ to give 2 volumes of water vapour. This shows the law of", "options": ["Gaseous volumes", "Multiple proportions", "Conservation of mass", "Definite proportions"], "answer": 1, "hint": "Gas volumes combine in simple ratios.", "key_point": "Simple volume ratios."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Equal volumes of all gases at the same temperature and pressure contain equal numbers of molecules. This is", "options": ["Boyle's law", "Dalton's law", "Avogadro's law", "Gay-Lussac's law"], "answer": 3, "hint": "Avogadro proposed it in 1811.", "key_point": "Avogadro's law."},
+{"topic": "Laws of chemical combination", "subtopic": "Gay-Lussac's law and Avogadro's law", "kp": ["KP6"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "In H₂ + Cl₂ → 2HCl, the volume ratio of H₂ : Cl₂ : HCl is", "options": ["1 : 2 : 2", "1 : 1 : 1", "2 : 1 : 2", "1 : 1 : 2"], "answer": 4, "hint": "Coefficients give gas volume ratios.", "key_point": "Gas volumes follow coefficients."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "According to Dalton, atoms of the same element are", "options": ["Divisible", "Identical in mass and properties", "Different in mass", "Made of electrons"], "answer": 2, "hint": "Different elements have different atoms.", "key_point": "Dalton's postulate."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "Which postulate of Dalton's theory was later found incorrect?", "options": ["Atoms are not created in reactions", "Atoms are indivisible", "Atoms combine in fixed ratios", "Reactions rearrange atoms"], "answer": 2, "hint": "Atoms contain electrons, protons and neutrons.", "key_point": "Limitation of Dalton's theory."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "Dalton's atomic theory could NOT explain", "options": ["The law of multiple proportions", "The law of conservation of mass", "The law of gaseous volumes", "The law of definite proportions"], "answer": 3, "hint": "It made no distinction between atoms and molecules.", "key_point": "Limitation of Dalton's theory."},
+{"topic": "Dalton's atomic theory", "subtopic": "Postulates and limitations", "kp": ["KP7"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "According to Dalton, in a chemical reaction atoms are", "options": ["Rearranged, not created or destroyed", "Created", "Converted into other atoms", "Destroyed"], "answer": 1, "hint": "This explains conservation of mass.", "key_point": "Atoms are conserved."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "One atomic mass unit is defined as", "options": ["The mass of one proton", "1/16 the mass of an oxygen atom", "The mass of one hydrogen atom exactly", "1/12 the mass of one carbon-12 atom"], "answer": 4, "hint": "Carbon-12 is the standard.", "key_point": "Definition of amu."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The value of 1 u is", "options": ["1.66 × 10⁻²⁷ g", "9.1 × 10⁻²⁸ g", "1.66056 × 10⁻²⁴ g", "6.022 × 10⁻²³ g"], "answer": 3, "hint": "1 u = 1.66056 × 10⁻²⁴ g = 1.66 × 10⁻²⁷ kg.", "key_point": "Value of amu."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The mass of one ¹²C atom is exactly", "options": ["12 u", "6 u", "1 u", "12 g"], "answer": 1, "hint": "This defines the scale.", "key_point": "Carbon-12 standard."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The average atomic mass of chlorine is 35.5 u because", "options": ["Chlorine is diatomic", "Chlorine has isotopes ³⁵Cl and ³⁷Cl in different abundances", "Chlorine atoms have half a neutron", "All chlorine atoms weigh 35.5 u"], "answer": 2, "hint": "The abundance-weighted mean is 35.5.", "key_point": "Average atomic mass."},
+{"topic": "Atomic and molecular masses", "subtopic": "Atomic mass and average atomic mass", "kp": ["KP8"], "type": "numerical", "cognitive": "application", "difficulty": "moderate", "seconds": 35, "steps": 3, "stem": "An element has two isotopes of masses 10 u (20%) and 11 u (80%). Its average atomic mass is", "options": ["10.2 u", "11.0 u", "10.5 u", "10.8 u"], "answer": 4, "hint": "0.2 × 10 + 0.8 × 11 = 10.8.", "key_point": "Weighted average."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The molecular mass of H₂O (H = 1, O = 16) is", "options": ["16 u", "18 u", "17 u", "34 u"], "answer": 2, "hint": "2 + 16 = 18.", "key_point": "Adding atomic masses."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The molecular mass of CO₂ (C = 12, O = 16) is", "options": ["32 u", "28 u", "44 u", "40 u"], "answer": 3, "hint": "12 + 32 = 44.", "key_point": "Adding atomic masses."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The molecular mass of glucose C₆H₁₂O₆ is", "options": ["180 u", "90 u", "160 u", "342 u"], "answer": 1, "hint": "72 + 12 + 96 = 180.", "key_point": "Molecular mass of glucose."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "For NaCl we use formula mass instead of molecular mass because", "options": ["It is a gas", "It has no mass", "It is covalent", "It has no discrete molecules"], "answer": 4, "hint": "Ions are arranged in a 3D lattice.", "key_point": "Formula mass for ionic solids."},
+{"topic": "Atomic and molecular masses", "subtopic": "Molecular mass and formula mass", "kp": ["KP9"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The formula mass of NaCl (Na = 23, Cl = 35.5) is", "options": ["58.5 u", "23 u", "46 u", "35.5 u"], "answer": 1, "hint": "Working: 23 + 35.5.", "key_point": "Formula mass."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The value of the Avogadro constant is", "options": ["1.66 × 10⁻²⁴", "6.022 × 10²³ mol⁻¹", "6.022 × 10⁻²³ mol⁻¹", "3 × 10⁸"], "answer": 2, "hint": "Number of entities per mole.", "key_point": "Avogadro constant."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "One mole of a substance contains as many entities as there are atoms in", "options": ["16 g of oxygen", "1 g of hydrogen", "1 kg of carbon", "Exactly 12 g of carbon-12"], "answer": 4, "hint": "That number is 6.022 × 10²³.", "key_point": "Definition of mole."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The number of moles in 36 g of water is", "options": ["3", "0.5", "2", "1"], "answer": 3, "hint": "Working: 36/18 = 2.", "key_point": "n = mass/molar mass."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The number of moles in 88 g of CO₂ is", "options": ["0.5", "4", "2", "1"], "answer": 3, "hint": "Working: 88/44 = 2.", "key_point": "n = mass/molar mass."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The mass of 0.5 mol of NaCl is", "options": ["29.25 g", "11.7 g", "58.5 g", "117 g"], "answer": 1, "hint": "Working: 0.5 × 58.5.", "key_point": "mass = n × M."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The number of molecules in 1 mol of O₂ is", "options": ["3.011 × 10²³", "12.044 × 10²³", "32", "6.022 × 10²³"], "answer": 4, "hint": "One mole has N_A molecules.", "key_point": "One mole has N_A entities."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "The volume occupied by 1 mol of an ideal gas at STP (273 K, 1 atm) is", "options": ["24.8 L", "22.4 L", "1 L", "11.2 L"], "answer": 2, "hint": "Molar volume at STP.", "key_point": "Molar volume."},
+{"topic": "Mole concept", "subtopic": "Mole, Avogadro constant and molar mass", "kp": ["KP10"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The molar mass of a substance in g mol⁻¹ is numerically equal to its", "options": ["Density", "Atomic or molecular mass in u", "Volume", "Number of atoms"], "answer": 2, "hint": "18 u for water and 18 g mol⁻¹.", "key_point": "Molar mass."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "The percentage of oxygen in water (H = 1, O = 16) is about", "options": ["88.9%", "11.1%", "50%", "66.7%"], "answer": 1, "hint": "16/18 × 100.", "key_point": "Mass percent of an element."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "The percentage of carbon in CO₂ is about", "options": ["12%", "72.7%", "27.3%", "50%"], "answer": 3, "hint": "12/44 × 100.", "key_point": "Mass percent of an element."},
+{"topic": "Composition of compounds", "subtopic": "Percentage composition", "kp": ["KP11"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Mass percent of an element in a compound equals", "options": ["Molar mass × 100", "Atomic mass / 100", "Number of atoms × 100", "(Mass of the element in 1 mol / molar mass) × 100"], "answer": 4, "hint": "Use one mole of the compound.", "key_point": "Formula for mass percent."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The simplest whole-number ratio of atoms in a compound is given by its", "options": ["Empirical formula", "Molecular formula", "Structural formula", "Molar mass"], "answer": 1, "hint": "Molecular formula shows actual numbers.", "key_point": "Empirical formula."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The empirical formula of glucose C₆H₁₂O₆ is", "options": ["CHO", "CH₂O", "C₃H₆O₃", "C₆H₁₂O₆"], "answer": 2, "hint": "Divide all subscripts by 6.", "key_point": "Simplest ratio."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The empirical formula of hydrogen peroxide H₂O₂ is", "options": ["H₂O₂", "HO₂", "H₂O", "HO"], "answer": 4, "hint": "Divide by 2.", "key_point": "Simplest ratio."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "A compound has empirical formula CH₂ and molar mass 28 g mol⁻¹. Its molecular formula is", "options": ["CH₂", "C₄H₈", "C₂H₄", "C₃H₆"], "answer": 3, "hint": "n = 28/14 = 2.", "key_point": "Molecular = n × empirical."},
+{"topic": "Composition of compounds", "subtopic": "Empirical and molecular formula", "kp": ["KP12"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Molecular formula = n × empirical formula, where n equals", "options": ["Empirical mass / molar mass", "Molar mass / empirical formula mass", "Avogadro constant", "Number of elements"], "answer": 2, "hint": "n is a whole number.", "key_point": "Finding n."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "A balanced chemical equation obeys the law of", "options": ["Conservation of mass", "Avogadro", "Gaseous volumes", "Multiple proportions"], "answer": 1, "hint": "Atoms of each element are equal on both sides.", "key_point": "Balanced equations conserve atoms."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "In CH₄ + 2O₂ → CO₂ + 2H₂O, the number of moles of O₂ needed for 1 mol CH₄ is", "options": ["3", "1", "2", "4"], "answer": 3, "hint": "Read from the coefficients.", "key_point": "Mole ratio from equation."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "In CH₄ + 2O₂ → CO₂ + 2H₂O, the mass of CO₂ from 16 g of CH₄ is", "options": ["22 g", "88 g", "16 g", "44 g"], "answer": 4, "hint": "1 mol CH₄ gives 1 mol CO₂.", "key_point": "Mass relationship."},
+{"topic": "Stoichiometry", "subtopic": "Balanced equations and stoichiometric calculations", "kp": ["KP13"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "The calculation of quantities of reactants and products from a balanced equation is called", "options": ["Stoichiometry", "Electrolysis", "Thermochemistry", "Titration"], "answer": 1, "hint": "Greek stoicheion means element.", "key_point": "Meaning of stoichiometry."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The reactant that is completely used up first and limits the product is the", "options": ["Excess reagent", "Solvent", "Catalyst", "Limiting reagent"], "answer": 4, "hint": "Product amount depends on it.", "key_point": "Limiting reagent."},
+{"topic": "Stoichiometry", "subtopic": "Limiting reagent", "kp": ["KP14"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "In 2H₂ + O₂ → 2H₂O, 2 mol H₂ is mixed with 2 mol O₂. The limiting reagent is", "options": ["Both", "O₂", "H₂", "Water"], "answer": 3, "hint": "2 mol H₂ needs only 1 mol O₂.", "key_point": "Compare with the mole ratio."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Mass percent of a solute is", "options": ["Moles of solute / volume", "(Mass of solute / mass of solution) × 100", "Moles of solute per kg solvent", "(Mass of solute / mass of solvent) × 100"], "answer": 2, "hint": "Use the total solution mass.", "key_point": "Mass percent."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 25, "steps": 2, "stem": "10 g of salt is dissolved in 90 g of water. The mass percent of salt is", "options": ["9%", "90%", "11.1%", "10%"], "answer": 4, "hint": "10/100 × 100.", "key_point": "Use solution mass."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "The sum of the mole fractions of all components of a solution is", "options": ["1", "0", "100", "Variable"], "answer": 1, "hint": "x_A + x_B = 1.", "key_point": "Mole fractions add to one."},
+{"topic": "Concentration of solutions", "subtopic": "Mass percent and mole fraction", "kp": ["KP15"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "A solution has 1 mol of A and 3 mol of B. The mole fraction of A is", "options": ["0.75", "3", "0.25", "0.33"], "answer": 3, "hint": "Working: 1/(1 + 3).", "key_point": "Mole fraction formula."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Molarity is defined as the number of moles of solute per", "options": ["Litre of solution", "Kilogram of solution", "Litre of solvent", "Kilogram of solvent"], "answer": 1, "hint": "Unit mol L⁻¹.", "key_point": "Definition of molarity."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "4 g of NaOH (40 g mol⁻¹) is dissolved to make 250 mL of solution. The molarity is", "options": ["1 M", "0.4 M", "0.1 M", "0.04 M"], "answer": 2, "hint": "0.1 mol / 0.25 L.", "key_point": "Molarity calculation."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "Molarity of a solution changes with temperature because", "options": ["Volume of solution changes with temperature", "Moles change with temperature", "Mass changes with temperature", "Solute evaporates"], "answer": 1, "hint": "Liquids expand on heating.", "key_point": "Molarity is temperature dependent."},
+{"topic": "Concentration of solutions", "subtopic": "Molarity and dilution", "kp": ["KP16"], "type": "numerical", "cognitive": "application", "difficulty": "moderate", "seconds": 35, "steps": 2, "stem": "100 mL of 2 M HCl is diluted to 400 mL. The new molarity is", "options": ["1 M", "0.5 M", "0.2 M", "8 M"], "answer": 2, "hint": "M₁V₁ = M₂V₂.", "key_point": "Dilution formula."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "mcq", "cognitive": "recall", "difficulty": "easy", "seconds": 20, "steps": 1, "stem": "Molality is defined as the number of moles of solute per", "options": ["Litre of solvent", "Litre of solution", "Kilogram of solvent", "Kilogram of solution"], "answer": 3, "hint": "Unit mol kg⁻¹.", "key_point": "Definition of molality."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "Which concentration term does NOT change with temperature?", "options": ["Formality", "Normality", "Molarity", "Molality"], "answer": 4, "hint": "It depends only on masses.", "key_point": "Molality is temperature independent."},
+{"topic": "Concentration of solutions", "subtopic": "Molality", "kp": ["KP17"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "3 g of urea (60 g mol⁻¹) is dissolved in 250 g of water. The molality is", "options": ["0.012 m", "2 m", "0.2 m", "0.05 m"], "answer": 3, "hint": "0.05 mol / 0.25 kg.", "key_point": "Molality calculation."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "To convert molarity into molality we need the", "options": ["Boiling point", "Temperature only", "Colour of the solution", "Density of the solution"], "answer": 4, "hint": "Density links solution volume to mass.", "key_point": "Role of density."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "numerical", "cognitive": "application", "difficulty": "easy", "seconds": 30, "steps": 2, "stem": "The mass of 50 mL of a solution of density 1.2 g mL⁻¹ is", "options": ["41.7 g", "60 g", "1.2 g", "50 g"], "answer": 2, "hint": "Working: 50 × 1.2.", "key_point": "Mass = density × volume."},
+{"topic": "Concentration of solutions", "subtopic": "Interconversion using density", "kp": ["KP18"], "type": "mcq", "cognitive": "understanding", "difficulty": "easy", "seconds": 25, "steps": 1, "stem": "For a very dilute aqueous solution, molarity and molality are", "options": ["Nearly equal", "Always zero", "Very different", "Unrelated"], "answer": 1, "hint": "1 L of dilute solution weighs about 1 kg.", "key_point": "Dilute solutions."}
+]}
