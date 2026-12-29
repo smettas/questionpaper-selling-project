@@ -59,6 +59,9 @@ TEMPLATES = [{
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 if os.getenv("DATABASE_URL"):
     DATABASES["default"] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+    if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+        # Retries while a sleeping Railway database wakes up (see config/db_wake).
+        DATABASES["default"]["ENGINE"] = "config.db_wake"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
     # The covering index's INCLUDE columns exist on Postgres only.
