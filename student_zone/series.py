@@ -11,6 +11,9 @@ seed, then the groups are taken in turn, so every test covers many topics and
 Test 1, Test 2, ... do not repeat questions until the series runs out.
 """
 import random
+import threading
+import zlib
+from array import array
 from collections import defaultdict
 from functools import lru_cache
 
@@ -31,30 +34,36 @@ INDEX_KEY = "originals"
 
 
 def build_index():
-    """Read the bank once (ids and labels only) and save the index."""
+    """Read the bank once (ids and labels only) and save a compact, compressed index."""
     from question_bank.models import Chapter, Subtopic
     from .models import SeriesIndex
     chapters = {c.pk: {"s": c.subject, "l": c.level, "n": c.name}
                 for c in Chapter.objects.filter(track="").only("pk", "subject", "level", "name")}
     topics = {t.pk: [t.chapter_id, t.name] for t in Subtopic.objects.filter(chapter_id__in=chapters).only("pk", "chapter_id", "name")}
-    rows = []
+    pks, sids, levels, kinds = array("q"), array("i"), bytearray(), bytearray()
     for pk, sid, diff, kind, visual in (engine.originals().order_by("pk")
                                         .values_list("pk", "subtopic_id", "difficulty", "question_kind", "question_visual")
                                         .iterator(chunk_size=5000)):
-        rows.append([pk, sid, LEVELS.index(diff) if diff in LEVELS else 1, TYPE_KEYS.index(bucket(kind, visual))])
-    used = {r[1] for r in rows}
+        if sid in topics:
+            pks.append(pk)
+            sids.append(sid)
+            levels.append(LEVELS.index(diff) if diff in LEVELS else 1)
+            kinds.append(TYPE_KEYS.index(bucket(kind, visual)))
+    used = set(sids)
     topics = {sid: v for sid, v in topics.items() if sid in used}
     alive = {v[0] for v in topics.values()}
     data = {"chapters": {str(k): v for k, v in chapters.items() if k in alive},
-            "topics": {str(k): v for k, v in topics.items()}, "q": rows}
+            "topics": {str(k): v for k, v in topics.items()}, "n": len(pks)}
+    blob = zlib.compress(pks.tobytes() + sids.tobytes() + bytes(levels) + bytes(kinds), 6)
     version = timezone.now().strftime("%Y%m%d%H%M%S")
-    SeriesIndex.objects.update_or_create(key=INDEX_KEY, defaults={"version": version, "data": data, "questions": len(rows)})
+    SeriesIndex.objects.update_or_create(key=INDEX_KEY, defaults={"version": version, "data": data, "blob": blob, "questions": len(pks)})
     cache.delete("student-series-version")
     _loaded.clear()
-    return version, len(rows)
+    return version, len(pks)
 
 
 _loaded = {}
+_lock = threading.Lock()
 
 
 def index():
@@ -67,45 +76,74 @@ def index():
             version, _ = build_index()
         cache.set("student-series-version", version, 60)
     if _loaded.get("version") != version:
-        row = SeriesIndex.objects.filter(key=INDEX_KEY).values_list("version", "data").first()
-        if row is None:
-            build_index()
-            row = SeriesIndex.objects.filter(key=INDEX_KEY).values_list("version", "data").first()
-        _loaded.clear()
-        _loaded.update(version=row[0], data=_prepare(row[1]))
-        ordered.cache_clear()
+        with _lock:
+            if _loaded.get("version") != version:
+                row = SeriesIndex.objects.filter(key=INDEX_KEY).values_list("version", "data", "blob").first()
+                if row is None or not row[2]:
+                    build_index()
+                    row = SeriesIndex.objects.filter(key=INDEX_KEY).values_list("version", "data", "blob").first()
+                prepared = _prepare(row[1], bytes(row[2]))
+                ordered.cache_clear()
+                _catalogues.clear()
+                _loaded.clear()
+                _loaded.update(version=row[0], data=prepared)
     return _loaded["version"], _loaded["data"]
 
 
-def _prepare(raw):
-    chapters = {int(k): v for k, v in raw["chapters"].items()}
-    topics = {int(k): v for k, v in raw["topics"].items()}
-    by_chapter = defaultdict(list)
-    for pk, sid, d, k in raw["q"]:
-        topic = topics.get(sid)
-        if topic:
-            by_chapter[topic[0]].append((pk, sid, d, k))
-    return {"chapters": chapters, "topics": topics, "by_chapter": by_chapter}
+def _prepare(meta, blob):
+    """Unpack the index into compact arrays plus per-chapter / per-topic counts."""
+    raw = zlib.decompress(blob)
+    n = meta["n"]
+    pks, sids = array("q"), array("i")
+    pks.frombytes(raw[:8 * n])
+    sids.frombytes(raw[8 * n:12 * n])
+    levels, kinds = raw[12 * n:13 * n], raw[13 * n:14 * n]
+    chapters = {int(k): v for k, v in meta["chapters"].items()}
+    topics = {int(k): v for k, v in meta["topics"].items()}
+    chapter_of = {sid: v[0] for sid, v in topics.items()}
+    rows = defaultdict(lambda: array("i"))  # chapter -> row positions (in id order)
+    per_level = defaultdict(lambda: [0, 0, 0])
+    per_kind = defaultdict(lambda: [0] * len(TYPE_KEYS))
+    per_topic = defaultdict(int)
+    for i in range(n):
+        sid = sids[i]
+        cid = chapter_of[sid]
+        rows[cid].append(i)
+        per_level[cid][levels[i]] += 1
+        per_kind[cid][kinds[i]] += 1
+        per_topic[sid] += 1
+    return {"chapters": chapters, "topics": topics, "pks": pks, "sids": sids, "levels": levels, "kinds": kinds,
+            "rows": dict(rows), "per_level": dict(per_level), "per_kind": dict(per_kind), "per_topic": dict(per_topic)}
 
 
 # ---- series definitions -----------------------------------------------------
 
 def parse(key, exam_key):
-    """key -> (rows [(id, group)], size, title, seconds factor). Raises ValueError for a bad key."""
+    """key -> (groups {group: [question ids]}, size, title, seconds factor). Raises ValueError for a bad key."""
     exam = engine.exam_of(exam_key)
     _, data = index()
-    chapters, by_chapter = data["chapters"], data["by_chapter"]
+    chapters, rows = data["chapters"], data["rows"]
+    pks, sids, levels, kinds = data["pks"], data["sids"], data["levels"], data["kinds"]
     parts = key.split(":") if isinstance(key, str) else []
     kind = parts[0] if parts else ""
 
-    def subject_rows(subject, level=None, test=lambda r: True):
+    def by_chapter(subject, level=None, test=None):
         if subject not in exam["subjects"]:
             raise ValueError("This test series is not part of this exam.")
-        out = []
+        out = {}
         for cid, ch in chapters.items():
-            if ch["s"] == subject and (level is None or ch["l"] == level):
-                out.extend((r[0], cid) for r in by_chapter[cid] if test(r))
+            if ch["s"] == subject and (level is None or ch["l"] == level) and cid in rows:
+                ids = [pks[i] for i in rows[cid] if test is None or test(i)]
+                if ids:
+                    out[cid] = ids
         return out
+
+    def by_topic(cid, test=None):
+        out = defaultdict(list)
+        for i in rows.get(cid, ()):
+            if test is None or test(i):
+                out[sids[i]].append(pks[i])
+        return dict(out)
 
     def chapter_of(value):
         cid = int(value) if value.isdecimal() else 0
@@ -116,33 +154,32 @@ def parse(key, exam_key):
 
     sub = lambda s: engine.SUBJECT_LABEL.get(s, s)
     if kind == "subject" and len(parts) == 2:
-        return subject_rows(parts[1]), SIZE["subject"], sub(parts[1]) + " full test", 1
+        return by_chapter(parts[1]), SIZE["subject"], sub(parts[1]) + " full test", 1
     if kind == "class" and len(parts) == 3 and parts[2] in ("11", "12"):
-        return subject_rows(parts[1], int(parts[2])), SIZE["class"], f"Class {parts[2]} {sub(parts[1])}", 1
+        return by_chapter(parts[1], int(parts[2])), SIZE["class"], f"Class {parts[2]} {sub(parts[1])}", 1
     if kind == "level" and len(parts) == 3 and parts[2] in LEVELS:
         d = LEVELS.index(parts[2])
-        return subject_rows(parts[1], test=lambda r: r[2] == d), SIZE["level"], f"{sub(parts[1])} · {LEVEL_LABEL[parts[2]]}", 1
+        return by_chapter(parts[1], test=lambda i: levels[i] == d), SIZE["level"], f"{sub(parts[1])} · {LEVEL_LABEL[parts[2]]}", 1
     if kind == "type" and len(parts) == 3 and parts[2] in TYPE_KEYS and parts[2] != "mcq":
         k = TYPE_KEYS.index(parts[2])
-        return subject_rows(parts[1], test=lambda r: r[3] == k), SIZE["type"], f"{sub(parts[1])} · {KIND_LABEL[parts[2]]}", 1
+        return by_chapter(parts[1], test=lambda i: kinds[i] == k), SIZE["type"], f"{sub(parts[1])} · {KIND_LABEL[parts[2]]}", 1
     if kind == "speed" and len(parts) == 2:
-        return subject_rows(parts[1], test=lambda r: r[2] < 2), SIZE["speed"], f"{sub(parts[1])} speed drill", SPEED
+        return by_chapter(parts[1], test=lambda i: levels[i] < 2), SIZE["speed"], f"{sub(parts[1])} speed drill", SPEED
     if kind == "chapter" and len(parts) in (2, 3):
         cid, ch = chapter_of(parts[1])
         if len(parts) == 3:
             if parts[2] not in LEVELS:
                 raise ValueError("Unknown level.")
             d = LEVELS.index(parts[2])
-            rows = [(r[0], r[1]) for r in by_chapter[cid] if r[2] == d]
-            return rows, SIZE["chapter-level"], f"{ch['n']} · {LEVEL_LABEL[parts[2]]}", 1
-        return [(r[0], r[1]) for r in by_chapter[cid]], SIZE["chapter"], ch["n"], 1
+            return by_topic(cid, lambda i: levels[i] == d), SIZE["chapter-level"], f"{ch['n']} · {LEVEL_LABEL[parts[2]]}", 1
+        return by_topic(cid), SIZE["chapter"], ch["n"], 1
     if kind == "topic" and len(parts) == 2:
         sid = int(parts[1]) if parts[1].isdecimal() else 0
         topic = data["topics"].get(sid)
         if topic is None:
             raise ValueError("This topic is not available.")
         chapter_of(str(topic[0]))
-        return [(r[0], r[1]) for r in by_chapter[topic[0]] if r[1] == sid], SIZE["topic"], topic[1], 1
+        return {sid: [pks[i] for i in rows.get(topic[0], ()) if sids[i] == sid]}, SIZE["topic"], topic[1], 1
     raise ValueError("Unknown test series.")
 
 
@@ -157,38 +194,35 @@ def mock_plan(exam_key, key):
     raise ValueError("Unknown mock test.")
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=48)
 def ordered(version, exam_key, key):
-    """The fixed question order of a series (cached per index version)."""
+    """The fixed question order of a series (cached per index version, as compact arrays)."""
     if key.startswith("mock"):
-        return tuple((sub, _interleave(_rows_of_subject(exam_key, sub), f"{version}:{exam_key}:mock:{sub}"))
+        return tuple((sub, _interleave(parse("subject:" + sub, exam_key)[0], f"{version}:mock:{sub}"))
                      for sub in mock_plan(exam_key, key))
-    rows, *_ = parse(key, exam_key)
-    return _interleave(rows, f"{version}:{key}")
+    groups, *_ = parse(key, exam_key)
+    return _interleave(groups, f"{version}:{key}")
 
 
-def _rows_of_subject(exam_key, subject):
-    return parse("subject:" + subject, exam_key)[0]
-
-
-def _interleave(rows, seed):
+def _interleave(groups, seed):
+    """Shuffle each group with a fixed seed, then take one from each group in turn."""
     rng = random.Random(seed)
-    groups = defaultdict(list)
-    for pk, group in sorted(rows):
-        groups[group].append(pk)
     order = sorted(groups)
+    lists = []
     for g in order:
-        rng.shuffle(groups[g])
-    rng.shuffle(order)
-    out, i = [], 0
-    while order:
+        items = list(groups[g])
+        rng.shuffle(items)
+        lists.append(items)
+    rng.shuffle(lists)
+    out, i = array("q"), 0
+    while lists:
         alive = []
-        for g in order:
-            if i < len(groups[g]):
-                out.append(groups[g][i])
-                alive.append(g)
-        order, i = alive, i + 1
-    return tuple(out)
+        for items in lists:
+            if i < len(items):
+                out.append(items[i])
+                alive.append(items)
+        lists, i = alive, i + 1
+    return out
 
 
 def count_for(n, size):
@@ -213,7 +247,7 @@ def test_ids(exam_key, key, number):
         for sub, n in plan.items():
             ids.extend(parts[sub][(number - 1) * n:number * n])
         return ids
-    rows, size, _, _ = parse(key, exam_key)
+    _, size, _, _ = parse(key, exam_key)
     order = ordered(version, exam_key, key)
     if number > count_for(len(order), size):
         raise ValueError("This test is not available yet.")
@@ -236,74 +270,82 @@ def build(exam_key, key, number):
 
 # ---- catalogue for the app --------------------------------------------------
 
+_catalogues = {}
+
+
 def catalogue(exam_key):
-    """Everything the app shows (names and test counts), without question ids."""
+    """Everything the app shows (names and test counts), without question ids. Cached per index version."""
     exam = engine.exam_of(exam_key)
     version, data = index()
-    chapters, topics, by_chapter = data["chapters"], data["topics"], data["by_chapter"]
+    hit = _catalogues.get((version, exam_key))
+    if hit is None:
+        hit = _catalogues[(version, exam_key)] = _catalogue(exam_key, exam, version, data)
+    return hit
+
+
+def _catalogue(exam_key, exam, version, data):
+    chapters, topics = data["chapters"], data["topics"]
+    per_level, per_kind, per_topic, rows = data["per_level"], data["per_kind"], data["per_topic"], data["rows"]
     topic_names = defaultdict(list)
     for sid, (cid, name) in topics.items():
         topic_names[cid].append((name, sid))
     subjects, total = [], 0
     for subject in exam["subjects"]:
-        rows = [(cid, ch) for cid, ch in chapters.items() if ch["s"] == subject and by_chapter[cid]]
-        rows.sort(key=lambda x: (x[1]["l"], x[1]["n"].casefold()))
-        qs = [r for cid, _ in rows for r in by_chapter[cid]]
-        if not qs:
+        mine = sorted(((cid, ch) for cid, ch in chapters.items() if ch["s"] == subject and cid in rows),
+                      key=lambda x: (x[1]["l"], x[1]["n"].casefold()))
+        n_all = sum(len(rows[cid]) for cid, _ in mine)
+        if not n_all:
             continue
+        lv = [sum(per_level[cid][d] for cid, _ in mine) for d in range(3)]
+        kd = [sum(per_kind[cid][k] for cid, _ in mine) for k in range(len(TYPE_KEYS))]
         series = []
 
         def add(key, title, line, n, size, icon, theme, group):
             c = count_for(n, size)
             if c:
                 series.append({"key": key, "title": title, "line": line, "tests": c, "size": size, "icon": icon, "theme": theme, "group": group})
-            return c
 
         label = engine.SUBJECT_LABEL[subject]
-        add(f"subject:{subject}", f"{label} full tests", "Whole syllabus mix", len(qs), SIZE["subject"], "📚", "violet", "full")
-        for lvl in (11, 12):
-            n = sum(len(by_chapter[cid]) for cid, ch in rows if ch["l"] == lvl)
-            add(f"class:{subject}:{lvl}", f"Class {lvl} tests", f"Only Class {lvl} chapters", n, SIZE["class"], "🎒", "ocean", "full")
+        add(f"subject:{subject}", f"{label} full tests", "Whole syllabus mix", n_all, SIZE["subject"], "📚", "violet", "full")
+        for cls in (11, 12):
+            n = sum(len(rows[cid]) for cid, ch in mine if ch["l"] == cls)
+            add(f"class:{subject}:{cls}", f"Class {cls} tests", f"Only Class {cls} chapters", n, SIZE["class"], "🎒", "ocean", "full")
         for d, lvl in enumerate(LEVELS):
             add(f"level:{subject}:{lvl}", f"{LEVEL_LABEL[lvl]} ladder", ("Warm up", "Exam level", "Topper level")[d],
-                sum(1 for r in qs if r[2] == d), SIZE["level"], ("🟢", "🟡", "🔴")[d], ("emerald", "gold", "sunset")[d], "level")
+                lv[d], SIZE["level"], ("🟢", "🟡", "🔴")[d], ("emerald", "gold", "sunset")[d], "level")
         for k, kind in enumerate(TYPE_KEYS):
             if kind != "mcq":
-                add(f"type:{subject}:{kind}", KIND_LABEL[kind], "Practise this format", sum(1 for r in qs if r[3] == k),
-                    SIZE["type"], {"numerical": "🔢", "assertion-reason": "⚖️", "statement": "📝", "matching": "🔗", "diagram": "🖼️"}[kind], "rose", "type")
-        add(f"speed:{subject}", "Speed drills", "10 questions · beat the clock", sum(1 for r in qs if r[2] < 2), SIZE["speed"], "⚡", "gold", "speed")
+                add(f"type:{subject}:{kind}", KIND_LABEL[kind], "Practise this format", kd[k], SIZE["type"],
+                    {"numerical": "🔢", "assertion-reason": "⚖️", "statement": "📝", "matching": "🔗", "diagram": "🖼️"}[kind], "rose", "type")
+        add(f"speed:{subject}", "Speed drills", "10 questions · beat the clock", lv[0] + lv[1], SIZE["speed"], "⚡", "gold", "speed")
         chapter_rows = []
-        for cid, ch in rows:
-            items = by_chapter[cid]
-            per = [sum(1 for r in items if r[2] == d) for d in range(3)]
+        for cid, ch in mine:
             tops = []
-            counts = defaultdict(int)
-            for r in items:
-                counts[r[1]] += 1
             for name, sid in sorted(topic_names[cid], key=lambda x: x[0].casefold()):
-                t = count_for(counts[sid], SIZE["topic"])
+                t = count_for(per_topic.get(sid, 0), SIZE["topic"])
                 if t:
-                    tops.append({"id": sid, "name": name, "tests": t, "questions": counts[sid]})
-            tests = {"mix": count_for(len(items), SIZE["chapter"]), **{lvl: count_for(per[d], SIZE["chapter-level"]) for d, lvl in enumerate(LEVELS)}}
-            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "questions": len(items), "tests": tests, "topics": tops})
-        n_tests = sum(s["tests"] for s in series) + sum(sum(c["tests"].values()) + sum(t["tests"] for t in c["topics"]) for c in chapter_rows)
+                    tops.append({"id": sid, "name": name, "tests": t, "questions": per_topic[sid]})
+            tests = {"mix": count_for(len(rows[cid]), SIZE["chapter"]),
+                     **{lvl: count_for(per_level[cid][d], SIZE["chapter-level"]) for d, lvl in enumerate(LEVELS)}}
+            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "questions": len(rows[cid]), "tests": tests, "topics": tops})
+        n_tests = sum(x["tests"] for x in series) + sum(sum(c["tests"].values()) + sum(t["tests"] for t in c["topics"]) for c in chapter_rows)
         total += n_tests
-        subjects.append({"key": subject, "label": label, "questions": len(qs), "tests": n_tests, "series": series, "chapters": chapter_rows})
+        subjects.append({"key": subject, "label": label, "questions": n_all, "tests": n_tests, "series": series, "chapters": chapter_rows})
     mocks = []
     if exam["mock"]:
-        have = {s["key"]: s["questions"] for s in subjects}
-        n = min((have.get(s, 0) // c for s, c in exam["mock"].items()), default=0)
+        have = {x["key"]: x["questions"] for x in subjects}
+        n = min((have.get(sub, 0) // c for sub, c in exam["mock"].items()), default=0)
         if n:
             mocks.append({"key": "mock", "title": f"{exam['label']} full mocks", "tests": n, "size": sum(exam["mock"].values()), "minutes": exam["mock_minutes"]})
     else:
-        for s in subjects:
-            n = s["questions"] // 60
+        for x in subjects:
+            n = x["questions"] // 60
             if n:
-                mocks.append({"key": "mock:" + s["key"], "title": f"KCET {s['label']} mocks", "tests": n, "size": 60, "minutes": exam["mock_minutes"]})
+                mocks.append({"key": "mock:" + x["key"], "title": f"KCET {x['label']} mocks", "tests": n, "size": 60, "minutes": exam["mock_minutes"]})
     total += sum(m["tests"] for m in mocks)
     return {"version": version, "exam": exam_key, "label": exam["label"], "seconds": exam["seconds"],
             "marking": {"right": exam["right"], "wrong": exam["wrong"]}, "total": total,
-            "questions": sum(s["questions"] for s in subjects), "mocks": mocks, "subjects": subjects}
+            "questions": sum(x["questions"] for x in subjects), "mocks": mocks, "subjects": subjects}
 
 
 def progress(user, exam_key):

@@ -108,6 +108,7 @@ class SeriesIndex(models.Model):
     version = models.CharField(max_length=20)
     questions = models.PositiveIntegerField(default=0)
     data = models.JSONField(default=dict)
+    blob = models.BinaryField(default=b"", editable=False)
     built_at = models.DateTimeField(auto_now=True)
 
     class Meta:
