@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 
 from . import engine
-from .models import Attempt, Enquiry, GrandTest, Promo, StudentProfile
+from .models import Attempt, Enquiry, GrandTest, Promo, SeriesIndex, StudentProfile
 
 
 @admin.register(StudentProfile)
@@ -53,3 +53,20 @@ class EnquiryAdmin(admin.ModelAdmin):
     list_editable = ("handled",)
     list_filter = ("handled", "promo")
     search_fields = ("phone", "user__username", "user__first_name")
+
+
+@admin.register(SeriesIndex)
+class SeriesIndexAdmin(admin.ModelAdmin):
+    list_display = ("key", "questions", "version", "built_at")
+    fields = ("key", "questions", "version", "built_at")
+    readonly_fields = fields
+    actions = ["rebuild"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Rebuild test series now (after uploading questions)")
+    def rebuild(self, request, queryset):
+        from . import series
+        version, n = series.build_index()
+        self.message_user(request, f"Test series rebuilt from {n} questions (version {version}).")

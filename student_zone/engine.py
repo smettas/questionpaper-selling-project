@@ -234,7 +234,7 @@ def build_replay(user, exam_key):
 
 def create_attempt(user, built, grand=None):
     from .models import Attempt
-    rows = {q.pk: q for q in Question.objects.filter(pk__in=built["ids"]).select_related("subtopic__chapter")}
+    rows = {q.pk: q for q in Question.objects.filter(pk__in=built["ids"], active=True).select_related("subtopic__chapter")}
     ids = [pk for pk in built["ids"] if pk in rows]
     if not ids:
         raise ValueError("These questions are not available. Try other choices.")
@@ -274,6 +274,8 @@ def summary(attempt):
     data = {"id": str(attempt.pk), "kind": attempt.kind, "exam": attempt.exam, "title": attempt.title,
             "count": len(attempt.question_ids), "submitted": attempt.submitted, "time_limit": attempt.time_limit,
             "created_at": attempt.created_at.isoformat(), "now": timezone.now().isoformat()}
+    if attempt.kind == "series":
+        data["series"] = {"key": attempt.spec.get("series"), "n": attempt.spec.get("n")}
     if attempt.submitted:
         n = len(attempt.question_ids)
         answered = attempt.correct + attempt.wrong

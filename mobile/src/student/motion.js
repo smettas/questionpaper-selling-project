@@ -1,6 +1,6 @@
 // Small animation kit for the student side. Built on React Native Animated only (no new native modules).
-import React,{useEffect,useRef,useState} from 'react';
-import {Animated,Easing,Pressable,Text,View,AccessibilityInfo} from 'react-native';
+import React,{createContext,useCallback,useContext,useEffect,useRef,useState} from 'react';
+import {Animated,Easing,Pressable,Text,View,AccessibilityInfo,Keyboard,ScrollView,Platform} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 
 let reduced=false;AccessibilityInfo.isReduceMotionEnabled?.().then(v=>{reduced=!!v;}).catch(()=>{});
@@ -41,3 +41,29 @@ export function GlowCard({colors=T.violet,children,style,shine=false,radius=24})
 export function useCountdown(target,onDone){const[now,setNow]=useState(Date.now());const done=useRef(false);useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[]);const left=Math.max(0,Math.floor((new Date(target).getTime()-now)/1000));useEffect(()=>{if(left===0&&!done.current&&target){done.current=true;onDone?.();}},[left]);return left;}
 export function clock(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;const p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(x);}
 export function longClock(s){const d=Math.floor(s/86400);if(d>=1)return d+'d '+Math.floor(s%86400/3600)+'h';return clock(s);}
+
+// ---- keyboard: keeps the field being typed in above the keyboard (Android edge-to-edge does not resize the window) ----
+// Top of the keyboard in screen coordinates (0 = hidden).
+export function useKeyboardTop(){const[top,setTop]=useState(0);useEffect(()=>{const show=Keyboard.addListener(Platform.OS==='ios'?'keyboardWillShow':'keyboardDidShow',e=>setTop(e.endCoordinates.screenY||1));const hide=Keyboard.addListener(Platform.OS==='ios'?'keyboardWillHide':'keyboardDidHide',()=>setTop(0));return()=>{show.remove();hide.remove();};},[]);return top;}
+// How much of a view the keyboard covers.
+export function useKeyboardOverlap(ref){const top=useKeyboardTop();const[over,setOver]=useState(0);useEffect(()=>{if(!top){setOver(0);return;}const t=setTimeout(()=>ref.current?.measureInWindow?.((x,y,w,h)=>setOver(Math.max(0,y+h-top))),30);return()=>clearTimeout(t);},[top]);return over;}
+const FocusCtx=createContext(null);
+export function useFocusReveal(){return useContext(FocusCtx);}
+// ScrollView that adds room for the keyboard and scrolls the focused field into view.
+export function KeyboardScroll({children,contentContainerStyle,style,...rest}){
+ const box=useRef(null),scroll=useRef(null),y=useRef(0),field=useRef(null);const top=useKeyboardTop();const over=useKeyboardOverlap(box);
+ const reveal=useCallback(()=>{const node=field.current;if(!node||!top)return;setTimeout(()=>node.measureInWindow?.((x,fy,w,h)=>{const need=fy+h+20-top;if(need>0)scroll.current?.scrollTo({y:y.current+need,animated:true});}),80);},[top]);
+ useEffect(()=>{reveal();},[top,over]);
+ const ctx=useCallback(node=>{field.current=node;reveal();},[reveal]);
+ return <FocusCtx.Provider value={ctx}><View ref={box} style={[{flex:1},style]} collapsable={false}><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={e=>{y.current=e.nativeEvent.contentOffset.y;}} scrollEventThrottle={32} {...rest} contentContainerStyle={[contentContainerStyle,{paddingBottom:((contentContainerStyle&&contentContainerStyle.paddingBottom)||0)+over}]}>{children}</ScrollView></View></FocusCtx.Provider>;}
+
+// Text that changes every few seconds with a slide (search hints, slogans).
+export function Rotator({items,style,every=2600}){const[i,setI]=useState(0);const a=useRef(new Animated.Value(1)).current;useEffect(()=>{if(items.length<2)return;const id=setInterval(()=>{Animated.timing(a,{toValue:0,duration:220,useNativeDriver:true}).start(()=>{setI(x=>(x+1)%items.length);Animated.timing(a,{toValue:1,duration:260,useNativeDriver:true}).start();});},every);return()=>clearInterval(id);},[items.length]);return <Animated.Text numberOfLines={1} style={[style,{opacity:a,transform:[{translateY:a.interpolate({inputRange:[0,1],outputRange:[8,0]})}]}]}>{items[i%items.length]}</Animated.Text>;}
+
+// Slow spin for decorative rings and stars.
+export function Spin({children,style,duration=9000}){const a=useRef(new Animated.Value(0)).current;useEffect(()=>{if(reduced)return;const loop=Animated.loop(Animated.timing(a,{toValue:1,duration,easing:Easing.linear,useNativeDriver:true}));loop.start();return()=>loop.stop();},[]);return <Animated.View pointerEvents="none" style={[style,{transform:[{rotate:a.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})}]}]}>{children}</Animated.View>;}
+
+// Pops in with a spring (badges, ticks, celebrations).
+export function Pop({children,style,delay=0}){const a=useRef(new Animated.Value(reduced?1:0)).current;useEffect(()=>{if(reduced)return;Animated.spring(a,{toValue:1,delay,friction:5,tension:120,useNativeDriver:true}).start();},[]);return <Animated.View style={[style,{opacity:a,transform:[{scale:a.interpolate({inputRange:[0,1],outputRange:[.6,1]})}]}]}>{children}</Animated.View>;}
+
+export const fmt=n=>Number(n||0).toLocaleString('en-IN');

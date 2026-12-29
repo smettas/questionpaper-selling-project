@@ -37,7 +37,7 @@ class GrandTest(models.Model):
 
 class Attempt(models.Model):
     KINDS = [("custom", "Custom test"), ("mock", "Full mock"), ("daily", "Daily challenge"),
-             ("weak", "Weak points"), ("replay", "Mistake replay"), ("grand", "Grand test")]
+             ("weak", "Weak points"), ("replay", "Mistake replay"), ("grand", "Grand test"), ("series", "Test series")]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="attempts")
     kind = models.CharField(max_length=8, choices=KINDS, default="custom")
@@ -100,3 +100,19 @@ class Enquiry(models.Model):
     class Meta:
         ordering = ["-created_at"]
         verbose_name_plural = "enquiries"
+
+
+class SeriesIndex(models.Model):
+    """Saved list of question ids with topic, level and type: test series are cut from it, so the bank is not scanned."""
+    key = models.CharField(max_length=24, unique=True)
+    version = models.CharField(max_length=20)
+    questions = models.PositiveIntegerField(default=0)
+    data = models.JSONField(default=dict)
+    built_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "test series index"
+        verbose_name_plural = "test series index"
+
+    def __str__(self):
+        return f"{self.questions} questions · built {self.version}"

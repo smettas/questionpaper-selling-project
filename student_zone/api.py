@@ -11,7 +11,7 @@ from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.utils import timezone
 
-from . import engine
+from . import engine, series
 from .models import Attempt, Enquiry, GrandTest, Promo, StudentProfile
 
 PAGE = 10
@@ -43,6 +43,7 @@ def register(request, data):
     from django.contrib.auth.validators import UnicodeUsernameValidator
     limited(request, "register", 10)
     fields = {k: data.get(k, "") for k in ("name", "username", "password", "email", "exam", "phone")}
+    fields["exam"] = fields["exam"] or "neet"
     if not all(isinstance(v, str) for v in fields.values()):
         raise ValueError("Fill in every field.")
     name, username, email = fields["name"].strip(), fields["username"].strip(), fields["email"].strip().casefold()
@@ -212,11 +213,28 @@ def handle(request, action, data):
             built = engine.build_weak(user, exam)
         elif mode == "replay":
             built = engine.build_replay(user, exam)
+        elif mode == "series":
+            key, number = data.get("key"), data.get("n")
+            if not isinstance(key, str) or type(number) is not int:
+                raise ValueError("Choose a test.")
+            mine = [a for a in user.attempts.filter(kind="series", exam=exam).order_by("-created_at")[:400]
+                    if a.spec.get("series") == key and a.spec.get("n") == number]
+            if mine and (not mine[0].submitted or not data.get("retake")):
+                return JsonResponse(engine.summary(mine[0]))
+            built = series.build(exam, key, number)
         elif mode == "custom":
             built = engine.build_custom(user, {**data, "exam": exam})
         else:
             raise ValueError("Choose a test type.")
         return JsonResponse(engine.summary(engine.create_attempt(user, built)), status=201)
+    if action == "series" and method == "GET":
+        exam = request.GET.get("exam") or profile.exam
+        engine.exam_of(exam)
+        version, _ = series.index()
+        body = {"version": version, "progress": series.progress(user, exam)}
+        if request.GET.get("v") != version + ":" + exam:
+            body["catalogue"] = series.catalogue(exam)
+        return JsonResponse(body)
     if action == "questions" and method == "GET":
         attempt = attempt_for(user, request.GET.get("id"))
         start = int(request.GET.get("start", "0")) if request.GET.get("start", "0").isdecimal() else -1

@@ -142,3 +142,52 @@ class StudentZoneTests(TestCase):
         r = self.post("student-enquire", {"promo": Promo.objects.first().pk, "phone": "98765-43210"}, token)
         self.assertEqual(r.status_code, 201)
         self.assertEqual(Enquiry.objects.count(), 1)
+
+    def test_ready_made_series(self):
+        from django.core.cache import cache
+        from . import series
+        cache.delete("student-series-version")
+        series._loaded.clear()
+        r = self.client.post(URL + "student-register/", json.dumps({"name": "No Exam", "username": "noexam", "password": "Strong-pass-123",
+                                                                    "email": "noexam@example.com"}), content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        token = r.json()["token"]
+        body = self.get("student-series", token).json()
+        cat = body["catalogue"]
+        self.assertEqual(cat["exam"], "neet")
+        self.assertEqual(cat["questions"], 360)  # the level-bank question is left out
+        self.assertEqual(cat["mocks"][0]["tests"], 1)  # 120 biology questions give one 90-question mock
+        physics = next(s for s in cat["subjects"] if s["key"] == "physics")
+        self.assertEqual({c["questions"] for c in physics["chapters"]}, {60})
+        self.assertGreater(cat["total"], 40)
+        # Same version: the catalogue is not sent again.
+        again = self.get("student-series", token, v=body["version"] + ":neet").json()
+        self.assertNotIn("catalogue", again)
+        ch = physics["chapters"][0]
+        self.assertEqual(ch["tests"], {"mix": 3, "easy": 1, "moderate": 1, "hard": 1})
+        # Tests of one series never share questions, and a chapter test spreads over its topics.
+        t1, t2 = series.test_ids("neet", "subject:physics", 1), series.test_ids("neet", "subject:physics", 2)
+        self.assertEqual((len(t1), len(set(t1) & set(t2))), (30, 0))
+        self.assertEqual(series.test_ids("neet", "subject:physics", 1), t1)  # fixed address, same questions
+        key = "chapter:%d:hard" % ch["id"]
+        r = self.post("student-start", {"mode": "series", "key": key, "n": 1}, token)
+        self.assertEqual(r.status_code, 201, r.content)
+        a = Attempt.objects.get(pk=r.json()["id"])
+        self.assertEqual(a.kind, "series")
+        self.assertTrue(Question.objects.filter(pk__in=a.question_ids).exclude(difficulty="hard").count() == 0)
+        self.assertEqual(Question.objects.filter(pk__in=a.question_ids).values("subtopic").distinct().count(), 2)
+        self.assertEqual(self.post("student-start", {"mode": "series", "key": key, "n": 1}, token).json()["id"], str(a.pk))  # resume
+        self.post("student-submit", {"id": str(a.pk), "answers": {}}, token)
+        prog = self.get("student-series", token).json()["progress"]
+        self.assertEqual(prog[key]["1"][:2], [str(a.pk), True])
+        self.assertEqual(self.post("student-start", {"mode": "series", "key": key, "n": 1}, token).json()["id"], str(a.pk))
+        retake = self.post("student-start", {"mode": "series", "key": key, "n": 1, "retake": True}, token)
+        self.assertEqual(retake.status_code, 201)
+        self.assertNotEqual(retake.json()["id"], str(a.pk))
+        mock = self.post("student-start", {"mode": "series", "key": "mock", "n": 1}, token).json()
+        self.assertEqual(mock["count"], 180)
+        speed = self.post("student-start", {"mode": "series", "key": "speed:biology", "n": 1}, token).json()
+        self.assertEqual((speed["count"], speed["time_limit"]), (10, round(10 * 67 * .6)))
+        for bad in ({"key": "subject:mathematics", "n": 1}, {"key": key, "n": 99}, {"key": "nope", "n": 1}, {"key": "topic:x", "n": 1},
+                    {"key": "type:physics:mcq", "n": 1}, {"key": key, "n": "1"}, {"key": "mock", "n": 2}):
+            self.assertEqual(self.post("student-start", {"mode": "series", **bad}, token).status_code, 400, bad)
