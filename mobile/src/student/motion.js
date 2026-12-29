@@ -1,6 +1,6 @@
 // Small animation kit for the student side. Built on React Native Animated only (no new native modules).
 import React,{createContext,useCallback,useContext,useEffect,useRef,useState} from 'react';
-import {Animated,Easing,Pressable,Text,View,AccessibilityInfo,Keyboard,ScrollView,Platform} from 'react-native';
+import {Animated,Easing,Pressable,Text,View,AccessibilityInfo,Keyboard,ScrollView,Platform,TextInput} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 
 let reduced=false;AccessibilityInfo.isReduceMotionEnabled?.().then(v=>{reduced=!!v;}).catch(()=>{});
@@ -52,9 +52,10 @@ export function useFocusReveal(){return useContext(FocusCtx);}
 // ScrollView that adds room for the keyboard and scrolls the focused field into view.
 export function KeyboardScroll({children,contentContainerStyle,style,...rest}){
  const box=useRef(null),scroll=useRef(null),y=useRef(0),field=useRef(null);const top=useKeyboardTop();const over=useKeyboardOverlap(box);
- const reveal=useCallback(()=>{const node=field.current;if(!node||!top)return;setTimeout(()=>node.measureInWindow?.((x,fy,w,h)=>{const need=fy+h+20-top;if(need>0)scroll.current?.scrollTo({y:y.current+need,animated:true});}),80);},[top]);
+ const reveal=useCallback(()=>{const node=field.current||TextInput.State?.currentlyFocusedInput?.();if(!node||!top)return;setTimeout(()=>node.measureInWindow?.((x,fy,w,h)=>{const need=fy+h+20-top;if(need>0)scroll.current?.scrollTo({y:y.current+need,animated:true});}),80);},[top]);
  useEffect(()=>{reveal();},[top,over]);
  const ctx=useCallback(node=>{field.current=node;reveal();},[reveal]);
+ useEffect(()=>{if(!top)field.current=null;},[top]);
  return <FocusCtx.Provider value={ctx}><View ref={box} style={[{flex:1},style]} collapsable={false}><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={e=>{y.current=e.nativeEvent.contentOffset.y;}} scrollEventThrottle={32} {...rest} contentContainerStyle={[contentContainerStyle,{paddingBottom:((contentContainerStyle&&contentContainerStyle.paddingBottom)||0)+over}]}>{children}</ScrollView></View></FocusCtx.Provider>;}
 
 // Text that changes every few seconds with a slide (search hints, slogans).
