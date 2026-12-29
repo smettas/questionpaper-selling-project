@@ -119,7 +119,7 @@ def _prepare(meta, blob):
 # ---- series definitions -----------------------------------------------------
 
 def parse(key, exam_key):
-    """key -> (groups {group: [question ids]}, size, title, seconds factor). Raises ValueError for a bad key."""
+    """key -> (groups(), size, title, seconds factor); groups() gives {group: [question ids]}. Raises ValueError for a bad key."""
     exam = engine.exam_of(exam_key)
     _, data = index()
     chapters, rows = data["chapters"], data["rows"]
@@ -128,8 +128,6 @@ def parse(key, exam_key):
     kind = parts[0] if parts else ""
 
     def by_chapter(subject, level=None, test=None):
-        if subject not in exam["subjects"]:
-            raise ValueError("This test series is not part of this exam.")
         out = {}
         for cid, ch in chapters.items():
             if ch["s"] == subject and (level is None or ch["l"] == level) and cid in rows:
@@ -153,33 +151,35 @@ def parse(key, exam_key):
         return cid, ch
 
     sub = lambda s: engine.SUBJECT_LABEL.get(s, s)
+    if kind in ("subject", "class", "level", "type", "speed") and (len(parts) < 2 or parts[1] not in exam["subjects"]):
+        raise ValueError("This test series is not part of this exam.")
     if kind == "subject" and len(parts) == 2:
-        return by_chapter(parts[1]), SIZE["subject"], sub(parts[1]) + " full test", 1
+        return (lambda: by_chapter(parts[1])), SIZE["subject"], sub(parts[1]) + " full test", 1
     if kind == "class" and len(parts) == 3 and parts[2] in ("11", "12"):
-        return by_chapter(parts[1], int(parts[2])), SIZE["class"], f"Class {parts[2]} {sub(parts[1])}", 1
+        return (lambda: by_chapter(parts[1], int(parts[2]))), SIZE["class"], f"Class {parts[2]} {sub(parts[1])}", 1
     if kind == "level" and len(parts) == 3 and parts[2] in LEVELS:
         d = LEVELS.index(parts[2])
-        return by_chapter(parts[1], test=lambda i: levels[i] == d), SIZE["level"], f"{sub(parts[1])} · {LEVEL_LABEL[parts[2]]}", 1
+        return (lambda: by_chapter(parts[1], test=lambda i: levels[i] == d)), SIZE["level"], f"{sub(parts[1])} · {LEVEL_LABEL[parts[2]]}", 1
     if kind == "type" and len(parts) == 3 and parts[2] in TYPE_KEYS and parts[2] != "mcq":
         k = TYPE_KEYS.index(parts[2])
-        return by_chapter(parts[1], test=lambda i: kinds[i] == k), SIZE["type"], f"{sub(parts[1])} · {KIND_LABEL[parts[2]]}", 1
+        return (lambda: by_chapter(parts[1], test=lambda i: kinds[i] == k)), SIZE["type"], f"{sub(parts[1])} · {KIND_LABEL[parts[2]]}", 1
     if kind == "speed" and len(parts) == 2:
-        return by_chapter(parts[1], test=lambda i: levels[i] < 2), SIZE["speed"], f"{sub(parts[1])} speed drill", SPEED
+        return (lambda: by_chapter(parts[1], test=lambda i: levels[i] < 2)), SIZE["speed"], f"{sub(parts[1])} speed drill", SPEED
     if kind == "chapter" and len(parts) in (2, 3):
         cid, ch = chapter_of(parts[1])
         if len(parts) == 3:
             if parts[2] not in LEVELS:
                 raise ValueError("Unknown level.")
             d = LEVELS.index(parts[2])
-            return by_topic(cid, lambda i: levels[i] == d), SIZE["chapter-level"], f"{ch['n']} · {LEVEL_LABEL[parts[2]]}", 1
-        return by_topic(cid), SIZE["chapter"], ch["n"], 1
+            return (lambda: by_topic(cid, lambda i: levels[i] == d)), SIZE["chapter-level"], f"{ch['n']} · {LEVEL_LABEL[parts[2]]}", 1
+        return (lambda: by_topic(cid)), SIZE["chapter"], ch["n"], 1
     if kind == "topic" and len(parts) == 2:
         sid = int(parts[1]) if parts[1].isdecimal() else 0
         topic = data["topics"].get(sid)
         if topic is None:
             raise ValueError("This topic is not available.")
         chapter_of(str(topic[0]))
-        return {sid: [pks[i] for i in rows.get(topic[0], ()) if sids[i] == sid]}, SIZE["topic"], topic[1], 1
+        return (lambda: {sid: [pks[i] for i in rows.get(topic[0], ()) if sids[i] == sid]}), SIZE["topic"], topic[1], 1
     raise ValueError("Unknown test series.")
 
 
@@ -198,10 +198,10 @@ def mock_plan(exam_key, key):
 def ordered(version, exam_key, key):
     """The fixed question order of a series (cached per index version, as compact arrays)."""
     if key.startswith("mock"):
-        return tuple((sub, _interleave(parse("subject:" + sub, exam_key)[0], f"{version}:mock:{sub}"))
+        return tuple((sub, _interleave(parse("subject:" + sub, exam_key)[0](), f"{version}:mock:{sub}"))
                      for sub in mock_plan(exam_key, key))
     groups, *_ = parse(key, exam_key)
-    return _interleave(groups, f"{version}:{key}")
+    return _interleave(groups(), f"{version}:{key}")
 
 
 def _interleave(groups, seed):
