@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "syllabus_builder.apps.SyllabusBuilderConfig",
 
     "test_patterns.apps.TestPatternsConfig",
+    "student_zone.apps.StudentZoneConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

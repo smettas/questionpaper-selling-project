@@ -1,0 +1,144 @@
+import json
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.utils import timezone
+
+from question_bank.models import Chapter, Question, Subtopic
+
+from .models import Attempt, Enquiry, GrandTest, Promo
+
+URL = "/api/mobile/v1/"
+
+
+class StudentZoneTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        n = 0
+        cls.chapters = {}
+        for subject in ("physics", "chemistry", "biology"):
+            for c in range(2):
+                ch = Chapter.objects.create(subject=subject, level=11, name=f"{subject} chapter {c}")
+                cls.chapters.setdefault(subject, []).append(ch)
+                for t in range(2):
+                    top = Subtopic.objects.create(chapter=ch, name=f"topic {c}{t}")
+                    for i in range(30):
+                        n += 1
+                        Question.objects.create(subtopic=top, difficulty=("easy", "moderate", "hard")[i % 3], correct_option=1 + i % 4,
+                                                question_kind="assertion-reason" if i % 5 == 0 else "mcq", fingerprint=f"s{n}",
+                                                structured={"type": "mcq", "stem": f"Question {n}", "options": ["A", "B", "C", "D"], "hint": "Because", "diagrams": []})
+        # A level-bank chapter must never appear in student tests.
+        lvl = Chapter.objects.create(subject="physics", level=11, name="physics chapter 0", track="neet")
+        Question.objects.create(subtopic=Subtopic.objects.create(chapter=lvl, name="x"), difficulty="easy", correct_option=1,
+                                fingerprint="lvl", structured={"type": "mcq", "stem": "Level", "options": ["A", "B", "C", "D"], "hint": "", "diagrams": []})
+
+    def post(self, action, data, token=None):
+        h = {"HTTP_AUTHORIZATION": "Bearer " + token} if token else {}
+        return self.client.post(URL + action + "/", json.dumps(data), content_type="application/json", **h)
+
+    def get(self, action, token, **query):
+        return self.client.get(URL + action + "/", query, HTTP_AUTHORIZATION="Bearer " + token)
+
+    def student(self, username="ravi"):
+        r = self.post("student-register", {"name": "Ravi Kumar", "username": username, "password": "Strong-pass-123",
+                                           "email": username + "@example.com", "exam": "neet", "phone": "98765 43210"})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["role"], "student")
+        return r.json()["token"]
+
+    def test_register_login_and_role(self):
+        token = self.student()
+        self.assertEqual(self.get("me", token).json()["role"], "student")
+        r = self.client.post(URL + "login/", json.dumps({"username": "ravi", "password": "Strong-pass-123"}), content_type="application/json")
+        self.assertEqual(r.json()["role"], "student")
+        self.assertEqual(self.post("student-register", {"name": "X Y", "username": "other", "password": "Strong-pass-123",
+                                                        "email": "RAVI@example.com", "exam": "neet"}).status_code, 400)
+
+    def test_teacher_tools_closed_to_students_and_student_tools_to_teachers(self):
+        token = self.student()
+        self.assertEqual(self.get("history", token).status_code, 403)
+        self.assertEqual(self.get("studio-dashboard", token).status_code, 403)
+        self.assertEqual(self.get("catalog", token).status_code, 200)
+        teacher = get_user_model().objects.create_user("teach", password="Strong-pass-123")
+        r = self.client.post(URL + "login/", json.dumps({"username": "teach", "password": "Strong-pass-123"}), content_type="application/json")
+        self.assertEqual(r.json()["role"], "teacher")
+        self.assertEqual(self.get("student-home", r.json()["token"]).status_code, 403)
+
+    def test_custom_test_flow_hides_answers_and_scores(self):
+        token = self.student()
+        ch = self.chapters["physics"][0]
+        r = self.post("student-start", {"mode": "custom", "subject": "physics", "chapters": [ch.pk], "count": 12,
+                                        "levels": ["easy", "moderate"], "kinds": ["mcq"]}, token)
+        self.assertEqual(r.status_code, 201, r.content)
+        attempt = Attempt.objects.get(pk=r.json()["id"])
+        self.assertEqual(len(attempt.question_ids), 12)
+        rows = Question.objects.filter(pk__in=attempt.question_ids)
+        self.assertTrue(all(q.subtopic.chapter_id == ch.pk and q.difficulty != "hard" and q.question_kind == "mcq" for q in rows))
+        # Spread over both topics of the chapter.
+        self.assertEqual(rows.values("subtopic").distinct().count(), 2)
+        page = self.get("student-questions", token, id=str(attempt.pk), start="0").json()
+        self.assertEqual(len(page["questions"]), 10)
+        self.assertNotIn("answer", page["questions"][0])
+        self.assertNotIn("hint_blocks", page["questions"][0])
+        self.assertEqual(self.get("student-questions", token, id=str(attempt.pk), review="1").status_code, 400)
+        key = attempt.answer_key
+        ids = [str(x) for x in attempt.question_ids]
+        answers = {ids[0]: key[ids[0]], ids[1]: key[ids[1]] % 4 + 1, ids[2]: 9}
+        res = self.post("student-submit", {"id": str(attempt.pk), "answers": answers, "times": {ids[0]: 30}, "seconds": 100}, token).json()
+        self.assertEqual((res["correct"], res["wrong"], res["skipped"], res["score"]), (1, 1, 10, 3))
+        self.assertEqual(res["max_score"], 48)
+        again = self.post("student-submit", {"id": str(attempt.pk), "answers": {}, "seconds": 5}, token).json()
+        self.assertEqual(again["score"], 3)
+        review = self.get("student-questions", token, id=str(attempt.pk), review="1").json()["questions"][0]
+        self.assertEqual(review["answer"], key[ids[0]])
+        self.assertIn("hint_blocks", review)
+        # The wrong one comes back in Mistake replay only when there are 3+ mistakes.
+        self.assertEqual(self.post("student-start", {"mode": "replay"}, token).status_code, 400)
+
+    def test_mock_daily_weak_and_home(self):
+        token = self.student()
+        r = self.post("student-start", {"mode": "mock"}, token)
+        self.assertEqual(r.status_code, 201, r.content)
+        attempt = Attempt.objects.get(pk=r.json()["id"])
+        self.assertEqual(len(attempt.question_ids), 180)
+        self.assertFalse(Question.objects.filter(pk__in=attempt.question_ids, subtopic__chapter__track="neet").exists())
+        self.assertEqual(attempt.time_limit, 200 * 60)
+        d1 = self.post("student-start", {"mode": "daily"}, token).json()
+        d2 = self.post("student-start", {"mode": "daily"}, token).json()
+        self.assertEqual(d1["id"], d2["id"])
+        self.assertEqual(d1["count"], 10)
+        wrong = {str(pk): attempt.answer_key[str(pk)] % 4 + 1 for pk in attempt.question_ids[:40]}
+        self.post("student-submit", {"id": str(attempt.pk), "answers": wrong, "seconds": 600}, token)
+        home = self.get("student-home", token).json()
+        self.assertEqual(home["totals"]["tests"], 1)
+        self.assertTrue(home["weak"])
+        self.assertEqual(home["streak"]["days"], 1)
+        self.assertEqual(home["mistakes"], 40)
+        self.assertEqual(len(home["promos"]), Promo.objects.filter(active=True).count())
+        self.assertEqual(self.post("student-start", {"mode": "weak"}, token).status_code, 201)
+        self.assertEqual(self.post("student-start", {"mode": "replay"}, token).status_code, 201)
+
+    def test_grand_test_window_rank_and_enquiry(self):
+        token = self.student()
+        other = self.student("sita")
+        now = timezone.now()
+        test = GrandTest.objects.create(title="NEET Grand Test 1", exam="neet", starts_at=now - timedelta(minutes=5),
+                                        ends_at=now + timedelta(hours=4), duration_minutes=200, published=True)
+        from . import engine
+        test.question_ids = engine.mock_ids("neet")
+        test.save()
+        lists = self.get("student-grand", token).json()
+        self.assertEqual(len(lists["live"]), 1)
+        a = self.post("student-grand-start", {"id": test.pk}, token).json()
+        self.assertEqual(self.post("student-grand-start", {"id": test.pk}, token).json()["id"], a["id"])
+        b = self.post("student-grand-start", {"id": test.pk}, other).json()
+        key = Attempt.objects.get(pk=a["id"]).answer_key
+        res = self.post("student-submit", {"id": a["id"], "answers": {k: v for k, v in list(key.items())[:10]}}, token).json()
+        self.post("student-submit", {"id": b["id"], "answers": {}}, other)
+        self.assertEqual(res["grand"]["rank"], 1)
+        self.assertEqual(self.get("student-questions", token, id=a["id"], review="1").status_code, 400)
+        self.assertEqual(self.get("student-leaders", token, id=str(test.pk)).status_code, 400)
+        r = self.post("student-enquire", {"promo": Promo.objects.first().pk, "phone": "98765-43210"}, token)
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(Enquiry.objects.count(), 1)

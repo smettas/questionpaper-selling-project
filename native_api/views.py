@@ -57,7 +57,8 @@ def login(request):
         if not user or not user.is_active:return fail('Invalid username or password.',401)
         cache.delete(bucket)
         token=signing.dumps({'uid':user.pk,'auth':user.get_session_auth_hash()},salt=AUTH_SALT)
-        return JsonResponse({'token':token,'expires_in':MAX_AGE,'name':user.get_full_name() or user.get_username(),'account_id':user.pk})
+        from student_zone.api import role_of
+        return JsonResponse({'token':token,'expires_in':MAX_AGE,'name':user.get_full_name() or user.get_username(),'account_id':user.pk,'role':role_of(user)})
     except ValueError as exc:return fail(str(exc))
 
 @lru_cache(maxsize=512)
@@ -132,13 +133,25 @@ def endpoint(request,action):
     if action.startswith('studio-'):
         from faculty_studio.views import api
         return api(request, action[7:])
+    if action=='student-register':
+        if request.method!='POST':return fail('POST required.',405)
+        from student_zone.api import endpoint as student
+        try:return student(request,'register',body(request))
+        except ValueError as exc:return fail(str(exc))
     try:request.user=auth_user(request)
     except ValueError as exc:return fail(str(exc),401)
+    # OJAS_STUDENT_ZONE: students use their own endpoints and the shared catalog only.
+    from student_zone.api import is_student, endpoint as student
+    if action.startswith('student-'):
+        try:data=body(request) if request.method=='POST' else {}
+        except ValueError as exc:return fail(str(exc))
+        return student(request,action[8:],data)
+    if action not in ('me','catalog','stats','report') and is_student(request.user):return fail('This is a student account. Teacher tools need a teacher account.',403)
     methods={'catalog':'GET','browse':'GET','counts':'GET','sample':'POST','details':'POST','generate':'POST','replace':'POST','report':'POST','export':'POST','me':'GET','history':'GET','reuse':'POST','stats':'GET'}
     if action not in methods:return fail('Unknown endpoint.',404)
     if request.method!=methods[action]:return fail('Method not allowed.',405)
     try:
-        if action=='me':return JsonResponse({'name':request.user.get_full_name() or request.user.get_username(),'account_id':request.user.pk})
+        if action=='me':return JsonResponse({'name':request.user.get_full_name() or request.user.get_username(),'account_id':request.user.pk,'role':'student' if is_student(request.user) else 'teacher'})
         if action=='catalog':
             track=request.GET.get('track','')
             if not track:return delegate(request,patterns.catalog)

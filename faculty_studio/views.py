@@ -101,6 +101,8 @@ def api(request,action):
         if action in ('login','register'):return account(request,data,action=='register')
         try:request.user=user_for(request)
         except ValueError as exc:return fail(exc,401)
+        from student_zone.api import is_student
+        if is_student(request.user):return fail('This is a student account. Teacher tools need a teacher account.',403)
         methods={'dashboard':'GET','patterns':'GET','pattern-save':'POST','pattern-delete':'POST','generate':'POST','draft':'GET','replace':'POST','preview':'POST','practice-start':'POST','practice-view':'GET','practice-submit':'POST','paper-files':'GET','recharge':'POST','profile-save':'POST','catalog':'GET','usage-report':'GET','availability':'POST','preview-batch':'POST','papers':'GET'}
         if action not in methods:return fail('Unknown action.',404)
         if methods[action]!=request.method:return fail('Method not allowed.',405)
