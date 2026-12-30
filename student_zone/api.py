@@ -8,6 +8,7 @@ from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Sum
 from django.http import JsonResponse
 from django.utils import timezone
 
@@ -89,7 +90,8 @@ def profile_for(user):
 
 def grand_lists(user, exam):
     now = timezone.now()
-    tests = list(GrandTest.objects.filter(published=True, exam=exam).exclude(question_ids=[]).order_by("starts_at")[:60])
+    tests = list(GrandTest.objects.filter(published=True, exam=exam).exclude(question_ids=[])
+                 .annotate(joined=Count("attempts")).order_by("starts_at")[:60])
     mine = {a.grand_id: a for a in Attempt.objects.filter(owner=user, grand_id__in=[t.pk for t in tests])}
     out = {"live": [], "upcoming": [], "finished": []}
     for t in tests:
@@ -97,7 +99,7 @@ def grand_lists(user, exam):
         row = {"id": t.pk, "title": t.title, "subject": engine.SUBJECT_LABEL.get(t.subject, ""),
                "starts_at": t.starts_at.isoformat(), "ends_at": t.ends_at.isoformat(),
                "minutes": t.duration_minutes, "count": len(t.question_ids),
-               "participants": t.attempts.count(),
+               "participants": t.joined,
                "attempt": str(a.pk) if a else None, "submitted": bool(a and a.submitted)}
         state = "upcoming" if now < t.starts_at else "live" if now < t.ends_at else "finished"
         out[state].append(row)
@@ -108,13 +110,11 @@ def grand_lists(user, exam):
 def home(user, profile):
     exam = profile.exam
     recent = [engine.summary(a) for a in user.attempts.filter(submitted=True).order_by("-submitted_at")[:5]]
-    totals = {"tests": 0, "answered": 0, "correct": 0, "seconds": 0}
-    for c, w, s in user.attempts.filter(submitted=True).values_list("correct", "wrong", "seconds"):
-        totals["tests"] += 1
-        totals["answered"] += c + w
-        totals["correct"] += c
-        totals["seconds"] += s
-    stats = engine.chapter_stats(user)
+    sums = user.attempts.filter(submitted=True).aggregate(tests=Count("pk"), correct=Sum("correct"), wrong=Sum("wrong"), seconds=Sum("seconds"))
+    totals = {"tests": sums["tests"], "answered": (sums["correct"] or 0) + (sums["wrong"] or 0),
+              "correct": sums["correct"] or 0, "seconds": sums["seconds"] or 0}
+    rows = engine.recent_rows(user)
+    stats = engine.chapter_stats(user, rows=rows)
     strong = sorted(((c / a, a, sub, ch) for (sub, ch), (c, a) in stats.items() if a >= 4), reverse=True)[:3]
     today = timezone.localdate().isoformat()
     daily = user.attempts.filter(kind="daily", exam=exam, spec__date=today).first()
@@ -128,9 +128,9 @@ def home(user, profile):
         "exams": {k: {"label": v["label"], "subjects": v["subjects"], "right": v["right"], "wrong": v["wrong"]} for k, v in engine.EXAMS.items()},
         "totals": {**totals, "accuracy": round(100 * totals["correct"] / totals["answered"]) if totals["answered"] else 0},
         "streak": engine.streak(user), "recent": recent,
-        "weak": engine.weak_chapters(user, exam),
+        "weak": engine.weak_chapters(user, exam, stats=stats),
         "strong": [{"subject": s, "chapter": ch, "accuracy": round(acc * 100)} for acc, a, s, ch in strong],
-        "mistakes": len(engine.wrong_ids(user, 200)),
+        "mistakes": len(engine.wrong_ids(user, 200, rows=rows)),
         "daily": engine.summary(daily) if daily else None,
         "grand": {"live": grand["live"][:3], "upcoming": grand["upcoming"][:3], "live_count": len(grand["live"]), "upcoming_count": len(grand["upcoming"])},
         "promos": promos,
@@ -235,6 +235,12 @@ def handle(request, action, data):
         if request.GET.get("v") != version + ":" + exam:
             body["catalogue"] = series.catalogue(exam)
         return JsonResponse(body)
+    if action == "outline" and method == "GET":
+        exam = request.GET.get("exam") or profile.exam
+        engine.exam_of(exam)
+        first = request.GET.get("from", "1")
+        version, _ = series.index()
+        return JsonResponse({"version": version, "tests": series.outline(exam, request.GET.get("key", ""), int(first) if first.isdecimal() else 1)})
     if action == "questions" and method == "GET":
         attempt = attempt_for(user, request.GET.get("id"))
         start = int(request.GET.get("start", "0")) if request.GET.get("start", "0").isdecimal() else -1

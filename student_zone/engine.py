@@ -169,10 +169,16 @@ def build_daily(user, exam_key):
             "ids": chosen, "time_limit": 10 * exam["seconds"], "spec": {"date": today.isoformat()}}
 
 
-def chapter_stats(user, limit=60):
+def recent_rows(user, limit=60):
+    """(answers, answer_key, labels) of the latest submitted tests: read once, used by several summaries."""
+    return list(user.attempts.filter(submitted=True).order_by("-submitted_at").values_list("answers", "answer_key", "labels")[:limit])
+
+
+def chapter_stats(user, limit=60, rows=None):
     """{(subject, chapter): [correct, attempted]} over recent submitted tests."""
     stats = defaultdict(lambda: [0, 0])
-    rows = user.attempts.filter(submitted=True).order_by("-submitted_at").values_list("answers", "answer_key", "labels")[:limit]
+    if rows is None:
+        rows = recent_rows(user, limit)
     for answers, key, labels in rows:
         for pk, chosen in answers.items():
             label = labels.get(pk)
@@ -184,9 +190,10 @@ def chapter_stats(user, limit=60):
     return stats
 
 
-def weak_chapters(user, exam_key, n=5):
+def weak_chapters(user, exam_key, n=5, stats=None):
     subjects = set(exam_of(exam_key)["subjects"])
-    rows = [(c / a, a, sub, ch) for (sub, ch), (c, a) in chapter_stats(user).items() if a >= 4 and sub in subjects]
+    stats = chapter_stats(user) if stats is None else stats
+    rows = [(c / a, a, sub, ch) for (sub, ch), (c, a) in stats.items() if a >= 4 and sub in subjects]
     rows.sort()
     return [{"subject": sub, "chapter": ch, "accuracy": round(acc * 100), "attempted": a} for acc, a, sub, ch in rows[:n] if acc < .75]
 
@@ -206,11 +213,12 @@ def build_weak(user, exam_key):
             "time_limit": len(chosen) * exam["seconds"], "spec": {"chapters": [w["chapter"] for w in weak]}}
 
 
-def wrong_ids(user, limit=20):
+def wrong_ids(user, limit=20, rows=None):
     """Questions answered wrong and not answered right later, newest first."""
     later_right, wrong = set(), []
-    rows = user.attempts.filter(submitted=True).order_by("-submitted_at").values_list("answers", "answer_key")[:60]
-    for answers, key in rows:
+    if rows is None:
+        rows = recent_rows(user)
+    for answers, key, _labels in rows:
         for pk, chosen in answers.items():
             if not chosen:
                 continue

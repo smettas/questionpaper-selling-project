@@ -119,7 +119,10 @@ def _prepare(meta, blob):
 # ---- series definitions -----------------------------------------------------
 
 def parse(key, exam_key):
-    """key -> (groups(), size, title, seconds factor); groups() gives {group: [question ids]}. Raises ValueError for a bad key."""
+    """key -> (groups(), size, title, seconds factor); groups() gives {group: [index rows]}. Raises ValueError for a bad key.
+
+    Rows are positions in the saved index (pks[row] is the question id); keeping rows lets a test
+    tell its chapters, topics and levels without another lookup."""
     exam = engine.exam_of(exam_key)
     _, data = index()
     chapters, rows = data["chapters"], data["rows"]
@@ -131,7 +134,7 @@ def parse(key, exam_key):
         out = {}
         for cid, ch in chapters.items():
             if ch["s"] == subject and (level is None or ch["l"] == level) and cid in rows:
-                ids = [pks[i] for i in rows[cid] if test is None or test(i)]
+                ids = [i for i in rows[cid] if test is None or test(i)]
                 if ids:
                     out[cid] = ids
         return out
@@ -140,7 +143,7 @@ def parse(key, exam_key):
         out = defaultdict(list)
         for i in rows.get(cid, ()):
             if test is None or test(i):
-                out[sids[i]].append(pks[i])
+                out[sids[i]].append(i)
         return dict(out)
 
     def chapter_of(value):
@@ -179,7 +182,7 @@ def parse(key, exam_key):
         if topic is None:
             raise ValueError("This topic is not available.")
         chapter_of(str(topic[0]))
-        return (lambda: {sid: [pks[i] for i in rows.get(topic[0], ()) if sids[i] == sid]}), SIZE["topic"], topic[1], 1
+        return (lambda: {sid: [i for i in rows.get(topic[0], ()) if sids[i] == sid]}), SIZE["topic"], topic[1], 1
     raise ValueError("Unknown test series.")
 
 
@@ -196,7 +199,7 @@ def mock_plan(exam_key, key):
 
 @lru_cache(maxsize=48)
 def ordered(version, exam_key, key):
-    """The fixed question order of a series (cached per index version, as compact arrays)."""
+    """The fixed question order of a series as index rows (cached per index version, as compact arrays)."""
     if key.startswith("mock"):
         return tuple((sub, _interleave(parse("subject:" + sub, exam_key)[0](), f"{version}:mock:{sub}"))
                      for sub in mock_plan(exam_key, key))
@@ -233,7 +236,8 @@ def count_for(n, size):
     return full + (1 if rest >= max(5, size // 2) or not full else 0)
 
 
-def test_ids(exam_key, key, number):
+def test_rows(exam_key, key, number):
+    """Index rows of series test `number` (raises ValueError when it does not exist)."""
     version, _ = index()
     if type(number) is not int or number < 1:
         raise ValueError("Choose a test number.")
@@ -243,15 +247,54 @@ def test_ids(exam_key, key, number):
         total = min(len(parts[s]) // n for s, n in plan.items())
         if number > total:
             raise ValueError("This mock is not available yet.")
-        ids = []
+        out = []
         for sub, n in plan.items():
-            ids.extend(parts[sub][(number - 1) * n:number * n])
-        return ids
+            out.extend(parts[sub][(number - 1) * n:number * n])
+        return out
     _, size, _, _ = parse(key, exam_key)
     order = ordered(version, exam_key, key)
     if number > count_for(len(order), size):
         raise ValueError("This test is not available yet.")
     return list(order[(number - 1) * size:number * size])
+
+
+def test_ids(exam_key, key, number):
+    _, data = index()
+    pks = data["pks"]
+    return [pks[i] for i in test_rows(exam_key, key, number)]
+
+
+OUTLINE_PAGE = 30
+
+
+def outline(exam_key, key, first, count=OUTLINE_PAGE):
+    """What each test of a series covers, for tests first .. first+count-1 (no question ids).
+
+    [{"n", "questions", "groups": [[name, count], ...] (biggest first, at most 4), "more": other groups,
+      "levels": [easy, moderate, hard], "subjects": [[label, count], ...] for mocks}]
+    Chapter and topic series are told by topic; every other series by chapter."""
+    _, data = index()
+    chapters, topics, sids, levels = data["chapters"], data["topics"], data["sids"], data["levels"]
+    by_topic = key.startswith(("chapter:", "topic:"))
+    out = []
+    for n in range(max(1, first), max(1, first) + max(1, min(count, OUTLINE_PAGE))):
+        try:
+            rows = test_rows(exam_key, key, n)
+        except ValueError:
+            break
+        groups, lv, subs = defaultdict(int), [0, 0, 0], defaultdict(int)
+        for i in rows:
+            sid = sids[i]
+            cid = topics[sid][0]
+            groups[topics[sid][1] if by_topic else chapters[cid]["n"]] += 1
+            lv[levels[i]] += 1
+            subs[chapters[cid]["s"]] += 1
+        top = sorted(groups.items(), key=lambda x: (-x[1], x[0].casefold()))
+        row = {"n": n, "questions": len(rows), "groups": [list(g) for g in top[:4]], "more": max(0, len(top) - 4), "levels": lv}
+        if key.startswith("mock"):
+            row["subjects"] = [[engine.SUBJECT_LABEL.get(s, s), c] for s, c in subs.items()]
+        out.append(row)
+    return out
 
 
 def build(exam_key, key, number):

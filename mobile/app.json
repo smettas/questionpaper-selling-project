@@ -33,7 +33,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "apiUrl": "https://questionpaper-selling-project-production.up.railway.app/api/mobile/v1/"

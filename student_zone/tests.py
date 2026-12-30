@@ -169,6 +169,20 @@ class StudentZoneTests(TestCase):
         t1, t2 = series.test_ids("neet", "subject:physics", 1), series.test_ids("neet", "subject:physics", 2)
         self.assertEqual((len(t1), len(set(t1) & set(t2))), (30, 0))
         self.assertEqual(series.test_ids("neet", "subject:physics", 1), t1)  # fixed address, same questions
+        # What each test covers: subject tests by chapter, chapter tests by topic, with the level mix.
+        out = self.get("student-outline", token, exam="neet", key="subject:physics").json()
+        self.assertEqual(out["version"], body["version"])
+        self.assertEqual([t["n"] for t in out["tests"]], list(range(1, physics["series"][0]["tests"] + 1)))
+        first = out["tests"][0]
+        self.assertEqual((first["questions"], sum(first["levels"]), sum(c for _, c in first["groups"])), (30, 30, 30))
+        self.assertTrue({g for g, _ in first["groups"]} <= {c["name"] for c in physics["chapters"]})
+        topic_names = {t["name"] for t in ch["topics"]}
+        mix = self.get("student-outline", token, exam="neet", key="chapter:%d" % ch["id"], **{"from": "2"}).json()["tests"]
+        self.assertEqual(mix[0]["n"], 2)
+        self.assertTrue({g for g, _ in mix[0]["groups"]} <= topic_names)
+        mock = self.get("student-outline", token, exam="neet", key="mock").json()["tests"]
+        self.assertEqual(sum(c for _, c in mock[0]["subjects"]), cat["mocks"][0]["size"])
+        self.assertEqual(self.get("student-outline", token, exam="neet", key="nonsense").json()["tests"], [])
         key = "chapter:%d:hard" % ch["id"]
         r = self.post("student-start", {"mode": "series", "key": key, "n": 1}, token)
         self.assertEqual(r.status_code, 201, r.content)

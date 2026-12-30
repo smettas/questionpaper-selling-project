@@ -7,6 +7,7 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {login,registerStudent} from '../api';
 import {FacultyRegister} from '../FacultyHub';
 import {FadeUp,Float,Tap,Badge,Shine,KeyboardScroll,useFocusReveal,T,C} from './motion';
+import {Icon} from './kit';
 
 const ROLES={
  teacher:{title:'Teacher',emoji:'👩‍🏫',line:'Build question papers in minutes',points:['PUC · KCET · NEET · JEE papers','OJAS Originals bank','PDF & Word with answer keys'],colors:T.violet},
@@ -20,14 +21,14 @@ export function RoleWelcome({onPick,onOffline}){
   <FadeUp><View style={{alignItems:'center',marginBottom:26}}><View style={{width:76,height:76,borderRadius:24,backgroundColor:'#fff',alignItems:'center',justifyContent:'center',overflow:'hidden'}}><Image source={require('../../assets/icon.png')} style={{width:66,height:66}} resizeMode="contain"/></View><Text style={{color:'#fff',fontSize:28,fontWeight:'900',marginTop:14,letterSpacing:-.6}}>OJAS ONE</Text><Text style={{color:'#cfc8ff',fontSize:14,marginTop:4}}>Question Builder · Test Series</Text></View></FadeUp>
   <FadeUp delay={120}><Text style={{color:'#fff',fontSize:20,fontWeight:'800',marginBottom:4}}>Who are you?</Text><Text style={{color:'#bdb6e8',fontSize:13,marginBottom:16}}>Choose your dashboard to continue</Text></FadeUp>
   {Object.entries(ROLES).map(([id,r],i)=><FadeUp key={id} delay={240+i*140}><Tap label={'Continue as '+r.title} onPress={()=>onPick(id)} style={{marginBottom:16}}><View style={{borderRadius:26,overflow:'hidden',elevation:8,shadowColor:'#000',shadowOpacity:.3,shadowRadius:18,shadowOffset:{width:0,height:10}}}><LinearGradient colors={r.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20}}>
-   <View style={{flexDirection:'row',alignItems:'center'}}><View style={{width:58,height:58,borderRadius:18,backgroundColor:'#ffffff26',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:30}}>{r.emoji}</Text></View><View style={{flex:1,marginLeft:14}}><Text style={{color:'#fff',fontSize:22,fontWeight:'900'}}>{r.title}</Text><Text style={{color:'#ffffffd9',fontSize:13,marginTop:2}}>{r.line}</Text></View><View style={{width:38,height:38,borderRadius:19,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:18,fontWeight:'900',color:r.colors[0]}}>→</Text></View></View>
-   <View style={{marginTop:14,gap:6}}>{r.points.map(p=><View key={p} style={{flexDirection:'row',alignItems:'center'}}><Text style={{color:'#fff',fontWeight:'900',marginRight:8}}>✓</Text><Text style={{color:'#ffffffe8',fontSize:13}}>{p}</Text></View>)}</View>
+   <View style={{flexDirection:'row',alignItems:'center'}}><View style={{width:58,height:58,borderRadius:18,backgroundColor:'#ffffff26',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:30}}>{r.emoji}</Text></View><View style={{flex:1,marginLeft:14}}><Text style={{color:'#fff',fontSize:22,fontWeight:'900'}}>{r.title}</Text><Text style={{color:'#ffffffd9',fontSize:13,marginTop:2}}>{r.line}</Text></View><View style={{width:38,height:38,borderRadius:19,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'}}><Icon name="arrow-forward" size={20} color={r.colors[0]}/></View></View>
+   <View style={{marginTop:14,gap:6}}>{r.points.map(p=><View key={p} style={{flexDirection:'row',alignItems:'center'}}><Icon name="checkmark-circle" size={16} color="#fff" style={{marginRight:8}}/><Text style={{color:'#ffffffe8',fontSize:13}}>{p}</Text></View>)}</View>
   </LinearGradient><Shine/></View></Tap></FadeUp>)}
   <FadeUp delay={560}><Pressable onPress={onOffline} style={{alignSelf:'center',padding:12}}><Text style={{color:'#bdb6e8',fontSize:12}}>Open saved papers offline</Text></Pressable></FadeUp>
  </ScrollView></SafeAreaView></View>;
 }
 
-export function Input({label,value,onChange,secure,icon,...rest}){const[focus,setFocus]=useState(false),[show,setShow]=useState(false);const box=useRef(null),reveal=useFocusReveal();return <View ref={box} collapsable={false} style={{marginBottom:12}}><Text style={{fontSize:12,fontWeight:'700',color:'#4a5372',marginBottom:6}}>{label}</Text><View style={{flexDirection:'row',alignItems:'center',borderWidth:1.5,borderColor:focus?C.purple:C.line,backgroundColor:focus?'#fff':'#f8f8fc',borderRadius:14,paddingHorizontal:12}}>{!!icon&&<Text style={{fontSize:15,marginRight:8}}>{icon}</Text>}<TextInput {...rest} value={value} onChangeText={onChange} secureTextEntry={secure&&!show} onFocus={()=>{setFocus(true);reveal?.(box.current);}} onBlur={()=>setFocus(false)} placeholderTextColor="#a3a9bf" style={{flex:1,minHeight:48,fontSize:15,color:C.ink}}/>{secure&&<Pressable onPress={()=>setShow(!show)} accessibilityLabel={show?'Hide password':'Show password'} style={{padding:8}}><Text style={{fontSize:12,fontWeight:'700',color:C.purple}}>{show?'Hide':'Show'}</Text></Pressable>}</View></View>;}
+export function Input({label,value,onChange,secure,icon,...rest}){const[focus,setFocus]=useState(false),[show,setShow]=useState(false);const box=useRef(null),reveal=useFocusReveal();return <View ref={box} collapsable={false} style={{marginBottom:12}}><Text style={{fontSize:12,fontWeight:'700',color:'#4a5372',marginBottom:6}}>{label}</Text><View style={{flexDirection:'row',alignItems:'center',borderWidth:1.5,borderColor:focus?C.purple:C.line,backgroundColor:focus?'#fff':'#f8f8fc',borderRadius:14,paddingHorizontal:12}}>{!!icon&&(/^[a-z-]+$/.test(icon)?<Icon name={icon} size={18} color={focus?C.purple:'#8b90a8'} style={{marginRight:8}}/>:<Text style={{fontSize:15,marginRight:8}}>{icon}</Text>)}<TextInput {...rest} value={value} onChangeText={onChange} secureTextEntry={secure&&!show} onFocus={()=>{setFocus(true);reveal?.(box.current);}} onBlur={()=>setFocus(false)} placeholderTextColor="#a3a9bf" style={{flex:1,minHeight:48,fontSize:15,color:C.ink}}/>{secure&&<Pressable onPress={()=>setShow(!show)} accessibilityLabel={show?'Hide password':'Show password'} style={{padding:8}}><Text style={{fontSize:12,fontWeight:'700',color:C.purple}}>{show?'Hide':'Show'}</Text></Pressable>}</View></View>;}
 
 export function BigButton({title,onPress,busy,disabled,colors=T.violet}){return <Tap label={title} onPress={onPress} disabled={disabled||busy}><View style={{borderRadius:16,overflow:'hidden'}}><LinearGradient colors={colors} start={{x:0,y:0}} end={{x:1,y:0}} style={{minHeight:54,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontSize:16,fontWeight:'900'}}>{busy?'Please wait…':title}</Text></LinearGradient><Shine/></View></Tap>;}
 
@@ -45,8 +46,8 @@ export function RoleSignIn({role,onLogin,onBack}){
  const r=ROLES[role];
  async function go(){setBusy(true);setError('');try{const v=await login(user.trim(),password);setPassword('');onLogin(v);}catch(e){setError(e.message);}finally{setBusy(false);}}
  return <Shell role={role} onBack={onBack}><FadeUp delay={120}><View style={card}><Text style={{fontSize:22,fontWeight:'900',color:C.ink}}>Welcome back 👋</Text><Text style={{fontSize:13,color:C.muted,marginTop:4,marginBottom:16}}>Sign in to your {r.title.toLowerCase()} account</Text>
-  <Input label="Username" icon="👤" value={user} onChange={setUser} placeholder="Your username" autoCapitalize="none" autoCorrect={false} autoComplete="username"/>
-  <Input label="Password" icon="🔒" value={password} onChange={setPassword} secure placeholder="Your password" autoCapitalize="none" autoComplete="current-password" onSubmitEditing={go}/>
+  <Input label="Username" icon="person" value={user} onChange={setUser} placeholder="Your username" autoCapitalize="none" autoCorrect={false} autoComplete="username"/>
+  <Input label="Password" icon="lock-closed" value={password} onChange={setPassword} secure placeholder="Your password" autoCapitalize="none" autoComplete="current-password" onSubmitEditing={go}/>
   {!!error&&<View style={{backgroundColor:'#fff1f3',borderRadius:12,padding:12,marginBottom:12}}><Text style={{color:C.red,fontSize:13}}>{error}</Text></View>}
   <BigButton title="Sign in" onPress={go} busy={busy} disabled={!user.trim()||!password} colors={r.colors}/>
  </View></FadeUp>
@@ -61,14 +62,23 @@ export function StudentRegister({onDone,onBack}){
  const[d,setD]=useState({name:'',username:'',email:'',password:'',phone:''}),[busy,setBusy]=useState(false),[error,setError]=useState('');const set=k=>v=>setD(x=>({...x,[k]:v}));
  async function go(){setBusy(true);setError('');try{if(d.password.length<8)throw Error('Use a password with at least 8 characters.');const v=await registerStudent({...d,name:d.name.trim(),username:d.username.trim(),email:d.email.trim()});onDone(v);}catch(e){setError(e.message);}finally{setBusy(false);}}
  return <Shell role="student" onBack={onBack}><FadeUp delay={120}><View style={card}><Text style={{fontSize:22,fontWeight:'900',color:C.ink}}>Create your account ✨</Text><Text style={{fontSize:13,color:C.muted,marginTop:4,marginBottom:16}}>Free to start · takes 30 seconds</Text>
-  <Input label="Full name" icon="🙂" value={d.name} onChange={set('name')} placeholder="Your name" autoComplete="name"/>
-  <Input label="Mobile number (optional)" icon="📱" value={d.phone} onChange={set('phone')} placeholder="10-digit number" keyboardType="phone-pad"/>
-  <Input label="Email" icon="✉️" value={d.email} onChange={set('email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none"/>
-  <Input label="Username" icon="👤" value={d.username} onChange={set('username')} placeholder="Choose a username" autoCapitalize="none" autoCorrect={false}/>
-  <Input label="Password" icon="🔒" value={d.password} onChange={set('password')} secure placeholder="At least 8 characters" autoCapitalize="none" onSubmitEditing={go}/>
+  <Input label="Full name" icon="happy" value={d.name} onChange={set('name')} placeholder="Your name" autoComplete="name"/>
+  <Input label="Mobile number (optional)" icon="call" value={d.phone} onChange={set('phone')} placeholder="10-digit number" keyboardType="phone-pad"/>
+  <Input label="Email" icon="mail" value={d.email} onChange={set('email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none"/>
+  <Input label="Username" icon="person" value={d.username} onChange={set('username')} placeholder="Choose a username" autoCapitalize="none" autoCorrect={false}/>
+  <Input label="Password" icon="lock-closed" value={d.password} onChange={set('password')} secure placeholder="At least 8 characters" autoCapitalize="none" onSubmitEditing={go}/>
   {!!error&&<View style={{backgroundColor:'#fff1f3',borderRadius:12,padding:12,marginBottom:12}}><Text style={{color:C.red,fontSize:13}}>{error}</Text></View>}
   <BigButton title="Create account" onPress={go} busy={busy} disabled={!d.name.trim()||!d.username.trim()||!d.email.trim()||!d.password} colors={T.teal}/>
  </View></FadeUp>
  <FadeUp delay={240}><View style={{flexDirection:'row',justifyContent:'center',alignItems:'center',marginTop:20}}><Text style={{color:C.muted,fontSize:13}}>Already have an account? </Text><Pressable onPress={onBack} style={{paddingVertical:8}}><Text style={{color:C.teal,fontSize:13,fontWeight:'900'}}>Sign in</Text></Pressable></View></FadeUp>
  </Shell>;
+}
+
+// Shown for a moment while the app opens: brand, a glow and three bouncing dots.
+export function Splash(){
+ return <View style={{flex:1}}><StatusBar style="light"/><Backdrop/><View style={{flex:1,alignItems:'center',justifyContent:'center'}}>
+  <FadeUp><View style={{alignItems:'center'}}><Float range={8}><View style={{width:96,height:96,borderRadius:30,backgroundColor:'#fff',alignItems:'center',justifyContent:'center',overflow:'hidden',elevation:12,shadowColor:'#000',shadowOpacity:.35,shadowRadius:20,shadowOffset:{width:0,height:10}}}><Image source={require('../../assets/icon.png')} style={{width:84,height:84}} resizeMode="contain"/></View></Float>
+   <Text style={{color:'#fff',fontSize:30,fontWeight:'900',marginTop:20,letterSpacing:-.6}}>OJAS ONE</Text><Text style={{color:'#cfc8ff',fontSize:14,marginTop:4}}>Practise · Test · Rank higher</Text>
+   <View style={{flexDirection:'row',gap:8,marginTop:26}}>{[0,1,2].map(i=><Float key={i} range={8} duration={420} delay={i*140}><View style={{width:10,height:10,borderRadius:5,backgroundColor:['#a78bfa','#22d3ee','#fbbf24'][i]}}/></Float>)}</View></View></FadeUp>
+ </View></View>;
 }
