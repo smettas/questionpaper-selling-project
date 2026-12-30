@@ -317,7 +317,7 @@ _catalogues = {}
 
 
 def catalogue(exam_key):
-    """Everything the app shows (names and test counts), without question ids. Cached per index version."""
+    """Everything the app shows (names and test counts), without question ids or question-bank sizes. Cached per index version."""
     exam = engine.exam_of(exam_key)
     version, data = index()
     hit = _catalogues.get((version, exam_key))
@@ -332,7 +332,7 @@ def _catalogue(exam_key, exam, version, data):
     topic_names = defaultdict(list)
     for sid, (cid, name) in topics.items():
         topic_names[cid].append((name, sid))
-    subjects, total = [], 0
+    subjects, total, pool = [], 0, {}
     for subject in exam["subjects"]:
         mine = sorted(((cid, ch) for cid, ch in chapters.items() if ch["s"] == subject and cid in rows),
                       key=lambda x: (x[1]["l"], x[1]["n"].casefold()))
@@ -367,28 +367,27 @@ def _catalogue(exam_key, exam, version, data):
             for name, sid in sorted(topic_names[cid], key=lambda x: x[0].casefold()):
                 t = count_for(per_topic.get(sid, 0), SIZE["topic"])
                 if t:
-                    tops.append({"id": sid, "name": name, "tests": t, "questions": per_topic[sid]})
+                    tops.append({"id": sid, "name": name, "tests": t})
             tests = {"mix": count_for(len(rows[cid]), SIZE["chapter"]),
                      **{lvl: count_for(per_level[cid][d], SIZE["chapter-level"]) for d, lvl in enumerate(LEVELS)}}
-            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "questions": len(rows[cid]), "tests": tests, "topics": tops})
+            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "tests": tests, "topics": tops})
         n_tests = sum(x["tests"] for x in series) + sum(sum(c["tests"].values()) + sum(t["tests"] for t in c["topics"]) for c in chapter_rows)
         total += n_tests
-        subjects.append({"key": subject, "label": label, "questions": n_all, "tests": n_tests, "series": series, "chapters": chapter_rows})
+        pool[subject] = n_all
+        subjects.append({"key": subject, "label": label, "tests": n_tests, "series": series, "chapters": chapter_rows})
     mocks = []
     if exam["mock"]:
-        have = {x["key"]: x["questions"] for x in subjects}
-        n = min((have.get(sub, 0) // c for sub, c in exam["mock"].items()), default=0)
+        n = min((pool.get(sub, 0) // c for sub, c in exam["mock"].items()), default=0)
         if n:
             mocks.append({"key": "mock", "title": f"{exam['label']} full mocks", "tests": n, "size": sum(exam["mock"].values()), "minutes": exam["mock_minutes"]})
     else:
         for x in subjects:
-            n = x["questions"] // 60
+            n = pool[x["key"]] // 60
             if n:
                 mocks.append({"key": "mock:" + x["key"], "title": f"KCET {x['label']} mocks", "tests": n, "size": 60, "minutes": exam["mock_minutes"]})
     total += sum(m["tests"] for m in mocks)
     return {"version": version, "exam": exam_key, "label": exam["label"], "seconds": exam["seconds"],
-            "marking": {"right": exam["right"], "wrong": exam["wrong"]}, "total": total,
-            "questions": sum(x["questions"] for x in subjects), "mocks": mocks, "subjects": subjects}
+            "marking": {"right": exam["right"], "wrong": exam["wrong"]}, "total": total, "mocks": mocks, "subjects": subjects}
 
 
 def progress(user, exam_key):

@@ -126,7 +126,7 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
  const HOME_KEY='ojas.student.home.'+(accountId||'me');
  const[home,setHome]=useState(null),[tab,setTabRaw]=useState('home'),[error,setError]=useState(''),[refreshing,setRefreshing]=useState(false),[busy,setBusy]=useState(''),[screen,setScreen]=useState(null),[history,setHistory]=useState(null);
  const[exam,setExam]=useState(null),[cat,setCat]=useState(null),[progress,setProgress]=useState({}),[seriesError,setSeriesError]=useState(''),[query,setQuery]=useState(''),[nav,setNav]=useState([]);
- const scroll=useRef(null),examRef=useRef(null),busyRef=useRef(false);
+ const scroll=useRef(null),scrollY=useRef(0),examRef=useRef(null),busyRef=useRef(false);
  const{width}=useWindowDimensions();
  const items=useMemo(()=>flatten(cat),[cat]);
  const top=()=>scroll.current?.scrollTo({y:0,animated:false});
@@ -148,7 +148,9 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
  function startGrand(t){return work('Opening grand test',async()=>{try{const a=await api('student-grand-start',{data:{id:t.id}});if(a.submitted)return showResult(a.id);setScreen({type:'play',attempt:withSkew(a)});}catch(e){Alert.alert('Grand test',e.message);}});}
  async function showResult(id){try{const r=await api('student-result',{query:{id}});if(!r.submitted){setScreen({type:'play',attempt:withSkew(r)});return;}setScreen({type:'result',result:r});}catch(e){Alert.alert('Result',e.message);}}
  const openResult=id=>work('Opening your result',()=>showResult(id));
- function onTest(it,n,x){if(x&&x[1])return openResult(x[0]);start({mode:'series',key:it.key,n});}
+ function onTest(it,n,x,retake){if(x&&x[1]&&!retake)return openResult(x[0]);start({mode:'series',key:it.key,n,...(retake?{retake:true}:{})});}
+ // Scroll the page so a row seen at window height y sits near the top third.
+ const reveal=y=>scroll.current?.scrollTo({y:Math.max(0,scrollY.current+y-170),animated:true});
  const openSeries=it=>push({type:'series',it});
  const openSubject=s=>push({type:'subject',subject:s});
  const openChapter=(c,subject,level)=>push({type:'chapter',chapter:c,subject,level});
@@ -175,9 +177,9 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
  const popular=popularOf(items);
 
  const page=nav[nav.length-1];
- const pageBody=!page?null:page.type==='series'?<SeriesScreen it={page.it} progress={progress} onBack={pop} onTest={onTest}/>
+ const pageBody=!page?null:page.type==='series'?<SeriesScreen it={page.it} progress={progress} onBack={pop} onTest={onTest} reveal={reveal}/>
   :page.type==='subject'&&cat?<SubjectScreen subject={page.subject} cat={cat} items={items} progress={progress} onBack={pop} onOpen={openSeries} onChapter={openChapter}/>
-  :page.type==='chapter'?<ChapterScreen chapter={page.chapter} subject={page.subject} initialLevel={page.level} items={items} progress={progress} onBack={pop} onTest={onTest} onOpen={openSeries}/>:null;
+  :page.type==='chapter'?<ChapterScreen chapter={page.chapter} subject={page.subject} initialLevel={page.level} items={items} progress={progress} onBack={pop} onTest={onTest} onOpen={openSeries} reveal={reveal}/>:null;
 
  const body=!home?<View>{error?<View style={{padding:40,alignItems:'center'}}><IconTile name="cloud-offline" size={64} color={P.red}/><Text style={{color:P.ink,fontWeight:'800',textAlign:'center',marginTop:12}}>{error}</Text><View style={{marginTop:14}}><GButton title="Retry" icon="refresh" onPress={load}/></View></View>:<View style={{padding:16}}><SkeletonCard lines={2}/><SkeletonCard/><SkeletonCard lines={4}/></View>}</View>:
  pageBody?pageBody:
@@ -204,7 +206,7 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
  const darkTop=!!home&&(!!pageBody||tab==='home'||tab==='tests');
  return <SafeAreaView style={{flex:1,backgroundColor:darkTop?(pageBody?(page.type==='series'?(page.it.grad[0]):subj(page.subject).g[0]):P.night[0]):P.bg}} edges={['top','left','right']}><StatusBar style={darkTop?'light':'dark'}/>
   <View style={{flex:1,backgroundColor:P.bg}}>
-   <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:30}} refreshControl={<RefreshControl refreshing={refreshing} colors={[P.brand]} onRefresh={async()=>{setRefreshing(true);await Promise.all([load(),loadSeriesFor(examRef.current)]);setRefreshing(false);}}/>}>{body}</ScrollView>
+   <ScrollView ref={scroll} onScroll={e=>{scrollY.current=e.nativeEvent.contentOffset.y;}} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:30}} refreshControl={<RefreshControl refreshing={refreshing} colors={[P.brand]} onRefresh={async()=>{setRefreshing(true);await Promise.all([load(),loadSeriesFor(examRef.current)]);setRefreshing(false);}}/>}>{body}</ScrollView>
   </View>
   <SafeAreaView edges={['bottom']} style={{backgroundColor:'#fff'}}><Footer tab={tab} setTab={setTab}/></SafeAreaView>
   {!!busy&&<Busy text={busy}/>}

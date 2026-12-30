@@ -1,8 +1,9 @@
 // Ready-made test series: catalogue cache, search, explore page, subject / chapter / series screens.
 // Students never build a test: every test has a fixed number (Test 1, Test 2, ...) and starts in one tap.
-import React,{useEffect,useMemo,useState} from 'react';
-import {View,Text,TextInput,ScrollView,Pressable,useWindowDimensions,Keyboard} from 'react-native';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {View,Text,TextInput,ScrollView,Pressable,useWindowDimensions,Keyboard,Modal} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {api} from '../api';
 import {FadeUp,Tap,Badge,Shine,Float,Pulse,Pop,Spin,Bar,CountUp,Rotator,fmt} from './motion';
@@ -170,7 +171,7 @@ export function SubjectTile({s,width,onPress,delay=0,progress}){
   <View style={{flex:1}}/>
   <Text style={{color:'#fff',fontWeight:'900',fontSize:18}}>{S.label}</Text>
   <Text style={{color:'#ffffffeb',fontWeight:'800',fontSize:13,marginTop:2}}>{fmt(s.tests)} tests</Text>
-  <Text style={{color:'#ffffffc4',fontSize:11,marginTop:1}}>{s.chapters.length} chapters · {fmt(s.questions)} Qs</Text>
+  <Text style={{color:'#ffffffc4',fontSize:11,marginTop:1}}>{plural(s.chapters.length,'chapter')}</Text>
  </LinearGradient><Shine width={width}/></View></Tap></FadeUp>;
 }
 
@@ -201,7 +202,7 @@ export function SearchResults({items,query,progress,onOpen,onChapter,onClear}){
 // ---- tests of one series ----------------------------------------------------
 // Big "up next" card: the one test the student should take now.
 export function UpNext({it,progress,onTest}){
- const n=nextOf(progress,it.key,it.tests);const[rows]=useOutline(it,[pageOf(n)]);const o=rows[n];
+ const n=nextOf(progress,it.key,it.tests);const[rows,state]=useOutline(it,[pageOf(n)]);const o=rows[n];const[open,setOpen]=useState(false);
  const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';const x=(progress[it.key]||{})[String(n)];const live=x&&!x[1];const d=doneOf(progress,it.key);const allDone=d.done>=it.tests;
  return <FadeUp delay={120}><Card style={{marginHorizontal:16,marginTop:-34,padding:16}}>
   <View style={{flexDirection:'row',alignItems:'center'}}>
@@ -212,10 +213,11 @@ export function UpNext({it,progress,onTest}){
     {o&&<Text numberOfLines={2} style={{fontSize:12,color:P.sub,marginTop:3,lineHeight:17}}>{it.kind==='mock'&&o.subjects?o.subjects.map(([l,c])=>l+' '+c).join(' · '):o.groups.map(g=>g[0]).join(' · ')+(o.more?' +'+o.more+' more':'')}</Text>}
     <View style={{flexDirection:'row',alignItems:'center',marginTop:4,gap:12}}><View style={{flexDirection:'row',alignItems:'center'}}><Icon name="help-circle" size={14} color={P.sub}/><Text style={{fontSize:12,color:P.sub,marginLeft:3}}>{it.size} questions</Text></View><View style={{flexDirection:'row',alignItems:'center'}}><Icon name="time" size={14} color={P.sub}/><Text style={{fontSize:12,color:P.sub,marginLeft:3}}>{it.minutes} min</Text></View></View>
    </View>
-   <Pulse scale={1.06} duration={1000}><Tap label={(live?'Resume':'Start')+' test '+n} onPress={()=>onTest(it,n,allDone?null:x)}><LinearGradient colors={it.grad} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:68,height:68,borderRadius:34,alignItems:'center',justifyContent:'center',elevation:6,shadowColor:it.color,shadowOpacity:.45,shadowRadius:10,shadowOffset:{width:0,height:5}}}><Icon name="play" size={30} color="#fff" style={{marginLeft:4}}/></LinearGradient></Tap></Pulse>
+   <Pulse scale={1.06} duration={1000}><Tap label={(live?'Resume':'Start')+' test '+n} onPress={()=>setOpen(true)}><LinearGradient colors={it.grad} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:68,height:68,borderRadius:34,alignItems:'center',justifyContent:'center',elevation:6,shadowColor:it.color,shadowOpacity:.45,shadowRadius:10,shadowOffset:{width:0,height:5}}}><Icon name="play" size={30} color="#fff" style={{marginLeft:4}}/></LinearGradient></Tap></Pulse>
   </View>
   <View style={{marginTop:14}}><Bar value={it.tests?d.done/it.tests:0} colors={[it.color+'99',it.color]} height={6}/></View>
   <Text style={{fontSize:11,color:P.sub,marginTop:6}}>{d.done} of {fmt(it.tests)} finished{d.best!==null?' · best '+d.best+'%':''}</Text>
+  <TestSheet it={it} n={open?n:null} x={x} o={o} state={state} onClose={()=>setOpen(false)} onStart={retake=>{setOpen(false);onTest(it,n,x,retake);}}/>
  </Card></FadeUp>;
 }
 
@@ -256,7 +258,9 @@ function LevelSplit({lv}){
  </View>;
 }
 // One test as a list row: number box, what it covers, status.
-function TestRow({it,n,x,o,state,isNext,onTest,first}){
+function TestRow({it,n,x,o,state,isNext,onPick,first,focus,reveal}){
+ const ref=useRef(null);
+ useEffect(()=>{if(!focus)return;const t=setTimeout(()=>{ref.current?.measureInWindow?.((_,y)=>reveal&&reveal(y));},350);return()=>clearTimeout(t);},[focus]);
  const done=x&&x[1],live=x&&!x[1];const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';
  let box;
  if(done){const t=tone(x[2]||0);box=<LinearGradient colors={t.g} start={{x:0,y:0}} end={{x:1,y:1}} style={rowBox}><Text style={{color:'#fff',fontSize:16,fontWeight:'900'}}>{x[2]}%</Text><Text style={{color:'#ffffffd8',fontSize:9,fontWeight:'900'}}>TEST {n}</Text></LinearGradient>;}
@@ -266,8 +270,8 @@ function TestRow({it,n,x,o,state,isNext,onTest,first}){
  const groups=o?o.groups:[];
  const what=o?(groups.map(nameOf).join(' · ')+(o.more?'  +'+o.more+' more':'')):'';
  const header=it.kind==='mock'?(o&&o.subjects?o.subjects.map(([l,c])=>l+' '+c).join(' · '):null):chapterKind?it.chapterName:o?plural(groups.length+o.more,'chapter'):null;
- return <Tap label={'Test '+n} onPress={()=>onTest(it,n,x)} scale={.98}>
-  <View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingHorizontal:12,borderTopWidth:first?0:1,borderColor:P.line,backgroundColor:isNext?it.soft+'66':'transparent'}}>
+ return <Tap label={'Test '+n+' details'} onPress={()=>onPick(n)} scale={.98}>
+  <View ref={ref} collapsable={false} style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingHorizontal:12,borderTopWidth:first?0:1,borderColor:P.line,backgroundColor:focus?'#fff7d6':isNext?it.soft+'66':'transparent',borderLeftWidth:focus?4:0,borderLeftColor:'#f59e0b'}}>
    {box}
    <View style={{flex:1,marginLeft:12}}>
     <View style={{flexDirection:'row',alignItems:'center'}}>
@@ -288,14 +292,63 @@ function TestRow({it,n,x,o,state,isNext,onTest,first}){
 }
 const rowBox={width:54,height:54,borderRadius:16,alignItems:'center',justifyContent:'center'};
 
+// Details of one test before it starts: what it covers, level mix, time, last score; Start / Resume / Result.
+function TestSheet({it,n,x,o,state,onClose,onStart}){
+ const ins=useSafeAreaInsets();const open=!!n;
+ const done=x&&x[1],live=x&&!x[1];const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';
+ const groups=o?o.groups:[];const qs=o?o.questions:it.size;const top=groups.length?groups[0][1]:1;
+ const what=it.kind==='topic'?'Topic':chapterKind?'Topics in this test':'Chapters in this test';
+ const stat=(icon,v,l)=><View style={{flex:1,alignItems:'center',paddingVertical:10}}><Icon name={icon} size={18} color={it.color}/><Text style={{fontSize:16,fontWeight:'900',color:P.ink,marginTop:3}}>{v}</Text><Text style={{fontSize:10,color:P.sub,fontWeight:'700'}}>{l}</Text></View>;
+ return <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+  <Pressable style={{flex:1,backgroundColor:'#0b1030aa'}} onPress={onClose} accessibilityLabel="Close"/>
+  {open&&<View style={{backgroundColor:'#fff',borderTopLeftRadius:28,borderTopRightRadius:28,paddingHorizontal:18,paddingTop:10,paddingBottom:18+ins.bottom,maxHeight:'86%'}}>
+   <View style={{alignSelf:'center',width:44,height:5,borderRadius:3,backgroundColor:P.line,marginBottom:14}}/>
+   <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
+    <View style={{flexDirection:'row',alignItems:'center'}}>
+     <LinearGradient colors={done?tone(x[2]||0).g:it.grad} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:64,height:64,borderRadius:20,alignItems:'center',justifyContent:'center'}}>
+      <Text style={{color:'#ffffffd8',fontSize:9,fontWeight:'900',letterSpacing:.6}}>{it.kind==='mock'?'MOCK':'TEST'}</Text><Text style={{color:'#fff',fontSize:n>999?17:22,fontWeight:'900'}}>{n}</Text>
+     </LinearGradient>
+     <View style={{flex:1,marginLeft:14}}>
+      <Text style={{fontSize:22,fontWeight:'900',color:P.ink}}>{it.kind==='mock'?'Mock':'Test'} {n}</Text>
+      <Text numberOfLines={2} style={{fontSize:12,color:P.sub,marginTop:2}}>{it.title}</Text>
+     </View>
+     <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close"><Icon name="close-circle" size={28} color="#c3c7d6"/></Pressable>
+    </View>
+    {chapterKind&&<View style={{flexDirection:'row',alignItems:'center',marginTop:14,backgroundColor:it.soft,borderRadius:14,padding:10}}><Icon name="book" size={16} color={it.color}/><View style={{flex:1,marginLeft:8}}><Text style={{fontSize:10,fontWeight:'900',color:it.color,letterSpacing:.6}}>CHAPTER</Text><Text style={{fontSize:14,fontWeight:'900',color:P.ink}}>{it.chapterName}</Text></View>{it.lvl&&<LevelMeter level={it.lvl} size={16}/>}</View>}
+    <View style={{flexDirection:'row',marginTop:12,backgroundColor:'#f6f7fb',borderRadius:16}}>
+     {stat('help-circle',qs,'questions')}{stat('time',it.minutes+' min','time')}{stat(done?'trophy':live?'play-circle':'sparkles',done?x[2]+'%':live?'Started':'New',done?'last score':'status')}
+    </View>
+    {o&&it.kind==='mock'&&o.subjects&&<View style={{flexDirection:'row',gap:8,marginTop:12}}>{o.subjects.map(([l,c])=><View key={l} style={{flex:1,borderRadius:14,borderWidth:1,borderColor:P.line,padding:10,alignItems:'center'}}><Text style={{fontSize:16,fontWeight:'900',color:P.ink}}>{c}</Text><Text style={{fontSize:11,color:P.sub,fontWeight:'700'}}>{l}</Text></View>)}</View>}
+    <Text style={{fontSize:13,fontWeight:'900',color:P.ink,marginTop:16,marginBottom:6}}>{what}</Text>
+    {o?<View>{groups.map(([g,c])=><View key={g} style={{marginBottom:9}}>
+      <View style={{flexDirection:'row',alignItems:'center'}}><Text numberOfLines={2} style={{flex:1,fontSize:13,color:P.ink,fontWeight:'700'}}>{g}</Text><Text style={{fontSize:12,color:P.sub,fontWeight:'800',marginLeft:8}}>{c} Qs</Text></View>
+      <View style={{height:5,borderRadius:3,backgroundColor:P.line,marginTop:4,overflow:'hidden'}}><View style={{height:5,width:Math.max(8,Math.round(100*c/top))+'%',borderRadius:3,backgroundColor:it.color}}/></View>
+     </View>)}
+     {o.more>0&&<Text style={{fontSize:12,color:P.sub,fontWeight:'700'}}>+ {plural(o.more,chapterKind?'more topic':'more chapter')}</Text>}
+     <Text style={{fontSize:13,fontWeight:'900',color:P.ink,marginTop:12,marginBottom:6}}>Difficulty</Text>
+     <View style={{flexDirection:'row',gap:8}}>{[['easy',0],['moderate',1],['hard',2]].map(([l,i])=>{const L=LV[l];return <View key={l} style={{flex:1,borderRadius:14,backgroundColor:L.soft,paddingVertical:9,alignItems:'center'}}><LevelMeter level={l} size={13}/><Text style={{fontSize:15,fontWeight:'900',color:L.c,marginTop:4}}>{o.levels[i]}</Text><Text style={{fontSize:10,fontWeight:'800',color:L.c}}>{L.label}</Text></View>;})}</View>
+    </View>
+    :state==='loading'?<View><Skeleton width="90%" style={{marginTop:4}}/><Skeleton width="70%" style={{marginTop:10}}/><Skeleton width="80%" style={{marginTop:10}}/></View>
+    :<Text style={{fontSize:12,color:P.sub}}>{it.line}</Text>}
+    <View style={{flexDirection:'row',alignItems:'center',marginTop:14}}><Icon name="information-circle" size={14} color={P.sub}/><Text style={{flex:1,fontSize:11,color:P.sub,marginLeft:5}}>Timer starts when you tap {live?'Resume':'Start'}. You can mark questions for review and submit any time.</Text></View>
+   </ScrollView>
+   <View style={{flexDirection:'row',gap:10,marginTop:14}}>
+    {done&&<GButton light title="Retake" icon="refresh" onPress={()=>onStart(true)} style={{flex:1}}/>}
+    <GButton title={done?'See result':live?'Resume test':'Start test'} icon={done?'stats-chart':'play'} colors={it.grad} onPress={()=>onStart(false)} style={{flex:done?1.4:1}}/>
+   </View>
+  </View>}
+ </Modal>;
+}
+
 // All tests of a series as a list, 30 at a time around the next test; jump to any number.
-export function TestPath({it,progress,onTest}){
- const p=progress[it.key]||{};const next=nextOf(progress,it.key,it.tests);
+export function TestPath({it,progress,onTest,reveal}){
+ const p=progress[it.key]||{};const next=nextOf(progress,it.key,it.tests);const[pick,setPick]=useState(null);const[focus,setFocus]=useState(null);
  const[lo,setLo]=useState(pageOf(next));const[hi,setHi]=useState(Math.min(it.tests,pageOf(next)+PAGE-1));const[jump,setJump]=useState('');
  const pages=[];for(let f=lo;f<=hi;f+=PAGE)pages.push(f);
  const[rows,state]=useOutline(it,pages);
  const n=Number(jump);const jumpOk=Number.isInteger(n)&&n>=1&&n<=it.tests;
- const go=()=>{if(!jumpOk)return;Keyboard.dismiss();onTest(it,n,p[String(n)]);};
+ // Jump: bring that part of the list on screen and mark the test; the student taps it to see details.
+ const go=()=>{if(!jumpOk)return;Keyboard.dismiss();if(n<lo||n>hi){const f=pageOf(n);setLo(f);setHi(Math.min(it.tests,f+PAGE-1));}setFocus({n,t:Date.now()});setJump('');};
  const list=[];for(let i=lo;i<=hi;i++)list.push(i);
  const more=(label,icon,onPress)=><Pressable onPress={onPress} style={{flexDirection:'row',alignItems:'center',justifyContent:'center',paddingVertical:12,borderTopWidth:1,borderColor:P.line}}><Icon name={icon} size={16} color={P.brand}/><Text style={{color:P.brand,fontWeight:'900',marginLeft:6}}>{label}</Text></Pressable>;
  return <View>
@@ -307,10 +360,11 @@ export function TestPath({it,progress,onTest}){
   </Card>}
   <Card pad={0} style={{overflow:'hidden'}}>
    {lo>1&&<Pressable onPress={()=>setLo(l=>Math.max(1,l-PAGE))} style={{flexDirection:'row',alignItems:'center',justifyContent:'center',paddingVertical:12,borderBottomWidth:1,borderColor:P.line}}><Icon name="chevron-up" size={16} color={P.brand}/><Text style={{color:P.brand,fontWeight:'900',marginLeft:6}}>Show tests {Math.max(1,lo-PAGE)} – {lo-1}</Text></Pressable>}
-   {list.map((i,k)=><TestRow key={i} it={it} n={i} x={p[String(i)]} o={rows[i]} state={state} isNext={i===next&&!(p[String(i)]||[])[1]} onTest={onTest} first={k===0}/>)}
+   {list.map((i,k)=><TestRow key={i} it={it} n={i} x={p[String(i)]} o={rows[i]} state={state} isNext={i===next&&!(p[String(i)]||[])[1]} onPick={setPick} first={k===0} focus={focus&&focus.n===i?focus.t:0} reveal={reveal}/>)}
    {hi<it.tests&&more('Show tests '+(hi+1)+' – '+Math.min(it.tests,hi+PAGE),'chevron-down',()=>setHi(h=>Math.min(it.tests,h+PAGE)))}
   </Card>
   {state==='failed'&&<Text style={{fontSize:11,color:P.sub,textAlign:'center',marginTop:8}}>Could not load what each test covers. You can still start any test.</Text>}
+  <TestSheet it={it} n={pick} x={pick?p[String(pick)]:null} o={pick?rows[pick]:null} state={state} onClose={()=>setPick(null)} onStart={(retake)=>{const k=pick;setPick(null);onTest(it,k,p[String(k)],retake);}}/>
  </View>;
 }
 
@@ -330,29 +384,29 @@ export function Hero({colors,icon,iconNode,kicker,title,line,onBack,children,pad
 function HeroStats({items}){return <FadeUp delay={100}><View style={{flexDirection:'row',marginTop:16,backgroundColor:'#ffffff1f',borderRadius:18,paddingVertical:10}}>{items.map(([v,l],i)=><View key={l} style={{flex:1,alignItems:'center',borderLeftWidth:i?1:0,borderColor:'#ffffff30'}}>{typeof v==='number'?<Text style={{color:'#fff',fontWeight:'900',fontSize:17}}>{fmt(v)}</Text>:<Text style={{color:'#fff',fontWeight:'900',fontSize:17}}>{v}</Text>}<Text style={{color:'#ffffffc8',fontSize:10,fontWeight:'700'}}>{l}</Text></View>)}</View></FadeUp>;}
 
 // One series: hero, up-next card, all tests.
-export function SeriesScreen({it,progress,onBack,onTest}){
+export function SeriesScreen({it,progress,onBack,onTest,reveal}){
  const S=subj(it.subject);
  return <View>
   <Hero colors={it.grad.length>2?it.grad:[it.grad[0],it.grad[1],it.grad[1]]} icon={it.icon} iconNode={it.lvl?<LevelMeter level={it.lvl} size={26} light/>:null} kicker={it.kind==='mock'?'REAL EXAM PATTERN':(it.subject?S.label.toUpperCase()+' · ':'')+'TEST SERIES'} title={it.title} line={it.line} onBack={onBack}/>
   <UpNext it={it} progress={progress} onTest={onTest}/>
   <View style={{padding:16}}>
    <Section style={{marginTop:6}} title="All tests" sub={'Every test has its own questions · see what each one covers'}/>
-   <TestPath it={it} progress={progress} onTest={onTest}/>
+   <TestPath it={it} progress={progress} onTest={onTest} reveal={reveal}/>
   </View>
  </View>;
 }
 
 // A chapter: level tabs with its tests, then topic tests.
-export function ChapterScreen({chapter,subject,items,progress,onBack,onTest,onOpen,initialLevel}){
+export function ChapterScreen({chapter,subject,items,progress,onBack,onTest,onOpen,initialLevel,reveal}){
  const S=subj(subject);
  const levels=['mix','easy','moderate','hard'].filter(l=>chapter.tests[l]);const[lvl,setLvl]=useState(levels.includes(initialLevel)?initialLevel:levels[0]);
  const key='chapter:'+chapter.id+(lvl==='mix'?'':':'+lvl);const it=items.find(x=>x.key===key);
  const topics=items.filter(x=>x.kind==='topic'&&x.chapter===chapter.id);
  const total=levels.reduce((n,l)=>n+chapter.tests[l],0)+topics.reduce((n,t)=>n+t.tests,0);
  return <View>
-  <Hero colors={S.g} icon={S.icon} kicker={S.label.toUpperCase()+' · CLASS '+chapter.level} title={chapter.name} line={fmt(total)+' tests · '+plural(topics.length,'topic')+' · '+fmt(chapter.questions)+' questions'} onBack={onBack} pad={52}/>
+  <Hero colors={S.g} icon={S.icon} kicker={S.label.toUpperCase()+' · CLASS '+chapter.level} title={chapter.name} line={fmt(total)+' tests · '+plural(topics.length,'topic')} onBack={onBack} pad={52}/>
   <FadeUp delay={80}><Card pad={6} style={{marginHorizontal:16,marginTop:-36,flexDirection:'row',gap:6}}>{levels.map(l=>{const on=lvl===l;const L=LV[l];return <Tap key={l} label={L.label} onPress={()=>setLvl(l)} scale={.94} style={{flex:1}}><View style={{borderRadius:16,paddingVertical:10,alignItems:'center',backgroundColor:on?L.c:'transparent'}}><LevelMeter level={l} size={14} light={on}/><Text style={{fontSize:12,fontWeight:'900',color:on?'#fff':P.ink,marginTop:5}}>{L.label}</Text><Text style={{fontSize:10,fontWeight:'700',color:on?'#ffffffd0':P.sub}}>{fmt(chapter.tests[l])} tests</Text></View></Tap>;})}</Card></FadeUp>
-  {it&&<View key={it.key} style={{marginTop:48}}><UpNext it={it} progress={progress} onTest={onTest}/><View style={{padding:16}}><Section style={{marginTop:6}} title={LV[lvl].label+' tests'} sub={it.size+' questions each · '+LV[lvl].line}/><TestPath it={it} progress={progress} onTest={onTest}/></View></View>}
+  {it&&<View key={it.key} style={{marginTop:48}}><UpNext it={it} progress={progress} onTest={onTest}/><View style={{padding:16}}><Section style={{marginTop:6}} title={LV[lvl].label+' tests'} sub={it.size+' questions each · '+LV[lvl].line}/><TestPath it={it} progress={progress} onTest={onTest} reveal={reveal}/></View></View>}
   {topics.length>0&&<View style={{paddingHorizontal:16}}><Section title="Topic tests" icon="locate" sub="Short 10-question tests on one topic"/>
    <Card pad={0} style={{paddingHorizontal:12}}>{topics.map((t,i)=><View key={t.key} style={{borderTopWidth:i?1:0,borderColor:P.line}}><SeriesRow it={t} progress={progress} onOpen={onOpen} flat/></View>)}</Card></View>}
  </View>;
@@ -369,7 +423,7 @@ export function SubjectScreen({subject,cat,items,progress,onBack,onOpen,onChapte
  const chDone=c=>['','easy','moderate','hard'].reduce((n,l)=>n+doneOf(progress,'chapter:'+c.id+(l?':'+l:'')).done,0);
  const start=[...group('full'),...group('speed')];const half=(width-44)/2;
  return <View>
-  <Hero colors={S.g} icon={S.icon} kicker={cat.label+' TEST SERIES'} title={S.label} line={fmt(s.questions)+' questions · a new test every time you finish one'} onBack={onBack} pad={22}>
+  <Hero colors={S.g} icon={S.icon} kicker={cat.label+' TEST SERIES'} title={S.label} line={fmt(s.tests)+' tests · '+plural(s.chapters.length,'chapter')+' · a new test every time you finish one'} onBack={onBack} pad={22}>
    <HeroStats items={[[s.tests,'tests'],[s.chapters.length,'chapters'],[s.chapters.reduce((n,c)=>n+c.topics.length,0),'topics']]}/>
   </Hero>
   <View style={{paddingHorizontal:16}}>

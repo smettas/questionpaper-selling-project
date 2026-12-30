@@ -155,10 +155,12 @@ class StudentZoneTests(TestCase):
         body = self.get("student-series", token).json()
         cat = body["catalogue"]
         self.assertEqual(cat["exam"], "neet")
-        self.assertEqual(cat["questions"], 360)  # the level-bank question is left out
+        self.assertNotIn("questions", cat)  # question-bank sizes are never sent to students
         self.assertEqual(cat["mocks"][0]["tests"], 1)  # 120 biology questions give one 90-question mock
         physics = next(s for s in cat["subjects"] if s["key"] == "physics")
-        self.assertEqual({c["questions"] for c in physics["chapters"]}, {60})
+        self.assertNotIn("questions", physics)
+        self.assertFalse(any("questions" in c or any("questions" in t for t in c["topics"]) for c in physics["chapters"]))
+        self.assertEqual(sum(x["tests"] for x in physics["series"] if x["key"] == "subject:physics"), 4)  # 120 physics questions, 30 a test
         self.assertGreater(cat["total"], 40)
         # Same version: the catalogue is not sent again.
         again = self.get("student-series", token, v=body["version"] + ":neet").json()
