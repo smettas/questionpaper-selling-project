@@ -28,9 +28,17 @@ LEVELS = ("easy", "moderate", "hard")
 LEVEL_LABEL = {"easy": "Easy", "moderate": "Moderate", "hard": "Hard"}
 KIND_LABEL = {"mcq": "Standard MCQ", "numerical": "Numericals", "assertion-reason": "Assertion–Reason",
               "statement": "Statements", "matching": "Match the following", "diagram": "Diagrams & graphs"}
-SIZE = {"subject": 30, "class": 30, "level": 25, "type": 15, "speed": 10, "chapter": 20, "chapter-level": 15, "topic": 10}
+SIZE = {"subject": 30, "class": 30, "level": 25, "type": 15, "speed": 10, "chapter": 20, "chapter-level": 15, "topic": 10,
+        "chapter-type": 10, "topic-type": 10}
 SPEED = .6  # speed drills give 60% of the normal time per question
 INDEX_KEY = "originals"
+# Bump when the catalogue the app receives changes shape, so phones download it again.
+CATALOGUE_REV = 2
+
+
+def public_version(version):
+    """Version the app sees: index version plus catalogue revision."""
+    return f"{version}.{CATALOGUE_REV}"
 
 
 def build_index():
@@ -105,6 +113,7 @@ def _prepare(meta, blob):
     per_level = defaultdict(lambda: [0, 0, 0])
     per_kind = defaultdict(lambda: [0] * len(TYPE_KEYS))
     per_topic = defaultdict(int)
+    per_topic_kind = defaultdict(lambda: [0] * len(TYPE_KEYS))
     for i in range(n):
         sid = sids[i]
         cid = chapter_of[sid]
@@ -112,8 +121,10 @@ def _prepare(meta, blob):
         per_level[cid][levels[i]] += 1
         per_kind[cid][kinds[i]] += 1
         per_topic[sid] += 1
+        per_topic_kind[sid][kinds[i]] += 1
     return {"chapters": chapters, "topics": topics, "pks": pks, "sids": sids, "levels": levels, "kinds": kinds,
-            "rows": dict(rows), "per_level": dict(per_level), "per_kind": dict(per_kind), "per_topic": dict(per_topic)}
+            "rows": dict(rows), "per_level": dict(per_level), "per_kind": dict(per_kind), "per_topic": dict(per_topic),
+            "per_topic_kind": dict(per_topic_kind)}
 
 
 # ---- series definitions -----------------------------------------------------
@@ -176,6 +187,20 @@ def parse(key, exam_key):
             d = LEVELS.index(parts[2])
             return (lambda: by_topic(cid, lambda i: levels[i] == d)), SIZE["chapter-level"], f"{ch['n']} · {LEVEL_LABEL[parts[2]]}", 1
         return (lambda: by_topic(cid)), SIZE["chapter"], ch["n"], 1
+    if kind in ("ctype", "ttype") and len(parts) == 3:
+        if parts[2] not in TYPE_KEYS or parts[2] == "mcq":
+            raise ValueError("Unknown question type.")
+        k = TYPE_KEYS.index(parts[2])
+        if kind == "ctype":
+            cid, ch = chapter_of(parts[1])
+            return (lambda: by_topic(cid, lambda i: kinds[i] == k)), SIZE["chapter-type"], f"{ch['n']} · {KIND_LABEL[parts[2]]}", 1
+        sid = int(parts[1]) if parts[1].isdecimal() else 0
+        topic = data["topics"].get(sid)
+        if topic is None:
+            raise ValueError("This topic is not available.")
+        chapter_of(str(topic[0]))
+        return ((lambda: {sid: [i for i in rows.get(topic[0], ()) if sids[i] == sid and kinds[i] == k]}),
+                SIZE["topic-type"], f"{topic[1]} · {KIND_LABEL[parts[2]]}", 1)
     if kind == "topic" and len(parts) == 2:
         sid = int(parts[1]) if parts[1].isdecimal() else 0
         topic = data["topics"].get(sid)
@@ -275,7 +300,7 @@ def outline(exam_key, key, first, count=OUTLINE_PAGE):
     Chapter and topic series are told by topic; every other series by chapter."""
     _, data = index()
     chapters, topics, sids, levels = data["chapters"], data["topics"], data["sids"], data["levels"]
-    by_topic = key.startswith(("chapter:", "topic:"))
+    by_topic = key.startswith(("chapter:", "topic:", "ctype:", "ttype:"))
     out = []
     for n in range(max(1, first), max(1, first) + max(1, min(count, OUTLINE_PAGE))):
         try:
@@ -329,6 +354,12 @@ def catalogue(exam_key):
 def _catalogue(exam_key, exam, version, data):
     chapters, topics = data["chapters"], data["topics"]
     per_level, per_kind, per_topic, rows = data["per_level"], data["per_kind"], data["per_topic"], data["rows"]
+    per_topic_kind = data["per_topic_kind"]
+    formats = [(k, kind) for k, kind in enumerate(TYPE_KEYS) if kind != "mcq"]
+
+    def types(counts, size):
+        """{question type: tests} for the special formats that have enough questions."""
+        return {kind: c for k, kind in formats if (c := count_for(counts[k], size))}
     topic_names = defaultdict(list)
     for sid, (cid, name) in topics.items():
         topic_names[cid].append((name, sid))
@@ -367,11 +398,18 @@ def _catalogue(exam_key, exam, version, data):
             for name, sid in sorted(topic_names[cid], key=lambda x: x[0].casefold()):
                 t = count_for(per_topic.get(sid, 0), SIZE["topic"])
                 if t:
-                    tops.append({"id": sid, "name": name, "tests": t})
+                    row = {"id": sid, "name": name, "tests": t}
+                    ty = types(per_topic_kind[sid], SIZE["topic-type"])
+                    if ty:
+                        row["types"] = ty
+                    tops.append(row)
             tests = {"mix": count_for(len(rows[cid]), SIZE["chapter"]),
                      **{lvl: count_for(per_level[cid][d], SIZE["chapter-level"]) for d, lvl in enumerate(LEVELS)}}
-            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "tests": tests, "topics": tops})
-        n_tests = sum(x["tests"] for x in series) + sum(sum(c["tests"].values()) + sum(t["tests"] for t in c["topics"]) for c in chapter_rows)
+            chapter_rows.append({"id": cid, "name": ch["n"], "level": ch["l"], "tests": tests, "topics": tops,
+                                 "types": types(per_kind[cid], SIZE["chapter-type"])})
+        n_tests = sum(x["tests"] for x in series) + sum(sum(c["tests"].values()) + sum(c["types"].values())
+                                                        + sum(t["tests"] + sum(t.get("types", {}).values()) for t in c["topics"])
+                                                        for c in chapter_rows)
         total += n_tests
         pool[subject] = n_all
         subjects.append({"key": subject, "label": label, "tests": n_tests, "series": series, "chapters": chapter_rows})
@@ -386,7 +424,7 @@ def _catalogue(exam_key, exam, version, data):
             if n:
                 mocks.append({"key": "mock:" + x["key"], "title": f"KCET {x['label']} mocks", "tests": n, "size": 60, "minutes": exam["mock_minutes"]})
     total += sum(m["tests"] for m in mocks)
-    return {"version": version, "exam": exam_key, "label": exam["label"], "seconds": exam["seconds"],
+    return {"version": public_version(version), "exam": exam_key, "label": exam["label"], "seconds": exam["seconds"],
             "marking": {"right": exam["right"], "wrong": exam["wrong"]}, "total": total, "mocks": mocks, "subjects": subjects}
 
 

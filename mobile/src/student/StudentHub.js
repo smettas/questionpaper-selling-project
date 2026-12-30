@@ -8,12 +8,12 @@ import {LinearGradient} from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {api} from '../api';
 import {FadeUp,Tap,Badge,Shine,Float,Pulse,Pop,Spin,LiveDot,CountUp,Bar,useCountdown,longClock,fmt} from './motion';
-import {P,subj,Icon,IconTile,Card,Section,GButton,SkeletonCard,ScoreBubble,plural} from './kit';
+import {P,subj,FMT,Icon,IconTile,Card,Section,GButton,SkeletonCard,ScoreBubble,plural} from './kit';
 import {TestPlayer} from './TestPlayer';
 import {Result} from './Result';
 import {GrandTests} from './Grand';
 import {PromoCarousel} from './Promos';
-import {loadSeries,peekSeries,cachedSeries,markProgress,flatten,doneOf,nextOf,SearchBar,QuickChips,SearchResults,SeriesRow,MiniCard,SubjectTile,Rail,SeriesScreen,ChapterScreen,SubjectScreen,Explore,popularOf} from './Series';
+import {loadSeries,peekSeries,cachedSeries,markProgress,flatten,doneOf,nextOf,SearchBar,QuickChips,SearchResults,SeriesRow,MiniCard,SubjectTile,Rail,SeriesScreen,ChapterScreen,SubjectScreen,Explore,popularOf,FormatRail,FormatScreen} from './Series';
 
 const toast=m=>Platform.OS==='android'?ToastAndroid.show(m,ToastAndroid.SHORT):Alert.alert(m);
 const withSkew=a=>({...a,skew:a.now?Date.now()-new Date(a.now).getTime():0});
@@ -154,6 +154,7 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
  const openSeries=it=>push({type:'series',it});
  const openSubject=s=>push({type:'subject',subject:s});
  const openChapter=(c,subject,level)=>push({type:'chapter',chapter:c,subject,level});
+ const openFormat=(format,subject)=>push({type:'format',format,subject});
  function chapterById(id,subject){const s=cat?.subjects.find(x=>x.key===subject);return s?.chapters.find(x=>x.id===id);}
  function openItem(it){if(it.kind==='chapter'){const c=chapterById(it.chapter,it.subject);if(c)return openChapter(c,it.subject);}openSeries(it);}
  function openChapterHit(g){const c=chapterById(g.chapter,g.subject);if(c)openChapter(c,g.subject,Object.keys(g.hit)[0]);}
@@ -178,7 +179,8 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
 
  const page=nav[nav.length-1];
  const pageBody=!page?null:page.type==='series'?<SeriesScreen it={page.it} progress={progress} onBack={pop} onTest={onTest} reveal={reveal}/>
-  :page.type==='subject'&&cat?<SubjectScreen subject={page.subject} cat={cat} items={items} progress={progress} onBack={pop} onOpen={openSeries} onChapter={openChapter}/>
+  :page.type==='subject'&&cat?<SubjectScreen subject={page.subject} cat={cat} items={items} progress={progress} onBack={pop} onOpen={openSeries} onChapter={openChapter} onFormat={openFormat}/>
+  :page.type==='format'&&cat?<FormatScreen format={page.format} initialSubject={page.subject} cat={cat} items={items} progress={progress} onBack={pop} onOpen={openSeries}/>
   :page.type==='chapter'?<ChapterScreen chapter={page.chapter} subject={page.subject} initialLevel={page.level} items={items} progress={progress} onBack={pop} onTest={onTest} onOpen={openSeries} reveal={reveal}/>:null;
 
  const body=!home?<View>{error?<View style={{padding:40,alignItems:'center'}}><IconTile name="cloud-offline" size={64} color={P.red}/><Text style={{color:P.ink,fontWeight:'800',textAlign:'center',marginTop:12}}>{error}</Text><View style={{marginTop:14}}><GButton title="Retry" icon="refresh" onPress={load}/></View></View>:<View style={{padding:16}}><SkeletonCard lines={2}/><SkeletonCard/><SkeletonCard lines={4}/></View>}</View>:
@@ -191,6 +193,7 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
    {cat?<>
     <View style={{paddingHorizontal:16}}><Section title="Your subjects" icon="apps" sub={fmt(cat.total)+' ready-made tests for '+cat.label} action="All tests" onAction={()=>setTab('tests')}/>
      <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{cat.subjects.map((s,i)=><SubjectTile key={s.key} s={s} width={(width-44)/2} delay={i*70} onPress={()=>openSubject(s.key)}/>)}</View></View>
+    <FormatRail items={items} onFormat={f=>openFormat(f)}/>
     {popular.length>0&&<Rail title="Popular with toppers" icon="flame" sub="Speed drills, hard ladders, tricky formats">{popular.map((it,i)=><MiniCard key={it.key} it={it} progress={progress} onOpen={openSeries} delay={i*50}/>)}</Rail>}
    </>:seriesError?<Pressable onPress={()=>loadSeriesFor(exam)} style={{padding:16}}><Card style={{flexDirection:'row',alignItems:'center'}}><IconTile name="cloud-offline" color={P.red} size={38}/><Text style={{flex:1,marginLeft:10,color:P.ink}}>{seriesError}</Text><Text style={{color:P.brand,fontWeight:'900'}}>Retry</Text></Card></Pressable>:<View style={{padding:16}}><SkeletonCard/></View>}
    <View style={{paddingHorizontal:16}}><Section title="Smart practice" icon="sparkles" sub="Built from your own answers"/><Smart home={home} onStart={start}/></View>
@@ -200,11 +203,11 @@ export function StudentHub({name,accountId,onLogout,onSwitchRole}){
     <Section style={{marginTop:8}} title="Recent tests" icon="time" action={home.recent.length?'See all':''} onAction={()=>setTab('me')}/><Recent rows={home.recent} onOpen={a=>openResult(a.id)}/></View>
   </>}
  </>:
- tab==='tests'?<Explore cat={cat} items={items} progress={progress} query={query} setQuery={setQuery} onOpen={openItem} onChapter={openChapterHit} onSubject={openSubject} error={seriesError} onRetry={()=>loadSeriesFor(exam)}/>:
+ tab==='tests'?<Explore cat={cat} items={items} progress={progress} query={query} setQuery={setQuery} onOpen={openItem} onChapter={openChapterHit} onSubject={openSubject} onFormat={f=>openFormat(f)} error={seriesError} onRetry={()=>loadSeriesFor(exam)}/>:
  tab==='grand'?<View style={{padding:16}}><GrandTests exam={exam} onStart={startGrand} onResult={openResult}/></View>:
  <Me home={home} history={history} onOpen={a=>openResult(a.id)} onSwitchRole={onSwitchRole} onLogout={onLogout}/>;
  const darkTop=!!home&&(!!pageBody||tab==='home'||tab==='tests');
- return <SafeAreaView style={{flex:1,backgroundColor:darkTop?(pageBody?(page.type==='series'?(page.it.grad[0]):subj(page.subject).g[0]):P.night[0]):P.bg}} edges={['top','left','right']}><StatusBar style={darkTop?'light':'dark'}/>
+ return <SafeAreaView style={{flex:1,backgroundColor:darkTop?(pageBody?(page.type==='series'?(page.it.grad[0]):page.type==='format'?(FMT[page.format]||FMT.statement).g[0]:subj(page.subject).g[0]):P.night[0]):P.bg}} edges={['top','left','right']}><StatusBar style={darkTop?'light':'dark'}/>
   <View style={{flex:1,backgroundColor:P.bg}}>
    <ScrollView ref={scroll} onScroll={e=>{scrollY.current=e.nativeEvent.contentOffset.y;}} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:30}} refreshControl={<RefreshControl refreshing={refreshing} colors={[P.brand]} onRefresh={async()=>{setRefreshing(true);await Promise.all([load(),loadSeriesFor(examRef.current)]);setRefreshing(false);}}/>}>{body}</ScrollView>
   </View>

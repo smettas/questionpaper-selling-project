@@ -7,7 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {api} from '../api';
 import {FadeUp,Tap,Badge,Shine,Float,Pulse,Pop,Spin,Bar,CountUp,Rotator,fmt} from './motion';
-import {P,SUBJ,subj,LV,FORMAT,Icon,IconTile,LevelMeter,Card,Section,Chip,GButton,Skeleton,SkeletonCard,tone,plural} from './kit';
+import {P,SUBJ,subj,LV,FORMAT,FMT,FMT_KEYS,Icon,IconTile,LevelMeter,Card,Section,Chip,GButton,Skeleton,SkeletonCard,tone,plural} from './kit';
 
 // ---- data -------------------------------------------------------------------
 const MEM={};
@@ -47,16 +47,19 @@ export function flatten(cat){
   s.series.forEach(x=>{
    const k=kindOf(x.key);const parts=x.key.split(':');let icon='albums',color=S.c,soft=S.soft,grad=S.g,lvl=null,short=x.title;
    if(k==='level'){lvl=parts[2];const L=LV[lvl];color=L.c;soft=L.soft;grad=[L.c+'cc',L.c];short=L.label+' ladder';}
-   else if(k==='type'){const f=FORMAT[parts[2]]||[x.title,'help'];icon=f[1];short=f[0];}
+   else if(k==='type'){const F=FMT[parts[2]];icon=F?F.icon:'help';short=F?F.label:x.title;if(F){color=F.c;soft=F.soft;grad=F.g;}}
    else if(k==='speed'){icon='flash';color='#ea580c';soft='#fff1e6';grad=['#fb923c','#ea580c'];short='Speed drills';}
    else if(x.key.startsWith('class')){icon='school';short='Class '+parts[2];}
    else{icon='library';short='Full syllabus';}
-   out.push({key:x.key,kind:k,title:S.label+' · '+short,short,line:x.line,tests:x.tests,size:x.size,minutes:mins(x.size,k==='speed'?.6:1),icon,color,soft,grad,lvl,subject:s.key,
+   out.push({key:x.key,kind:k,format:k==='type'?parts[2]:null,title:S.label+' · '+short,short,line:x.line,tests:x.tests,size:x.size,minutes:mins(x.size,k==='speed'?.6:1),icon,color,soft,grad,lvl,subject:s.key,
     words:S.label+' '+x.title+' '+short+' '+x.line+(k==='speed'?' speed fast drill quick timer':'')+(x.key.includes(':11')?' class 11 first year':'')+(x.key.includes(':12')?' class 12 second year':'')});
   });
   s.chapters.forEach(c=>{
    out.push({key:'chapter:'+c.id,kind:'chapter',chapter:c.id,chapterName:c.name,title:c.name,short:'Mixed',line:S.label+' · Class '+c.level+' · all levels',tests:c.tests.mix,size:20,minutes:mins(20),icon:S.icon,color:S.c,soft:S.soft,grad:S.g,lvl:'mix',subject:s.key,level:c.level,words:S.label+' '+c.name+' chapter class '+c.level+' mixed'});
    ['easy','moderate','hard'].forEach(l=>{if(c.tests[l]){const L=LV[l];out.push({key:'chapter:'+c.id+':'+l,kind:'chapter-level',chapter:c.id,chapterName:c.name,lvl:l,title:c.name+' · '+L.label,short:L.label,line:S.label+' · Class '+c.level+' · '+L.label+' questions',tests:c.tests[l],size:15,minutes:mins(15),icon:S.icon,color:L.c,soft:L.soft,grad:[L.c+'cc',L.c],subject:s.key,level:c.level,words:S.label+' '+c.name+' chapter '+l+' class '+c.level});}});
+   const fItem=(key,kind,F,f,extra)=>({key,kind,format:f,chapter:c.id,chapterName:c.name,short:F.label,size:10,minutes:mins(10),icon:F.icon,color:F.c,soft:F.soft,grad:F.g,subject:s.key,level:c.level,...extra});
+   Object.entries(c.types||{}).forEach(([f,n])=>{const F=FMT[f];if(F)out.push(fItem('ctype:'+c.id+':'+f,'chapter-type',F,f,{title:c.name+' · '+F.label,line:S.label+' · only '+F.label+' questions',tests:n,words:S.label+' '+c.name+' chapter '+F.label+' '+f+' class '+c.level}));});
+   c.topics.forEach(t=>Object.entries(t.types||{}).forEach(([f,n])=>{const F=FMT[f];if(F)out.push(fItem('ttype:'+t.id+':'+f,'topic-type',F,f,{topic:t.id,topicName:t.name,title:t.name+' · '+F.label,line:c.name+' · only '+F.label,tests:n,words:S.label+' '+c.name+' '+t.name+' topic '+F.label+' '+f}));}));
    c.topics.forEach(t=>out.push({key:'topic:'+t.id,kind:'topic',chapter:c.id,chapterName:c.name,title:t.name,short:t.name,line:c.name+' · topic test',tests:t.tests,size:10,minutes:mins(10),icon:'locate',color:'#0891b2',soft:'#e0f5fa',grad:['#22d3ee','#0891b2'],subject:s.key,level:c.level,words:S.label+' '+c.name+' '+t.name+' topic'}));
   });
  });
@@ -81,11 +84,12 @@ export function search(items,query){
   if(cls&&it.level!==cls&&!(it.key.endsWith(':'+cls)))return;
   if(level&&!(it.lvl===level||it.key.endsWith(':'+level)))return;
   if(format&&!it.key.endsWith(':'+format))return;
+  if(!format&&(it.kind==='chapter-type'||it.kind==='topic-type'))return;
   const hay=norm(it.title+' '+it.words);const words=hay.split(' ');let score=0;
   for(const r of rest){if(words.some(w=>w===r))score+=6;else if(words.some(w=>w.startsWith(r)))score+=4;else if(r.length>=3&&hay.includes(r))score+=2;else return;}
   if(rest.length&&norm(it.title).startsWith(rest.join(' ')))score+=8;
   if(cls&&it.key.endsWith(':'+cls))score+=6;
-  score+=({mock:5,chapter:4,'chapter-level':3,full:3,level:3,type:3,speed:2,topic:1})[it.kind]||0;
+  score+=({mock:5,chapter:4,'chapter-level':3,'chapter-type':4,full:3,level:3,type:3,speed:2,topic:1,'topic-type':2})[it.kind]||0;
   scored.push([score,it]);
  });
  scored.sort((a,b)=>b[0]-a[0]||b[1].tests-a[1].tests);
@@ -96,7 +100,7 @@ export function search(items,query){
 export function groupHits(items,rows){
  const out=[],byChapter={};
  rows.forEach(it=>{
-  if(!it.chapter){out.push({type:'series',key:it.key,it});return;}
+  if(!it.chapter||it.format){out.push({type:'series',key:it.key,it});return;}
   let g=byChapter[it.chapter];
   if(!g){g=byChapter[it.chapter]={type:'chapter',key:'g'+it.chapter,chapter:it.chapter,name:it.chapterName,subject:it.subject,level:it.level,hit:{},topics:[]};out.push(g);}
   if(it.kind==='topic'){if(g.topics.length<4)g.topics.push(it);}else g.hit[it.lvl]=true;
@@ -203,7 +207,7 @@ export function SearchResults({items,query,progress,onOpen,onChapter,onClear}){
 // Big "up next" card: the one test the student should take now.
 export function UpNext({it,progress,onTest}){
  const n=nextOf(progress,it.key,it.tests);const[rows,state]=useOutline(it,[pageOf(n)]);const o=rows[n];const[open,setOpen]=useState(false);
- const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';const x=(progress[it.key]||{})[String(n)];const live=x&&!x[1];const d=doneOf(progress,it.key);const allDone=d.done>=it.tests;
+ const chapterKind=!!it.chapterName;const x=(progress[it.key]||{})[String(n)];const live=x&&!x[1];const d=doneOf(progress,it.key);const allDone=d.done>=it.tests;
  return <FadeUp delay={120}><Card style={{marginHorizontal:16,marginTop:-34,padding:16}}>
   <View style={{flexDirection:'row',alignItems:'center'}}>
    <View style={{flex:1}}>
@@ -261,43 +265,46 @@ function LevelSplit({lv}){
 function TestRow({it,n,x,o,state,isNext,onPick,first,focus,reveal}){
  const ref=useRef(null);
  useEffect(()=>{if(!focus)return;const t=setTimeout(()=>{ref.current?.measureInWindow?.((_,y)=>reveal&&reveal(y));},350);return()=>clearTimeout(t);},[focus]);
- const done=x&&x[1],live=x&&!x[1];const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';
+ const done=x&&x[1],live=x&&!x[1];const chapterKind=!!it.chapterName;
  let box;
- if(done){const t=tone(x[2]||0);box=<LinearGradient colors={t.g} start={{x:0,y:0}} end={{x:1,y:1}} style={rowBox}><Text style={{color:'#fff',fontSize:16,fontWeight:'900'}}>{x[2]}%</Text><Text style={{color:'#ffffffd8',fontSize:9,fontWeight:'900'}}>TEST {n}</Text></LinearGradient>;}
+ if(done)box=<View><View style={[rowBox,{backgroundColor:'#fff',borderWidth:2,borderColor:DONE.c}]}><Text style={{color:DONE.c,fontSize:8,fontWeight:'900',letterSpacing:.6}}>{it.kind==='mock'?'MOCK':'TEST'}</Text><Text style={{color:DONE.ink,fontSize:n>999?14:18,fontWeight:'900'}}>{n}</Text></View><View style={{position:'absolute',right:-6,top:-6,width:24,height:24,borderRadius:12,backgroundColor:DONE.c,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#fff'}}><Icon name="checkmark" size={14} color="#fff"/></View></View>;
  else if(isNext)box=<LinearGradient colors={it.grad} start={{x:0,y:0}} end={{x:1,y:1}} style={rowBox}><Icon name="play" size={18} color="#fff" style={{marginLeft:2}}/><Text style={{color:'#fff',fontSize:12,fontWeight:'900'}}>{n}</Text></LinearGradient>;
  else box=<View style={[rowBox,{backgroundColor:live?P.soft:it.soft}]}><Text style={{color:live?P.brand:it.color,fontSize:8,fontWeight:'900',letterSpacing:.6}}>{it.kind==='mock'?'MOCK':'TEST'}</Text><Text style={{color:live?P.brand:it.color,fontSize:n>999?15:19,fontWeight:'900'}}>{n}</Text></View>;
- const status=done?['Done','#059669','#e6f7f1']:live?['Resume',P.brand,P.soft]:isNext?['Up next',it.color,it.soft]:null;
+ const status=done?null:live?['Resume',P.brand,P.soft]:isNext?['Up next',it.color,it.soft]:null;const sc=done?tone(x[2]||0):null;
  const groups=o?o.groups:[];
  const what=o?(groups.map(nameOf).join(' · ')+(o.more?'  +'+o.more+' more':'')):'';
  const header=it.kind==='mock'?(o&&o.subjects?o.subjects.map(([l,c])=>l+' '+c).join(' · '):null):chapterKind?it.chapterName:o?plural(groups.length+o.more,'chapter'):null;
  return <Tap label={'Test '+n+' details'} onPress={()=>onPick(n)} scale={.98}>
-  <View ref={ref} collapsable={false} style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingHorizontal:12,borderTopWidth:first?0:1,borderColor:P.line,backgroundColor:focus?'#fff7d6':isNext?it.soft+'66':'transparent',borderLeftWidth:focus?4:0,borderLeftColor:'#f59e0b'}}>
+  <View ref={ref} collapsable={false} style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingHorizontal:12,borderTopWidth:first?0:1,borderColor:done?'#bbf0d6':P.line,backgroundColor:focus?'#fff7d6':done?DONE.bg:isNext?it.soft+'66':'transparent',borderLeftWidth:focus||done?5:0,borderLeftColor:focus?'#f59e0b':DONE.c}}>
    {box}
    <View style={{flex:1,marginLeft:12}}>
     <View style={{flexDirection:'row',alignItems:'center'}}>
      <Text style={{fontSize:15,fontWeight:'900',color:P.ink}}>{it.kind==='mock'?'Mock':'Test'} {n}</Text>
      {status&&<View style={{marginLeft:8,paddingHorizontal:8,paddingVertical:2,borderRadius:10,backgroundColor:status[2]}}><Text style={{fontSize:10,fontWeight:'900',color:status[1]}}>{status[0]}</Text></View>}
+     {done&&<View style={{marginLeft:8,flexDirection:'row',alignItems:'center',paddingHorizontal:8,paddingVertical:3,borderRadius:10,backgroundColor:DONE.c}}><Icon name="checkmark-done" size={11} color="#fff"/><Text style={{fontSize:10,fontWeight:'900',color:'#fff',marginLeft:3}}>COMPLETED</Text></View>}
      <View style={{flex:1}}/>
-     <Text style={{fontSize:11,color:P.sub,fontWeight:'700'}}>{(o?o.questions:it.size)} Qs · {it.minutes} min</Text>
+     {done?<View style={{alignItems:'flex-end'}}><Text style={{fontSize:17,fontWeight:'900',color:sc.c}}>{x[2]}%</Text><Text style={{fontSize:8,fontWeight:'900',color:P.sub}}>YOUR SCORE</Text></View>
+      :<Text style={{fontSize:11,color:P.sub,fontWeight:'700'}}>{(o?o.questions:it.size)} Qs · {it.minutes} min</Text>}
     </View>
     {header?<View style={{flexDirection:'row',alignItems:'center',marginTop:3}}><Icon name={it.kind==='mock'?'layers':chapterKind?'book':'albums'} size={12} color={it.color}/><Text numberOfLines={1} style={{flex:1,fontSize:12,fontWeight:'800',color:it.color,marginLeft:4}}>{header}</Text></View>:null}
-    {o?<Text numberOfLines={2} style={{fontSize:12,color:P.sub,marginTop:3,lineHeight:17}}>{(it.kind==='topic'?'Topic: ':chapterKind?'Topics: ':'Chapters: ')+what}</Text>
+    {o?<Text numberOfLines={2} style={{fontSize:12,color:P.sub,marginTop:3,lineHeight:17}}>{(it.kind==='topic'||it.topicName?'Topic: ':chapterKind?'Topics: ':'Chapters: ')+what}</Text>
      :state==='loading'?<View><Skeleton width="85%" height={10} style={{marginTop:7}}/><Skeleton width="55%" height={10} style={{marginTop:6}}/></View>
      :<Text style={{fontSize:12,color:P.sub,marginTop:3}}>{it.line}</Text>}
     {o&&<LevelSplit lv={o.levels}/>}
    </View>
-   <Icon name="chevron-forward" size={18} color="#b4b9cc" style={{marginLeft:6}}/>
+   {done?<View style={{marginLeft:6,alignItems:'center'}}><Icon name="stats-chart" size={16} color={DONE.c}/><Text style={{fontSize:8,fontWeight:'900',color:DONE.c,marginTop:1}}>RESULT</Text></View>:<Icon name="chevron-forward" size={18} color="#b4b9cc" style={{marginLeft:6}}/>}
   </View>
  </Tap>;
 }
+const DONE={c:'#059669',bg:'#ecfdf5',ink:'#065f46'};
 const rowBox={width:54,height:54,borderRadius:16,alignItems:'center',justifyContent:'center'};
 
 // Details of one test before it starts: what it covers, level mix, time, last score; Start / Resume / Result.
 function TestSheet({it,n,x,o,state,onClose,onStart}){
  const ins=useSafeAreaInsets();const open=!!n;
- const done=x&&x[1],live=x&&!x[1];const chapterKind=it.kind==='chapter'||it.kind==='chapter-level'||it.kind==='topic';
+ const done=x&&x[1],live=x&&!x[1];const chapterKind=!!it.chapterName;
  const groups=o?o.groups:[];const qs=o?o.questions:it.size;const top=groups.length?groups[0][1]:1;
- const what=it.kind==='topic'?'Topic':chapterKind?'Topics in this test':'Chapters in this test';
+ const what=it.kind==='topic'||it.topicName?'Topic':chapterKind?'Topics in this test':'Chapters in this test';
  const stat=(icon,v,l)=><View style={{flex:1,alignItems:'center',paddingVertical:10}}><Icon name={icon} size={18} color={it.color}/><Text style={{fontSize:16,fontWeight:'900',color:P.ink,marginTop:3}}>{v}</Text><Text style={{fontSize:10,color:P.sub,fontWeight:'700'}}>{l}</Text></View>;
  return <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
   <Pressable style={{flex:1,backgroundColor:'#0b1030aa'}} onPress={onClose} accessibilityLabel="Close"/>
@@ -398,6 +405,7 @@ export function SeriesScreen({it,progress,onBack,onTest,reveal}){
 
 // A chapter: level tabs with its tests, then topic tests.
 export function ChapterScreen({chapter,subject,items,progress,onBack,onTest,onOpen,initialLevel,reveal}){
+ const types=items.filter(x=>x.kind==='chapter-type'&&x.chapter===chapter.id);
  const S=subj(subject);
  const levels=['mix','easy','moderate','hard'].filter(l=>chapter.tests[l]);const[lvl,setLvl]=useState(levels.includes(initialLevel)?initialLevel:levels[0]);
  const key='chapter:'+chapter.id+(lvl==='mix'?'':':'+lvl);const it=items.find(x=>x.key===key);
@@ -406,6 +414,8 @@ export function ChapterScreen({chapter,subject,items,progress,onBack,onTest,onOp
  return <View>
   <Hero colors={S.g} icon={S.icon} kicker={S.label.toUpperCase()+' · CLASS '+chapter.level} title={chapter.name} line={fmt(total)+' tests · '+plural(topics.length,'topic')} onBack={onBack} pad={52}/>
   <FadeUp delay={80}><Card pad={6} style={{marginHorizontal:16,marginTop:-36,flexDirection:'row',gap:6}}>{levels.map(l=>{const on=lvl===l;const L=LV[l];return <Tap key={l} label={L.label} onPress={()=>setLvl(l)} scale={.94} style={{flex:1}}><View style={{borderRadius:16,paddingVertical:10,alignItems:'center',backgroundColor:on?L.c:'transparent'}}><LevelMeter level={l} size={14} light={on}/><Text style={{fontSize:12,fontWeight:'900',color:on?'#fff':P.ink,marginTop:5}}>{L.label}</Text><Text style={{fontSize:10,fontWeight:'700',color:on?'#ffffffd0':P.sub}}>{fmt(chapter.tests[l])} tests</Text></View></Tap>;})}</Card></FadeUp>
+  {types.length>0&&<View style={{paddingTop:16}}><Text style={{fontSize:12,fontWeight:'900',color:P.ink,paddingHorizontal:16}}>Only one question type</Text>
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingHorizontal:16,paddingTop:8}}>{types.map(t=>{const F=FMT[t.format];const d=doneOf(progress,t.key).done;return <Tap key={t.key} label={t.title} onPress={()=>onOpen(t)} scale={.95}><View style={{flexDirection:'row',alignItems:'center',backgroundColor:F.soft,borderRadius:16,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:F.c+'33'}}><Icon name={F.icon} size={16} color={F.c}/><View style={{marginLeft:7}}><Text style={{fontSize:12,fontWeight:'900',color:F.c}}>{F.label}</Text><Text style={{fontSize:10,color:P.sub,fontWeight:'700'}}>{plural(t.tests,'test')}{d?' · '+d+' done':''}</Text></View></View></Tap>;})}</ScrollView></View>}
   {it&&<View key={it.key} style={{marginTop:48}}><UpNext it={it} progress={progress} onTest={onTest}/><View style={{padding:16}}><Section style={{marginTop:6}} title={LV[lvl].label+' tests'} sub={it.size+' questions each · '+LV[lvl].line}/><TestPath it={it} progress={progress} onTest={onTest} reveal={reveal}/></View></View>}
   {topics.length>0&&<View style={{paddingHorizontal:16}}><Section title="Topic tests" icon="locate" sub="Short 10-question tests on one topic"/>
    <Card pad={0} style={{paddingHorizontal:12}}>{topics.map((t,i)=><View key={t.key} style={{borderTopWidth:i?1:0,borderColor:P.line}}><SeriesRow it={t} progress={progress} onOpen={onOpen} flat/></View>)}</Card></View>}
@@ -413,7 +423,7 @@ export function ChapterScreen({chapter,subject,items,progress,onBack,onTest,onOp
 }
 
 // A subject: full tests, ladders, formats, speed drills, chapter list.
-export function SubjectScreen({subject,cat,items,progress,onBack,onOpen,onChapter}){
+export function SubjectScreen({subject,cat,items,progress,onBack,onOpen,onChapter,onFormat}){
  const{width}=useWindowDimensions();
  const s=cat.subjects.find(x=>x.key===subject);const S=subj(subject);const[cls,setCls]=useState(0);
  if(!s)return null;
@@ -431,7 +441,7 @@ export function SubjectScreen({subject,cat,items,progress,onBack,onOpen,onChapte
    {group('level').length>0&&<><Section title="Difficulty ladders" icon="trending-up" sub="Climb from warm-up to topper level"/>
     <View style={{flexDirection:'row',gap:10}}>{group('level').map((it,i)=>{const L=LV[it.lvl];const d=doneOf(progress,it.key);return <FadeUp key={it.key} delay={i*70} style={{flex:1}}><Tap label={it.title} onPress={()=>onOpen(it)}><Card pad={12} style={{alignItems:'flex-start',minHeight:132}}><IconTile soft={L.soft} size={40}><LevelMeter level={it.lvl} size={16}/></IconTile><Text style={{fontWeight:'900',color:P.ink,marginTop:10}}>{L.label}</Text><Text style={{fontSize:11,color:P.sub}}>{L.line}</Text><View style={{flex:1}}/><Text style={{fontSize:12,fontWeight:'900',color:L.c,marginTop:6}}>{fmt(it.tests)} tests</Text>{d.done>0&&<Text style={{fontSize:10,color:P.sub}}>{d.done} done</Text>}</Card></Tap></FadeUp>;})}</View></>}
    {group('type').length>0&&<><Section title="Question formats" icon="extension-puzzle" sub="Master every type the exam asks"/>
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{group('type').map((it,i)=><FadeUp key={it.key} delay={i*60} style={{width:half}}><Tap label={it.title} onPress={()=>onOpen(it)}><Card pad={12} style={{flexDirection:'row',alignItems:'center'}}><IconTile name={it.icon} color={S.c} soft={S.soft} size={38}/><View style={{flex:1,marginLeft:10}}><Text numberOfLines={2} style={{fontWeight:'800',color:P.ink,fontSize:13}}>{it.short}</Text><Text style={{fontSize:11,color:S.c,fontWeight:'800',marginTop:1}}>{fmt(it.tests)} tests</Text></View></Card></Tap></FadeUp>)}</View></>}
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{group('type').map((it,i)=><FadeUp key={it.key} delay={i*60} style={{width:half}}><Tap label={it.title} onPress={()=>onFormat?onFormat(it.format,subject):onOpen(it)}><Card pad={12} style={{flexDirection:'row',alignItems:'center'}}><IconTile name={it.icon} color={S.c} soft={S.soft} size={38}/><View style={{flex:1,marginLeft:10}}><Text numberOfLines={2} style={{fontWeight:'800',color:P.ink,fontSize:13}}>{it.short}</Text><Text style={{fontSize:11,color:S.c,fontWeight:'800',marginTop:1}}>{fmt(it.tests)} tests</Text></View></Card></Tap></FadeUp>)}</View></>}
    <Section title="Chapter-wise tests" icon="book" sub="Open a chapter for Easy, Moderate, Hard and topic tests"/>
    <View style={{flexDirection:'row',backgroundColor:'#e9e8f3',borderRadius:16,padding:4,marginBottom:12}}>{[[0,'All'],[11,'Class 11'],[12,'Class 12']].map(([k,l])=><Pressable key={k} onPress={()=>setCls(k)} style={{flex:1,paddingVertical:9,borderRadius:13,backgroundColor:cls===k?'#fff':'transparent',alignItems:'center'}}><Text style={{fontWeight:'900',fontSize:12,color:cls===k?S.c:P.sub}}>{l}</Text></Pressable>)}</View>
    {chapters.map((c,i)=>{const total=Object.values(c.tests).reduce((a,b)=>a+b,0)+c.topics.reduce((n,t)=>n+t.tests,0);const done=chDone(c);
@@ -448,6 +458,71 @@ export function SubjectScreen({subject,cat,items,progress,onBack,onOpen,onChapte
 }
 
 // Mock card: the strongest call to action.
+// ---- question types (assertion-reason, statements, matching, diagrams, numericals) ----
+export function formatTotals(items){const t={};items.forEach(x=>{if(x.format)t[x.format]=(t[x.format]||0)+x.tests;});return t;}
+// Home / Tests tab rail: one colourful card per question type.
+export function FormatRail({items,onFormat,title='Practise by question type',sub='Only Assertion, only Statements, only Match ... in any chapter'}){
+ const t=formatTotals(items);const keys=FMT_KEYS.filter(k=>t[k]);
+ if(!keys.length)return null;
+ return <Rail title={title} icon="extension-puzzle" sub={sub}>{keys.map((k,i)=>{const F=FMT[k];return <FadeUp key={k} delay={i*60}><Tap label={F.label} onPress={()=>onFormat(k)}>
+  <View style={{width:172,height:166,borderRadius:24,overflow:'hidden',elevation:5,shadowColor:F.c,shadowOpacity:.35,shadowRadius:10,shadowOffset:{width:0,height:5}}}><LinearGradient colors={F.g} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,padding:14}}>
+   <View style={{position:'absolute',right:-22,top:-22,width:96,height:96,borderRadius:48,backgroundColor:'#ffffff1c'}}/>
+   <Float style={{position:'absolute',right:12,top:16}} range={4} duration={2200+i*200}><View style={{gap:4}}>{F.sample.map(([b])=><View key={b} style={{minWidth:30,paddingHorizontal:6,height:20,borderRadius:10,backgroundColor:'#ffffff30',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontSize:10,fontWeight:'900'}}>{b}</Text></View>)}</View></Float>
+   <View style={{width:42,height:42,borderRadius:14,backgroundColor:'#ffffff2e',alignItems:'center',justifyContent:'center'}}><Icon name={F.icon} size={22} color="#fff"/></View>
+   <View style={{flex:1}}/>
+   <Text numberOfLines={1} style={{color:'#fff',fontWeight:'900',fontSize:15}}>{F.label}</Text>
+   <Text numberOfLines={2} style={{color:'#ffffffd6',fontSize:11,marginTop:2,lineHeight:15}}>{F.desc}</Text>
+   <View style={{flexDirection:'row',alignItems:'center',marginTop:8}}><Text style={{color:'#fff',fontWeight:'900',fontSize:12}}>{fmt(t[k])} tests</Text><Icon name="arrow-forward" size={13} color="#fff" style={{marginLeft:4}}/></View>
+  </LinearGradient><Shine width={172}/></View>
+ </Tap></FadeUp>;})}</Rail>;
+}
+
+// One question type: pick subject -> chapter -> whole chapter or one topic; every test has only that type.
+export function FormatScreen({format,cat,items,progress,onBack,onOpen,initialSubject}){
+ const F=FMT[format];
+ const mine=items.filter(x=>x.format===format);
+ const subs=cat.subjects.filter(s=>mine.some(x=>x.subject===s.key));
+ const[sub,setSub]=useState(subs.some(s=>s.key===initialSubject)?initialSubject:subs[0]?.key);const[open,setOpen]=useState(null);const[cls,setCls]=useState(0);
+ if(!F)return null;
+ const s=cat.subjects.find(x=>x.key===sub);const S=subj(sub);
+ const whole=mine.find(x=>x.kind==='type'&&x.subject===sub);
+ const chs=s?s.chapters.filter(c=>c.types&&c.types[format]&&(!cls||c.level===cls)):[];
+ const total=mine.reduce((n,x)=>n+x.tests,0);
+ const nCh=new Set(mine.filter(x=>x.kind==='chapter-type').map(x=>x.chapter)).size;const nTop=mine.filter(x=>x.kind==='topic-type').length;
+ return <View>
+  <Hero colors={F.g} icon={F.icon} kicker={'QUESTION TYPE · '+cat.label} title={F.label} line={F.desc} onBack={onBack} pad={46}>
+   <HeroStats items={[[total,'tests'],[nCh,'chapters'],[nTop,'topics']]}/>
+  </Hero>
+  <FadeUp delay={80}><Card style={{marginHorizontal:16,marginTop:-30}}>
+   <Text style={{fontSize:11,fontWeight:'900',letterSpacing:1,color:F.c}}>HOW IT LOOKS</Text>
+   {F.sample.map(([b,t])=><View key={b} style={{flexDirection:'row',alignItems:'center',marginTop:10}}><View style={{minWidth:34,height:28,paddingHorizontal:6,borderRadius:10,backgroundColor:F.soft,alignItems:'center',justifyContent:'center'}}><Text style={{color:F.c,fontWeight:'900',fontSize:12}}>{b}</Text></View><Text style={{flex:1,marginLeft:10,color:P.ink,fontSize:13}}>{t}</Text></View>)}
+   <View style={{flexDirection:'row',alignItems:'center',marginTop:12,paddingTop:10,borderTopWidth:1,borderColor:P.line}}><Icon name="bulb" size={15} color="#f59e0b"/><Text style={{flex:1,fontSize:11,color:P.sub,marginLeft:6}}>Every test here has only {F.label} questions. Pick a chapter, or one topic inside it.</Text></View>
+  </Card></FadeUp>
+  {!subs.length?<View style={{padding:16}}><Card style={{alignItems:'center',paddingVertical:26}}><IconTile name={F.icon} color={F.c} soft={F.soft} size={52}/><Text style={{fontWeight:'900',color:P.ink,marginTop:10}}>Coming soon</Text><Text style={{fontSize:12,color:P.sub,marginTop:3,textAlign:'center'}}>{F.label} questions are being added for {cat.label}.</Text></Card></View>:
+  <View style={{paddingHorizontal:16}}>
+   {subs.length>1&&<View style={{flexDirection:'row',backgroundColor:'#e9e8f3',borderRadius:18,padding:4,marginTop:18}}>{subs.map(x=>{const X=subj(x.key);const on=x.key===sub;return <Pressable key={x.key} onPress={()=>{setSub(x.key);setOpen(null);}} style={{flex:1,paddingVertical:9,borderRadius:14,backgroundColor:on?'#fff':'transparent',alignItems:'center',flexDirection:'row',justifyContent:'center'}}><Icon name={X.icon} size={14} color={on?X.c:P.sub}/><Text style={{fontWeight:'900',fontSize:12,color:on?X.c:P.sub,marginLeft:5}}>{X.label}</Text></Pressable>;})}</View>}
+   {whole&&<><Section title={'All of '+S.label} icon="library" sub={'Mixed chapters, only '+F.label}/><SeriesRow it={whole} progress={progress} onOpen={onOpen}/></>}
+   <Section title="Choose a chapter" icon="book" sub="Tap a chapter for the whole chapter or one topic"/>
+   <View style={{flexDirection:'row',backgroundColor:'#e9e8f3',borderRadius:16,padding:4,marginBottom:12}}>{[[0,'All'],[11,'Class 11'],[12,'Class 12']].map(([k,l])=><Pressable key={k} onPress={()=>setCls(k)} style={{flex:1,paddingVertical:8,borderRadius:13,backgroundColor:cls===k?'#fff':'transparent',alignItems:'center'}}><Text style={{fontWeight:'900',fontSize:12,color:cls===k?F.c:P.sub}}>{l}</Text></Pressable>)}</View>
+   {chs.length===0&&<Text style={{color:P.sub,fontSize:12,textAlign:'center',marginVertical:10}}>No {F.label} tests in this class yet.</Text>}
+   {chs.map((c,i)=>{const on=open===c.id;const chIt=mine.find(x=>x.key==='ctype:'+c.id+':'+format);const tops=mine.filter(x=>x.kind==='topic-type'&&x.chapter===c.id);const d=chIt?doneOf(progress,chIt.key).done:0;
+    return <FadeUp key={c.id} delay={Math.min(i,10)*35}><Card pad={0} style={{marginBottom:10,overflow:'hidden',borderWidth:on?1.5:0,borderColor:F.c+'66'}}>
+     <Tap label={c.name} onPress={()=>setOpen(on?null:c.id)} scale={.99}><View style={{flexDirection:'row',alignItems:'center',padding:12}}>
+      <View style={{width:42,height:42,borderRadius:14,backgroundColor:F.soft,alignItems:'center',justifyContent:'center'}}><Text style={{color:F.c,fontWeight:'900'}}>{String(i+1).padStart(2,'0')}</Text></View>
+      <View style={{flex:1,marginLeft:12}}><Text numberOfLines={2} style={{fontWeight:'800',color:P.ink,fontSize:14}}>{c.name}</Text><Text style={{fontSize:11,color:P.sub,marginTop:2}}>Class {c.level}{tops.length?' · '+plural(tops.length,'topic'):''}{d?' · '+d+' done':''}</Text></View>
+      <View style={{alignItems:'flex-end',marginRight:6}}><Text style={{fontWeight:'900',color:F.c,fontSize:15}}>{fmt(c.types[format]+tops.reduce((n,t)=>n+t.tests,0))}</Text><Text style={{fontSize:9,color:P.sub,fontWeight:'800'}}>TESTS</Text></View>
+      <Icon name={on?'chevron-up':'chevron-down'} size={18} color={P.sub}/>
+     </View></Tap>
+     {on&&<View style={{paddingHorizontal:12,paddingBottom:6,backgroundColor:'#fafbff',borderTopWidth:1,borderColor:P.line}}>
+      {chIt&&<SeriesRow it={{...chIt,title:'Whole chapter'}} progress={progress} onOpen={()=>onOpen(chIt)} flat/>}
+      {tops.length>0&&<Text style={{fontSize:10,fontWeight:'900',color:P.sub,letterSpacing:.8,marginTop:6}}>ONE TOPIC</Text>}
+      {tops.map(t=><View key={t.key} style={{borderTopWidth:1,borderColor:P.line}}><SeriesRow it={{...t,title:t.topicName}} progress={progress} onOpen={()=>onOpen(t)} flat/></View>)}
+     </View>}
+    </Card></FadeUp>;})}
+  </View>}
+ </View>;
+}
+
 export function MockCard({m,progress,onOpen,delay=0}){
  const d=doneOf(progress,m.key);const n=nextOf(progress,m.key,m.tests);
  return <FadeUp delay={delay}><Tap label={m.title} onPress={()=>onOpen(m)} scale={.98}><View style={{borderRadius:26,overflow:'hidden',elevation:7,shadowColor:'#2a1c72',shadowOpacity:.4,shadowRadius:16,shadowOffset:{width:0,height:8}}}><LinearGradient colors={['#4a2db8','#6d3be8','#c026d3']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:18}}>
@@ -463,7 +538,7 @@ export function MockCard({m,progress,onOpen,delay=0}){
 export function popularOf(items){return [...items.filter(x=>x.kind==='speed'),...items.filter(x=>x.kind==='level'&&x.lvl==='hard'),...items.filter(x=>x.key.endsWith(':assertion-reason')),...items.filter(x=>x.key.endsWith(':statement'))].slice(0,10);}
 
 // Tests tab: everything at a glance.
-export function Explore({cat,items,progress,query,setQuery,onOpen,onChapter,onSubject,error,onRetry}){
+export function Explore({cat,items,progress,query,setQuery,onOpen,onChapter,onSubject,onFormat,error,onRetry}){
  const{width}=useWindowDimensions();
  const header=<LinearGradient colors={P.night} start={{x:0,y:0}} end={{x:1,y:1}} style={{paddingHorizontal:16,paddingTop:16,paddingBottom:20,borderBottomLeftRadius:30,borderBottomRightRadius:30,overflow:'hidden'}}>
   <Spin style={{position:'absolute',right:-60,top:-60}} duration={18000}><View style={{width:220,height:220,borderRadius:70,borderWidth:26,borderColor:'#7c5cf033'}}/></Spin>
@@ -483,6 +558,7 @@ export function Explore({cat,items,progress,query,setQuery,onOpen,onChapter,onSu
    <View style={{paddingHorizontal:16}}><Section title="Full mock tests" icon="flag" sub="Exactly like the real exam"/><View style={{gap:12}}>{mocks.map((m,i)=><MockCard key={m.key} m={m} progress={progress} onOpen={onOpen} delay={i*80}/>)}</View></View>
    <View style={{paddingHorizontal:16}}><Section title="Subjects" icon="apps" sub="Chapters, topics, levels and formats"/>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{cat.subjects.map((s,i)=><SubjectTile key={s.key} s={s} width={(width-44)/2} delay={i*80} onPress={()=>onSubject(s.key)}/>)}</View></View>
+   {onFormat&&<FormatRail items={items} onFormat={onFormat}/>}
    {popular.length>0&&<Rail title="Popular with toppers" icon="flame" sub="Speed drills, hard ladders, tricky formats">{popular.map((it,i)=><MiniCard key={it.key} it={it} progress={progress} onOpen={onOpen} delay={i*50}/>)}</Rail>}
   </>}
  </View>;

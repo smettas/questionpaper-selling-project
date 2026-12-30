@@ -230,7 +230,7 @@ def handle(request, action, data):
     if action == "series" and method == "GET":
         exam = request.GET.get("exam") or profile.exam
         engine.exam_of(exam)
-        version, _ = series.index()
+        version = series.public_version(series.index()[0])
         body = {"version": version, "progress": series.progress(user, exam)}
         if request.GET.get("v") != version + ":" + exam:
             body["catalogue"] = series.catalogue(exam)
@@ -239,7 +239,7 @@ def handle(request, action, data):
         exam = request.GET.get("exam") or profile.exam
         engine.exam_of(exam)
         first = request.GET.get("from", "1")
-        version, _ = series.index()
+        version = series.public_version(series.index()[0])
         return JsonResponse({"version": version, "tests": series.outline(exam, request.GET.get("key", ""), int(first) if first.isdecimal() else 1)})
     if action == "questions" and method == "GET":
         attempt = attempt_for(user, request.GET.get("id"))

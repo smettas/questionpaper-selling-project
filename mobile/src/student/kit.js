@@ -23,6 +23,15 @@ export const LV={
  moderate:{label:'Moderate',c:'#d97706',soft:'#fff4e0',n:2,line:'Exam level'},
  hard:{label:'Hard',c:'#dc2626',soft:'#fdecec',n:3,line:'Topper level'},
 };
+// Special question types: colours, a one-line idea and a tiny sample of how the question looks.
+export const FMT={
+ 'assertion-reason':{label:'Assertion–Reason',icon:'git-compare',c:'#7c3aed',soft:'#f1ebff',g:['#a78bfa','#7c3aed','#5b21b6'],desc:'Is A true, is R true, and does R explain A?',sample:[['A','Assertion: a statement to judge'],['R','Reason: is it the right explanation?']]},
+ statement:{label:'Statements',icon:'list',c:'#0d9488',soft:'#e2f6f3',g:['#2dd4bf','#0d9488','#115e59'],desc:'Check each statement and pick the correct set',sample:[['I','Statement I …'],['II','Statement II …']]},
+ matching:{label:'Match the following',icon:'swap-horizontal',c:'#2563eb',soft:'#e7efff',g:['#60a5fa','#2563eb','#1e3a8a'],desc:'Link List-I with List-II',sample:[['P','List-I item  →  List-II item'],['Q','List-I item  →  List-II item']]},
+ diagram:{label:'Diagram based',icon:'image',c:'#db2777',soft:'#fde8f2',g:['#f472b6','#db2777','#9d174d'],desc:'Read figures, graphs and set-ups',sample:[['Fig','Look at the figure'],['?','Answer from what you see']]},
+ numerical:{label:'Numericals',icon:'calculator',c:'#ea580c',soft:'#fff0e6',g:['#fb923c','#ea580c','#9a3412'],desc:'Calculate the value step by step',sample:[['=','Use the formula'],['#','Pick the right value']]},
+};
+export const FMT_KEYS=['assertion-reason','statement','matching','diagram','numerical'];
 export const FORMAT={'assertion-reason':['Assertion–Reason','git-compare'],statement:['Statements','list'],matching:['Match the following','swap-horizontal'],diagram:['Diagram based','image'],numerical:['Numericals','calculator']};
 
 export function Icon({name,size=20,color=P.ink,style}){return <Ionicons name={name} size={size} color={color} style={style}/>;}

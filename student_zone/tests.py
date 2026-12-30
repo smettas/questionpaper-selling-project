@@ -185,6 +185,28 @@ class StudentZoneTests(TestCase):
         mock = self.get("student-outline", token, exam="neet", key="mock").json()["tests"]
         self.assertEqual(sum(c for _, c in mock[0]["subjects"]), cat["mocks"][0]["size"])
         self.assertEqual(self.get("student-outline", token, exam="neet", key="nonsense").json()["tests"], [])
+        # One question type inside a chapter or a topic: every question is of that type.
+        # (Saving re-classifies questions from their text, so the type is set directly here.)
+        mine_q = Question.objects.filter(subtopic__chapter_id=ch["id"]).order_by("pk")
+        Question.objects.filter(pk__in=[q.pk for k, q in enumerate(mine_q) if k % 4 == 0]).update(question_kind="assertion-reason")
+        series.build_index()
+        cat = self.get("student-series", token).json()["catalogue"]
+        ch = next(c for s in cat["subjects"] if s["key"] == "physics" for c in s["chapters"] if c["id"] == ch["id"])
+        self.assertEqual(ch["types"], {"assertion-reason": 2})  # 15 A-R questions: one test of 10 and a last one of 5
+        self.assertNotIn("mcq", ch["types"])
+        ar = series.test_ids("neet", "ctype:%d:assertion-reason" % ch["id"], 1)
+        self.assertEqual(len(ar), 10)
+        self.assertFalse(Question.objects.filter(pk__in=ar).exclude(question_kind="assertion-reason").exists())
+        self.assertTrue(series.build("neet", "ctype:%d:assertion-reason" % ch["id"], 1)["title"].startswith(ch["name"] + " · Assertion"))
+        typed = [t for t in ch["topics"] if t.get("types")]
+        if typed:
+            tid, kind = typed[0]["id"], next(iter(typed[0]["types"]))
+            ids = series.test_ids("neet", "ttype:%d:%s" % (tid, kind), 1)
+            self.assertFalse(Question.objects.filter(pk__in=ids).exclude(subtopic_id=tid).exists())
+        with self.assertRaises(ValueError):
+            series.parse("ctype:%d:mcq" % ch["id"], "neet")
+        topics_out = self.get("student-outline", token, exam="neet", key="ctype:%d:assertion-reason" % ch["id"]).json()["tests"]
+        self.assertTrue({g for g, _ in topics_out[0]["groups"]} <= topic_names)
         key = "chapter:%d:hard" % ch["id"]
         r = self.post("student-start", {"mode": "series", "key": key, "n": 1}, token)
         self.assertEqual(r.status_code, 201, r.content)
